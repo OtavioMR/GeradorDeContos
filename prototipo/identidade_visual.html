@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="escuro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Contos: protótipo visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* escuro: tinta clara sobre carvão (neutro quente, sem roxo) */
+  --fundo: #1a1816; --superficie: #232120; --superficie-2: #2e2b28; --linha: #3d3935;
+  --tinta: #e8dfd0; --tinta-suave: #a59c8f;
+  --bordo: #9b2d20; --bordo-hover: #b23626; --bordo-texto: #d9806c; --sobre-bordo: #f7efe3;
+  --dourado: #c2a25e; --dourado-texto: #c9ab6a;
+  --foco: #e0c27e;
+  --f-titulo: "IM Fell English", Georgia, serif;
+  --f-leitura: "Alegreya", Georgia, serif;
+  --f-ui: "Alegreya Sans", "Segoe UI", sans-serif;
+  --r: 4px;
+}
+[data-tema="claro"] {
+  /* claro: página de livro, tinta preta e vermelho de manuscrito */
+  --fundo: #ece4d6; --superficie: #f6f1e7; --superficie-2: #e0d6c5; --linha: #cdc1ad;
+  --tinta: #2a2520; --tinta-suave: #5f5549;
+  --bordo: #9b2d20; --bordo-hover: #b03424; --bordo-texto: #932a1e; --sobre-bordo: #fbf6ee;
+  --dourado: #a7853f; --dourado-texto: #70551c;
+  --foco: #932a1e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--fundo); color: var(--tinta);
+  font: 400 15px/1.5 var(--f-ui);
+  display: grid; grid-template-columns: 232px 1fr; min-height: 100vh;
+  transition: background .3s, color .3s;
+}
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: var(--r); }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* ---------- menu lateral ---------- */
+.lateral {
+  border-right: 1px solid var(--linha); padding: 22px 14px;
+  display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh;
+}
+.marca { display: flex; gap: 10px; align-items: center; padding: 0 8px 26px; }
+.marca svg { flex: none; }
+.marca span { font: 22px/1.05 var(--f-titulo); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: none; border: 0; border-radius: var(--r); padding: 9px 10px;
+  text-align: left; color: var(--tinta-suave); font-size: 15px;
+}
+.nav-item:hover { color: var(--tinta); background: var(--superficie); }
+.nav-item[aria-current="page"] { color: var(--tinta); background: var(--superficie-2); }
+.nav-item[aria-current="page"]::before {
+  content: ""; width: 3px; height: 16px; background: var(--bordo-texto); border-radius: 2px; margin-left: -6px;
+}
+.nav-item svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+.nav-sep { flex: 1; }
+.cota { padding: 12px 10px; font-size: 13px; color: var(--tinta-suave); border-top: 1px solid var(--linha); margin-top: 8px; }
+.cota b { color: var(--tinta); font-weight: 500; }
+.barra { height: 4px; background: var(--superficie-2); border-radius: 2px; margin: 4px 0 10px; overflow: hidden; }
+.barra i { display: block; height: 100%; background: var(--dourado); }
+
+/* ---------- área principal ---------- */
+main { min-width: 0; }
+.tela { display: none; padding: 34px clamp(20px, 4vw, 56px) 64px; max-width: 1120px; }
+.tela.ativa { display: block; }
+.topo { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.topo h1 { font: 34px/1.1 var(--f-titulo); margin: 0; flex: 1; }
+.btn {
+  border: 1px solid var(--linha); background: var(--superficie); border-radius: var(--r);
+  padding: 9px 16px; font-weight: 500; display: inline-flex; gap: 8px; align-items: center;
+}
+.btn:hover { border-color: var(--tinta-suave); }
+.btn-principal { background: var(--bordo); border-color: var(--bordo); color: var(--sobre-bordo); }
+.btn-principal:hover { background: var(--bordo-hover); border-color: var(--bordo-hover); }
+.btn-quieto { background: none; border-color: transparent; color: var(--tinta-suave); }
+.btn-quieto:hover { color: var(--tinta); border-color: var(--linha); }
+.busca {
+  border: 1px solid var(--linha); background: var(--superficie); border-radius: var(--r);
+  padding: 8px 12px; color: var(--tinta-suave); min-width: 220px; display: flex; justify-content: space-between;
+}
+kbd { font: 12px var(--f-ui); border: 1px solid var(--linha); border-radius: 3px; padding: 0 5px; }
+
+/* ---------- biblioteca ---------- */
+.retomar {
+  display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: end;
+  padding: 28px 32px; background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r);
+  position: relative; margin-bottom: 18px;
+}
+.retomar::after { /* fita marcadora */
+  content: ""; position: absolute; top: -1px; right: 40px; width: 14px; height: 46px; background: var(--dourado);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.retomar small { color: var(--tinta-suave); font-size: 14px; grid-column: 1 / -1; }
+.retomar h2 { font: 28px/1.15 var(--f-titulo); margin: 0; }
+.retomar blockquote {
+  margin: 6px 0 0; font: italic 19px/1.55 var(--f-leitura); color: var(--tinta-suave); max-width: 60ch;
+}
+.acoes-novas { display: flex; gap: 10px; margin: 0 0 40px; }
+.secao-titulo { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; }
+.secao-titulo h2 { font: 22px var(--f-titulo); margin: 0; }
+.secao-titulo span { color: var(--tinta-suave); font-size: 14px; }
+.estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 22px; }
+.livro { background: none; border: 0; padding: 0; text-align: left; }
+.capa {
+  aspect-ratio: 2 / 3; border-radius: 2px 4px 4px 2px; position: relative; overflow: hidden;
+  padding: 18px 16px 16px 22px; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--cor); color: #f1e7df;
+  box-shadow: inset 6px 0 0 rgba(0,0,0,.28), inset 7px 0 0 rgba(255,255,255,.06);
+  transition: transform .18s ease;
+}
+.livro:hover .capa { transform: translateY(-3px); }
+.capa-titulo { font: 23px/1.08 var(--f-titulo); }
+.capa-filete { border-top: 1px solid rgba(241,231,223,.35); padding-top: 8px; font-size: 13px; opacity: .85; }
+.capa .fita { position: absolute; top: 0; right: 14px; width: 10px; background: var(--dourado);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+.livro-info { margin-top: 10px; font-size: 14px; color: var(--tinta-suave); }
+.livro-info b { display: block; color: var(--tinta); font-weight: 500; font-size: 15px; }
+.progresso { height: 3px; background: var(--superficie-2); margin-top: 7px; border-radius: 2px; overflow: hidden; }
+.progresso i { display: block; height: 100%; background: var(--bordo-texto); }
+.livro-novo .capa {
+  background: none; border: 1px dashed var(--linha); box-shadow: none; color: var(--tinta-suave);
+  align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 16px;
+}
+.livro-novo .capa span:first-child { font: 40px/1 var(--f-titulo); color: var(--bordo-texto); }
+
+/* ---------- conto único (passo a passo) ---------- */
+.passos { display: flex; gap: 0; margin: 0 0 34px; padding: 0; list-style: none; counter-reset: p; }
+.passos li {
+  flex: 1; counter-increment: p; color: var(--tinta-suave); font-size: 14px;
+  border-top: 2px solid var(--linha); padding-top: 10px;
+}
+.passos li::before { content: counter(p) ". "; }
+.passos li.feito { border-color: var(--tinta-suave); }
+.passos li.atual { border-color: var(--bordo-texto); color: var(--tinta); font-weight: 500; }
+.wizard { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: start; }
+.campo { padding: 20px 0; border-bottom: 1px solid var(--linha); }
+.campo:first-child { padding-top: 0; }
+.campo-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+.campo h3 { margin: 0; font: 500 17px var(--f-ui); }
+.campo p { margin: 0 0 12px; color: var(--tinta-suave); font-size: 14px; }
+.opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.op {
+  border: 1px solid var(--linha); background: var(--superficie); border-radius: var(--r);
+  padding: 7px 13px; font-size: 14px;
+}
+.op:hover { border-color: var(--tinta-suave); }
+.op[aria-pressed="true"] { background: var(--bordo); border-color: var(--bordo); color: var(--sobre-bordo); }
+.origem {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 9px; border-radius: 99px;
+  border: 1px solid var(--linha); color: var(--tinta-suave); background: none; white-space: nowrap;
+}
+.origem::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.origem.ia { color: var(--tinta-suave); }
+.origem.eu { color: var(--dourado-texto); border-color: color-mix(in srgb, var(--dourado) 50%, transparent); }
+.origem.aberto { color: var(--tinta-suave); border-style: dashed; }
+.origem.aberto::before { background: none; border: 1px solid currentColor; }
+.resumo { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r); padding: 20px; position: sticky; top: 24px; }
+.resumo h3 { font: 20px var(--f-titulo); margin: 0 0 14px; }
+.resumo dl { margin: 0; display: grid; gap: 10px; }
+.resumo dt { font-size: 13px; color: var(--tinta-suave); }
+.resumo dd { margin: 0; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.resumo .legenda { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.wizard-rodape { display: flex; justify-content: space-between; margin-top: 26px; }
+
+/* ---------- escrita e leitura ---------- */
+.barra-geracao {
+  display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin: -10px 0 30px;
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r); font-size: 14px;
+}
+.barra-geracao .estado { flex: 1; display: flex; gap: 10px; align-items: center; }
+.pulso { width: 8px; height: 8px; border-radius: 50%; background: var(--bordo-texto); animation: pulso 1.4s ease-in-out infinite; }
+.pronto .pulso { animation: none; background: var(--dourado); }
+@keyframes pulso { 50% { opacity: .25; } }
+.cenas { display: flex; gap: 3px; }
+.cenas i { width: 22px; height: 4px; border-radius: 2px; background: var(--superficie-2); }
+.cenas i.feita { background: var(--tinta-suave); }
+.cenas i.agora { background: var(--bordo-texto); }
+.leitura { max-width: 66ch; margin: 0 auto; }
+.abertura { text-align: center; margin: 18px 0 44px; }
+.abertura small { color: var(--tinta-suave); font: italic 17px var(--f-leitura); }
+.abertura h2 { font: 54px/1.02 var(--f-titulo); margin: 10px 0 18px; letter-spacing: -.01em; }
+.ornamento { color: var(--dourado); display: block; margin: 0 auto; }
+.texto { font: 19px/1.72 var(--f-leitura); hyphens: auto; }
+.texto p { margin: 0 0 1.05em; text-indent: 1.6em; }
+.texto p:first-child { text-indent: 0; }
+.texto p:first-child::first-letter {
+  font: 4.15em/.82 var(--f-titulo); float: left; color: var(--bordo-texto); padding: .06em .09em 0 0;
+}
+.pena { display: inline-block; width: 2px; height: 1.1em; background: var(--bordo-texto); vertical-align: -.18em; margin-left: 2px; animation: pisca 1s steps(1) infinite; }
+@keyframes pisca { 50% { opacity: 0; } }
+.depois { display: none; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 40px 0 0; padding-top: 28px; border-top: 1px solid var(--linha); }
+.pronto ~ .leitura .depois, .depois.visivel { display: flex; }
+.mudar { width: 100%; display: flex; gap: 8px; margin-top: 6px; }
+.mudar input {
+  flex: 1; background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--r);
+  padding: 9px 12px; color: var(--tinta); font: inherit;
+}
+.mudar input::placeholder { color: var(--tinta-suave); }
+.ajustes { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 4px; }
+.aviso-proto { font-size: 13px; color: var(--tinta-suave); text-align: center; margin-top: 50px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 900px) {
+  body { grid-template-columns: 1fr; }
+  .lateral { position: static; height: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--linha); padding: 10px; }
+  .marca { padding: 0 8px; width: 100%; }
+  .nav-sep, .cota { display: none; }
+  .nav-item { width: auto; }
+  .wizard { grid-template-columns: 1fr; }
+  .resumo { position: static; }
+  .retomar { grid-template-columns: 1fr; }
+  .abertura h2 { font-size: 40px; }
+  .topo { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<nav class="lateral" aria-label="Menu principal">
+  <div class="marca">
+    <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
+      <path d="M13 2c3 4 5 6.5 5 9.5a5 5 0 0 1-10 0C8 8.5 10 6 13 2z" fill="var(--dourado)"/>
+      <path d="M13 8c1.3 2 2 3.2 2 4.4a2 2 0 0 1-4 0c0-1.2.7-2.4 2-4.4z" fill="var(--bordo)"/>
+      <rect x="9" y="18" width="8" height="10" rx="1" fill="var(--tinta-suave)"/>
+    </svg>
+    <span>Gerador<br>de Contos</span>
+  </div>
+  <button class="nav-item" data-ir="biblioteca" aria-current="page">
+    <svg viewBox="0 0 24 24"><path d="M4 19V5a1 1 0 0 1 1-1h3v16H5a1 1 0 0 1-1-1zM8 4h4v16H8zM13.5 5.5l3.8-1 3.7 14-3.8 1z"/></svg>Biblioteca</button>
+  <button class="nav-item" data-ir="conto">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Conto único</button>
+  <button class="nav-item" data-ir="escrita">
+    <svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Escrita e leitura</button>
+  <button class="nav-item" disabled title="Etapa 2">
+    <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/></svg>Personagens</button>
+  <button class="nav-item" disabled title="Etapa 1, marco 3">
+    <svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>Meu gosto</button>
+  <div class="nav-sep"></div>
+  <div class="cota" aria-label="Cota das IAs">
+    <b>Claude</b> sem dados de cota
+    <div class="barra"><i style="width:0"></i></div>
+    <b>Gemini</b> 95% nas próximas 5 h
+    <div class="barra"><i style="width:95%"></i></div>
+  </div>
+  <button class="nav-item" id="trocar-tema" aria-label="Trocar para o tema claro">
+    <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tema claro</span></button>
+</nav>
+
+<main>
+  <!-- ================= BIBLIOTECA ================= -->
+  <section class="tela ativa" id="biblioteca" aria-labelledby="t-bib">
+    <div class="topo">
+      <h1 id="t-bib">Biblioteca</h1>
+      <button class="busca" aria-label="Buscar histórias">Buscar histórias <kbd>Ctrl K</kbd></button>
+    </div>
+
+    <article class="retomar">
+      <small>Continuar de onde parei, ontem às 23h10</small>
+      <div>
+        <h2>O lado esquerdo, capítulo 7</h2>
+        <blockquote>“Em Curitiba, a chuva não caía: ficava.”</blockquote>
+      </div>
+      <button class="btn btn-principal" data-ir="escrita">Continuar lendo</button>
+    </article>
+
+    <div class="acoes-novas">
+      <button class="btn" data-ir="conto">Novo conto único</button>
+      <button class="btn">Nova série</button>
+    </div>
+
+    <div class="secao-titulo"><h2>Minhas histórias</h2><span>4 histórias, 61 mil palavras</span></div>
+    <div class="estante">
+      <button class="livro" data-ir="escrita">
+        <div class="capa" style="--cor:#5a221b"><span class="fita" style="height:58%"></span>
+          <span class="capa-titulo">O lado esquerdo</span><span class="capa-filete">Romance gótico</span></div>
+        <div class="livro-info"><b>Escrevendo, 7 de 20</b>há 1 dia<div class="progresso"><i style="width:35%"></i></div></div>
+      </button>
+      <button class="livro">
+        <div class="capa" style="--cor:#24334a">
+          <span class="capa-titulo">Cartas de inverno</span><span class="capa-filete">Drama familiar</span></div>
+        <div class="livro-info"><b>Bíblia pronta</b>há 4 dias</div>
+      </button>
+      <button class="livro">
+        <div class="capa" style="--cor:#2f3d2c">
+          <span class="capa-titulo">A garagem da rua Itupava</span><span class="capa-filete">Slice of life</span></div>
+        <div class="livro-info"><b>Concluída, conto único</b>há 2 semanas</div>
+      </button>
+      <button class="livro">
+        <div class="capa" style="--cor:#4a3826">
+          <span class="capa-titulo">Vigília</span><span class="capa-filete">Suspense</span></div>
+        <div class="livro-info"><b>Planejando</b>há 1 mês</div>
+      </button>
+      <button class="livro livro-novo" data-ir="conto">
+        <div class="capa"><span>+</span><span>Começar um conto único</span></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= CONTO ÚNICO ================= -->
+  <section class="tela" id="conto" aria-labelledby="t-conto">
+    <div class="topo"><h1 id="t-conto">Novo conto único</h1><button class="btn btn-quieto">Decidir o resto por mim</button></div>
+    <ol class="passos" aria-label="Etapas">
+      <li class="feito">Premissa</li><li class="atual" aria-current="step">Escolhas</li><li>Tamanho e IA</li><li>Resumo</li><li>Escrita</li>
+    </ol>
+    <div class="wizard">
+      <div id="campos"></div>
+      <aside class="resumo" aria-labelledby="t-resumo">
+        <h3 id="t-resumo">Até agora</h3>
+        <dl id="resumo-lista"></dl>
+        <div class="legenda">
+          <span class="origem eu">Eu defini</span><span class="origem ia">A IA decide</span><span class="origem aberto">Em aberto</span>
+        </div>
+      </aside>
+    </div>
+    <div class="wizard-rodape">
+      <button class="btn btn-quieto">Voltar à premissa</button>
+      <button class="btn btn-principal">Escolher tamanho e IA</button>
+    </div>
+  </section>
+
+  <!-- ================= ESCRITA ================= -->
+  <section class="tela" id="escrita" aria-labelledby="t-cap">
+    <div class="barra-geracao" id="barra-geracao" role="status" aria-live="polite">
+      <div class="estado"><span class="pulso"></span><span id="estado-txt">Gerando com Claude Sonnet, cena 2 de 4</span></div>
+      <div class="cenas" aria-hidden="true"><i class="feita"></i><i class="agora"></i><i></i><i></i></div>
+      <span id="tempo">0:00</span>
+      <button class="btn btn-quieto" id="btn-pausar">Pausar</button>
+      <button class="btn btn-quieto" id="btn-repetir">Ver de novo</button>
+    </div>
+    <article class="leitura">
+      <header class="abertura">
+        <small>Capítulo 1</small>
+        <h2 id="t-cap">O lado esquerdo</h2>
+        <svg class="ornamento" width="120" height="14" viewBox="0 0 120 14" aria-hidden="true">
+          <path d="M0 7h48M72 7h48" stroke="currentColor" stroke-width="1"/>
+          <path d="M60 1l6 6-6 6-6-6z" fill="none" stroke="currentColor"/><circle cx="60" cy="7" r="1.6" fill="currentColor"/>
+        </svg>
+      </header>
+      <div class="texto" id="texto"></div>
+      <div class="depois" id="depois">
+        <button class="btn btn-principal">Próximo capítulo</button>
+        <button class="btn">Refazer</button>
+        <button class="btn">Continuar daqui</button>
+        <button class="btn btn-quieto">Copiar</button>
+        <button class="btn btn-quieto">Exportar</button>
+        <div class="mudar">
+          <input aria-label="Mudar algo neste capítulo" placeholder="Mudar algo: “ela devia estar mais magoada na cena do corredor”">
+          <button class="btn">Mudar algo</button>
+        </div>
+        <div class="ajustes" aria-label="Ajustes rápidos">
+          <button class="op">Mais diálogo</button><button class="op">Mais tensão</button><button class="op">Mais romance</button><button class="op">Mais leve</button><button class="op">Mais longo</button>
+        </div>
+      </div>
+      <p class="aviso-proto">Protótipo de visual. Os botões ainda não fazem nada; o texto é uma simulação da escrita ao vivo.</p>
+    </article>
+  </section>
+</main>
+
+<script>
+/* navegação */
+const telas = document.querySelectorAll('.tela');
+function ir(id) {
+  telas.forEach(t => t.classList.toggle('ativa', t.id === id));
+  document.querySelectorAll('.nav-item[data-ir]').forEach(b => b.removeAttribute('aria-current'));
+  document.querySelectorAll('.nav-item[data-ir="' + id + '"]').forEach(b => b.setAttribute('aria-current', 'page'));
+  window.scrollTo(0, 0);
+  if (id === 'escrita') escrever();
+}
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+
+/* tema */
+const btnTema = document.getElementById('trocar-tema');
+function aplicarTema(t) {
+  document.documentElement.dataset.tema = t;
+  btnTema.querySelector('span').textContent = t === 'escuro' ? 'Tema claro' : 'Tema escuro';
+  btnTema.setAttribute('aria-label', t === 'escuro' ? 'Trocar para o tema claro' : 'Trocar para o tema escuro');
+  try { localStorage.setItem('tema', t); } catch (e) {}
+}
+let salvo = null; try { salvo = localStorage.getItem('tema'); } catch (e) {}
+aplicarTema(salvo || 'escuro');
+btnTema.addEventListener('click', () => aplicarTema(document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro'));
+document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') btnTema.click(); });
+
+/* passo a passo: cada campo começa em "A IA decide" */
+const campos = [
+  { nome: 'Atmosfera', dica: 'O clima que atravessa o conto.', ops: ['Melancólica', 'Sombria', 'Aconchegante', 'Tensa', 'Misto'], valor: 'Melancólica', origem: 'eu' },
+  { nome: 'Ritmo do romance', dica: 'Quanto tempo até eles admitirem o que sentem.', ops: ['Slow burn', 'Rápido', 'Complicado', 'Vai e volta'], valor: null, origem: 'ia' },
+  { nome: 'Ciúme', dica: 'Como aparece, se aparecer.', ops: ['Nenhum', 'Contido', 'Explosivo', 'Misto'], valor: 'Misto', origem: 'eu' },
+  { nome: 'Ponto de vista', dica: 'Por quais olhos a história é contada.', ops: ['Primeira pessoa', 'Terceira, próxima dele', 'Terceira, próxima dela', 'Alternando'], valor: null, origem: 'ia' },
+  { nome: 'Final', dica: 'Pode ficar em aberto e ser decidido depois.', ops: ['Feliz', 'Agridoce', 'Aberto', 'Trágico'], valor: null, origem: 'aberto' },
+];
+const rotulo = { eu: 'Eu defini', ia: 'A IA decide', aberto: 'Em aberto' };
+function desenharCampos() {
+  const el = document.getElementById('campos'); el.innerHTML = '';
+  const res = document.getElementById('resumo-lista'); res.innerHTML = '';
+  campos.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'campo';
+    d.innerHTML = `<div class="campo-topo"><h3 id="c${i}">${c.nome}</h3>
+      <button class="origem ${c.origem}" data-i="${i}" title="Deixar a IA decidir">${rotulo[c.origem]}</button></div>
+      <p>${c.dica}</p><div class="opcoes" role="group" aria-labelledby="c${i}">${c.ops.map(o =>
+        `<button class="op" aria-pressed="${o === c.valor}" data-i="${i}" data-v="${o}">${o}</button>`).join('')}</div>`;
+    el.appendChild(d);
+    res.insertAdjacentHTML('beforeend', `<div><dt>${c.nome}</dt><dd>${c.valor || (c.origem === 'aberto' ? 'Decidir depois' : 'A IA escolhe')}
+      <span class="origem ${c.origem}" aria-label="${rotulo[c.origem]}"></span></dd></div>`);
+  });
+  el.querySelectorAll('.op').forEach(b => b.onclick = () => {
+    const c = campos[b.dataset.i];
+    if (c.valor === b.dataset.v) { c.valor = null; c.origem = 'ia'; } else { c.valor = b.dataset.v; c.origem = 'eu'; }
+    desenharCampos();
+  });
+  el.querySelectorAll('.campo-topo .origem').forEach(b => b.onclick = () => {
+    const c = campos[b.dataset.i]; c.valor = null; c.origem = c.origem === 'ia' ? 'aberto' : 'ia'; desenharCampos();
+  });
+}
+desenharCampos();
+
+/* escrita ao vivo (simulação) */
+const paragrafos = [
+  'Isadora não olhou para ele quando a sala começou a esvaziar. Guardou o caderno devagar, como quem tem todo o tempo do mundo, e só quando Caio já estava na porta disse, para ninguém em particular, que o café da padaria da esquina era horrível e que ela aceitaria um mesmo assim.',
+  'Ele parou com a mão no batente. Do corredor vinha o cheiro de piso molhado e o barulho da lâmpada que piscava desde o ano anterior. Podia fingir que não tinha ouvido. Seria o mais fácil, e o mais parecido com o que ele vinha fazendo desde a primeira aula.',
+  '— Sem açúcar? — perguntou, sem se virar.',
+  '— Tu presta atenção, então. — A voz dela veio mais perto do que ele esperava. Quando se virou, Isadora já estava ao lado dele, a chave enferrujada balançando na fita do pescoço, a boca segurando um sorriso que ela claramente não queria dar.',
+  'Desceram a escada em silêncio. Lá fora, a chuva continuava do jeito de sempre, sem cair de verdade, e ela abriu o guarda-chuva preto e o inclinou para o lado dele sem comentar, como se fosse a coisa mais natural do mundo. Caio reparou. Reparou também que ela ficou com o ombro esquerdo exposto à garoa o caminho inteiro.'
+];
+let rodando = null, inicio = 0, relogio = null;
+const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function escrever() {
+  const texto = document.getElementById('texto'), barra = document.getElementById('barra-geracao');
+  clearInterval(rodando); clearInterval(relogio);
+  barra.classList.remove('pronto'); document.getElementById('depois').classList.remove('visivel');
+  document.getElementById('estado-txt').textContent = 'Gerando com Claude Sonnet, cena 2 de 4';
+  texto.innerHTML = '';
+  document.getElementById('btn-pausar').hidden = false;
+  document.querySelectorAll('.cenas i').forEach((i, n) => { i.className = n === 0 ? 'feita' : n === 1 ? 'agora' : ''; });
+  if (reduzir) { texto.innerHTML = paragrafos.map(p => `<p>${p}</p>`).join(''); terminar(); return; }
+  inicio = Date.now();
+  relogio = setInterval(() => { const s = Math.floor((Date.now() - inicio) / 1000); document.getElementById('tempo').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }, 500);
+  let p = 0, c = 0, atual = document.createElement('p'); texto.appendChild(atual);
+  const pena = document.createElement('span'); pena.className = 'pena';
+  rodando = setInterval(() => {
+    const passo = 2 + Math.floor(Math.random() * 6);
+    atual.textContent = paragrafos[p].slice(0, c += passo); atual.appendChild(pena);
+    if (c >= paragrafos[p].length) {
+      atual.textContent = paragrafos[p]; p++; c = 0;
+      if (p >= paragrafos.length) { clearInterval(rodando); clearInterval(relogio); terminar(); return; }
+      atual = document.createElement('p'); texto.appendChild(atual);
+    }
+  }, 28);
+}
+function terminar() {
+  document.getElementById('barra-geracao').classList.add('pronto');
+  document.getElementById('estado-txt').textContent = 'Capítulo pronto, 4 cenas, 3.180 palavras';
+  document.getElementById('depois').classList.add('visivel');
+  document.querySelectorAll('.cenas i').forEach(i => { i.className = 'feita'; });
+  document.getElementById('btn-pausar').hidden = true;
+}
+document.getElementById('btn-repetir').onclick = escrever;
+document.getElementById('btn-pausar').onclick = () => {};
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+# 07. Qualidade, decisões e riscos
+
+> Responde: como o app é testado, quando algo está pronto, por que cada decisão importante foi tomada, o que pode dar errado e o que ainda depende de mim.
+
+---
+
+## 1. Estratégia de testes
+
+| Camada | Ferramenta | O que cobre |
+|---|---|---|
+| **Lógica** | Vitest | Armazém (gravação segura, travas, migrações), contagem de palavras, pós-processamento, leitores das saídas das IAs (com as saídas reais), montador de pedidos e orçamento, cálculo do estado da continuidade, Raio-x, leitura da cota, catálogo de campos → esquemas JSON |
+| **Servidor** | Vitest + Fastify `inject` | Cada rota, com uma pasta de dados temporária; segurança (chave, `Host`, `Origin`); fila de trabalhos com o provedor falso (pausar, cancelar, duas faixas, recuperação depois de desligar) |
+| **Componentes** | Vitest + Testing Library | Os estados de cada componente: vazio, carregando, erro e cheio; teclado nos componentes interativos |
+| **Fluxos completos** | Playwright com o Edge | Primeira execução; novo conto → escrever → mudar algo → desfazer → exportar; cota acabou → trocar de IA; fechar no meio → continuar. Tudo com o provedor falso |
+| **Contraste** | Teste próprio | Todas as combinações de texto e fundo dos tokens, nos dois temas, acima de 4,5 |
+| **IA de verdade** | À mão, por marco | As verificações listadas em cada marco do roteiro, anotadas em [08_testes_realizados.md](08_testes_realizados.md) |
+
+**Regras**
+- Nenhum teste automático chama a IA de verdade. Os testes rodam sem internet e sem gastar cota.
+- **Saídas reais como referência:** os leitores do `claude` e do `agy` são testados com as gravações de [amostras/saidas_dos_programas/](amostras/saidas_dos_programas/). Depois de uma atualização dos programas, `npm run amostras` grava de novo, e os testes mostram se algo mudou.
+- **Pedidos de referência:** o pedido montado de cada tarefa fica salvo como referência no teste. Uma mudança sem querer no texto enviado à IA aparece na hora.
+- Erros simulados pelo provedor falso (`#erro:cota`, `#erro:corte`, `#erro:tempo`, `#erro:login`, `#erro:formato`, `#lento`) cobrem as telas de erro.
+
+---
+
+## 2. Definição de pronto
+
+Um marco só está **pronto** quando:
+
+- [ ] Todos os itens "Pronto quando" do [roteiro](06_roteiro.md) foram conferidos.
+- [ ] `npm run verificar` passa (tipos, lint, estilo e todos os testes).
+- [ ] Nenhuma cor fora dos tokens e nenhum texto de tela fora de `textos/pt-BR.ts`.
+- [ ] Telas novas passaram pela checagem de design ([05_interface.md](05_interface.md), seção 14).
+- [ ] Os documentos do planejamento foram atualizados se algo mudou durante a construção. **Os documentos são a fonte da verdade**: código e documento não podem discordar.
+- [ ] Commit feito e a situação atualizada no roteiro.
+
+---
+
+## 3. Registro de decisões
+
+| # | Decisão | Alternativas consideradas | Por quê |
+|---|---|---|---|
+| D1 | **App web local** (Node + React) numa **janela do Edge em modo app** | Electron; Tauri; programa Windows nativo; site comum no navegador | Parece programa sem o peso do Electron (~150 MB). Tauri exige Rust, que não está instalado. O Edge já vem no Windows 11. Escolha minha na entrevista |
+| D2 | **Lançador `.exe` em C#**, compilado com o `csc.exe` do próprio Windows | `.vbs`; `.bat`; atalho direto para o Node | O VBScript está sendo removido do Windows. O `.bat` abre janela de terminal. O `.exe` não abre nada e pode mostrar mensagens de erro claras |
+| D3 | **Arquivos JSON e Markdown**, sem banco de dados | SQLite | Legível sem o app, cópia de segurança simples, sem bibliotecas nativas para compilar |
+| D4 | **Dados reais fora do repositório** (`Documentos\Histórias - Gerador de Contos`) e desenvolvimento em `.dados-dev` | Pasta `dados/` dentro do projeto | Nenhum comando de desenvolvimento consegue apagar as minhas histórias |
+| D5 | **Claude com `-p --safe-mode`**, sem ferramentas, instruções de sistema por arquivo; **nunca `--bare`** | `--bare`; instruções na linha de comando | `--bare` só aceita chave de API. A linha de comando do Windows tem limite de ~32 mil caracteres e o guia tem 30 mil |
+| D6 | **`agy` pela entrada do programa** (`stream-json`), com `-p=` por último, apagando só as próprias conversas | Pedido como argumento | Testado: 44 mil caracteres chegaram inteiros. As conversas que eu tenho no Antigravity não são tocadas |
+| D7 | **Escrita cena por cena** nos tamanhos normal, longo e gigante | Capítulo inteiro numa resposta | Controle de tamanho, progresso real, salvamento a cada cena e retomada exata. Funcionou no teste do capítulo gigante |
+| D8 | **Uma escrita longa por vez**, com uma faixa à parte para tarefas rápidas | Tudo em paralelo; tudo em fila única | Não gasta cota em paralelo e ainda permite usar **Sugerir** enquanto um capítulo é escrito |
+| D9 | **SSE** para o texto ao vivo | WebSocket | Mais simples, reconecta sozinho, e a conversa é quase toda do servidor para a tela |
+| D10 | **Bíblia estruturada** (seções e itens em JSON) + `biblia.md` gerado para leitura | Bíblia em texto corrido | Só com itens separados dá para ter origem, trava e "refazer seção" preservando o travado |
+| D11 | **Continuidade em registros por capítulo** + estado calculado | Um documento único atualizado pela IA | Corrigir um registro corrige o estado; nada se perde por reescrita da IA; o pedido fica do mesmo tamanho em séries longas |
+| D12 | **Estilo livro** (papel e tinta), tema escuro como padrão | Gótico elegante com fundo vinho | Escolha minha depois de ver o protótipo |
+| D13 | **Etapa 1 = conto único completo**, com personagens simples antes da galeria | Começar pela galeria e pela bíblia | Já dá para usar de verdade no fim da primeira etapa |
+| D14 | **Fontes e bibliotecas dentro do app**, sem nada da internet além das IAs | Google Fonts e CDNs | Funciona sem internet, abre mais rápido e não vaza nada |
+| D15 | **Sem chave de API**, com a checagem `apiKeySource` a cada chamada | — | Regra do planejamento: o uso precisa sair do plano, não ser cobrado à parte |
+| D16 | **Desfazer e lixeira** no lugar de pedidos de confirmação | "Tem certeza?" em tudo | Menos interrupção e mais segurança de verdade |
+| D17 | **Nomes do domínio em português, sem acento**, no código | Inglês | O código conversa com estes documentos |
+| D18 | **Versão publicada separada do desenvolvimento** (`npm run publicar`) | Usar direto a pasta de desenvolvimento | Um desenvolvimento pela metade nunca quebra o app do dia a dia |
+| D19 | **Perfil próprio do Edge** para a janela do app | Perfil normal do Edge | As extensões do meu Edge não rodam dentro do app, e as permissões (notificações) ficam separadas |
+| D20 | **Claude pelo Antigravity como reserva** quando a cota do plano Pro acaba | Só Gemini como reserva | Mesma família de modelo, então o estilo muda pouco no meio de um capítulo; a cota é separada |
+
+---
+
+## 4. Riscos
+
+| # | Risco | Chance | Impacto | Como o plano lida |
+|---|---|---|---|---|
+| R1 | Uma atualização do `claude` ou do `agy` muda opções ou o formato da saída | Alta | Alto | Leitores tolerantes (eventos desconhecidos são ignorados); saídas reais nos testes; `npm run amostras`; **Testar IAs** avisa; cada programa isolado num arquivo |
+| R2 | A cota acaba no meio de um capítulo | Alta | Médio | Texto salvo a cada 2 s; cartão de decisão; troca de IA; esperar e continuar sozinho; estimativa antes de começar |
+| R3 | Vícios de escrita, repetições e capítulos mais curtos que o pedido | Alta | Médio | Cena por cena; controle de tamanho; regras iniciais contra vícios; pós-processamento; Raio-x; revisão |
+| R4 | Erros de continuidade em séries longas | Média | Alto | Registros por capítulo; estado calculado; fatos fixos; revisão automática; correção manual dos registros |
+| R5 | Perda de dados (queda de energia, erro no app) | Baixa | Muito alto | Gravação segura; versões; lixeira; cópia diária; dados fora do repositório; cópia antes de migrar |
+| R6 | Antivírus, indexador ou OneDrive segurando arquivos | Média | Médio | Novas tentativas na gravação; aviso se a pasta de dados estiver sendo sincronizada |
+| R7 | Um site aberto no navegador tentar usar o app | Baixa | Alto | Só `127.0.0.1`; chave por execução; conferência de `Host` e `Origin`; sem CORS |
+| R8 | A IA tentar usar ferramentas ou mexer em arquivos | Baixa | Alto | Claude sem ferramentas; `agy` em `--sandbox`; pasta vazia; verificação no marco 1.2 |
+| R9 | Mudança de modelo por trás dos apelidos (`sonnet` aponta para uma versão nova) e o estilo muda | Média | Baixo | O nome real do modelo fica em cada versão; Configurações › Avançado permite fixar a versão |
+| R10 | O `agy` ser lento e pesado (~11 mil tokens extras por chamada) | Alta | Baixo | Claude como padrão; `agy` como reserva; verificar o Gemini Neon |
+| R11 | Projeto grande demais e nunca terminar | Média | Alto | Etapas que já entregam algo usável; marcos pequenos com critério de pronto; publicação a cada etapa |
+| R12 | Lentidão em séries com muitos capítulos | Baixa | Médio | Arquivos por capítulo; estado calculado com cache; pedidos com orçamento fixo |
+| R13 | Uso fora das regras dos planos | Baixa | Alto | Só os programas oficiais com o meu login; uso pessoal; o app não é compartilhado; regras de conteúdo das IAs respeitadas |
+
+---
+
+## 5. Nome do app
+
+O nome fica num lugar só do código (`textos/pt-BR.ts` e o lançador), então trocar depois é fácil. Até a escolha, fica **Gerador de Contos**.
+
+| Nome | Ideia |
+|---|---|
+| **Lamparina** (recomendado) | A luz pequena de quem escreve e lê de madrugada. Combina com a marca do protótipo (uma chama) e com o tema escuro |
+| **Penumbra** | Meia-luz: o clima das histórias e o tema escuro |
+| **Tinteiro** | Onde a pena molha antes de escrever. Direto e literário |
+| **Folhetim** | Histórias publicadas em capítulos, como as séries do app |
+| **Vigília** | Ficar acordado lendo "só mais um capítulo" |
+
+---
+
+## 6. O que ainda depende de mim
+
+| Pendência | Quando decidir | Sugestão |
+|---|---|---|
+| Nome do app | Até o marco 1.7 (atalho e ícone) | Lamparina |
+| Onde guardar as histórias | Boas-vindas, na primeira execução | `Documentos\Histórias - Gerador de Contos` |
+| IA do planejamento: Sonnet ou Opus | Depois de usar a Etapa 2 | Sonnet; Opus só para a bíblia, se a qualidade compensar a cota |
+| Troca automática quando a cota acabar | Configurações, quando quiser | Começar com "perguntar" |
+| Apagar as conversas de teste do `agy` criadas no planejamento | Quando quiser | Apagar (lista em [08_testes_realizados.md](08_testes_realizados.md), seção 5) |
+| Qual IA escreve melhor para o meu gosto | Usando o app | — |

@@ -1,0 +1,230 @@
+# 06. Roteiro: em que ordem construir
+
+> Responde: o que construir em cada sessão de desenvolvimento, quando cada parte está pronta e como conduzir cada sessão.
+> Regra de ouro: **cada marco termina com algo que dá para ver funcionando**, testado e salvo no git.
+
+---
+
+## 1. Situação
+
+| Marco | Nome | Situação |
+|---|---|---|
+| 1.1 | Fundação | A fazer |
+| 1.2 | IA e fila de trabalhos | A fazer |
+| 1.3 | Meu gosto e primeira execução | A fazer |
+| 1.4 | Novo conto: planejamento | A fazer |
+| 1.5 | Escrita e leitura | A fazer |
+| 1.6 | Ajustes e versões | A fazer |
+| 1.7 | Biblioteca, dados e publicação (**v0.1**) | A fazer |
+| 2.1 | Galeria e ficha de personagens | A fazer |
+| 2.2 | Voz dos personagens | A fazer |
+| 2.3 | Planejamento completo por rodadas | A fazer |
+| 2.4 | Bíblia | A fazer |
+| 2.5 | Mini bíblia no conto (**v0.2**) | A fazer |
+| 3.1 | Nova série | A fazer |
+| 3.2 | Mapa de capítulos | A fazer |
+| 3.3 | Escrita em série | A fazer |
+| 3.4 | Continuidade | A fazer |
+| 3.5 | Painel da história | A fazer |
+| 3.6 | Raio-x e revisão automática | A fazer |
+| 3.7 | Mudanças de rumo (**v0.3**) | A fazer |
+| 4.1 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+
+Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
+
+---
+
+## 2. Dependências
+
+```
+1.1 ──► 1.2 ──┬──► 1.3 ──┐
+              └──► 1.4 ──┴──► 1.5 ──► 1.6 ──► 1.7  (v0.1: dá para usar)
+                                                │
+             ┌──────────────────────────────────┘
+             ▼
+            2.1 ──► 2.2
+             │
+             └──► 2.3 ──► 2.4 ──► 2.5  (v0.2)
+                           │
+                           ▼
+            3.1 ──► 3.2 ──► 3.3 ──► 3.4 ──► 3.5
+                     │               └────► 3.6
+                     └──────────────────────► 3.7  (v0.3)
+
+Etapa 4: 4.1, 4.2, 4.5 e 4.6 podem entrar a qualquer momento depois da v0.1;
+4.3 depois de 1.6; 4.4 depois de 2.4 e 3.2.
+```
+
+---
+
+## 3. Etapa 1: o essencial (conto único completo)
+
+Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e exporto, numa janela própria aberta pelo atalho.
+
+### 1.1 Fundação
+
+**O que entra**
+- Repositório git, `.gitignore` (`node_modules`, `.dados-dev`, `publicado`, registros), área de trabalho npm com `app/compartilhado`, `app/servidor` e `app/interface`.
+- TypeScript estrito, ESLint, Prettier, Stylelint e Vitest. Scripts `dev`, `verificar` e `test`.
+- `compartilhado`: esquemas zod dos tipos da Etapa 1 ([03_dados.md](03_dados.md)), `campos.ts` (campos do conto básico), `tamanhos.ts`, `modelos.ts`.
+- `armazem`: gravação segura com novas tentativas, leitura validada, fila de escrita por arquivo, trava da pasta, pasta de dados por variável de ambiente (`GC_DADOS`), `.dados-dev` no desenvolvimento.
+- Servidor: Fastify em `127.0.0.1`, porta de 4317 a 4327, chave de segurança, conferência de `Host` e `Origin`, CSP, `/api/saude`, `/api/eventos` (evento `ola` e presença), desligamento automático.
+- Interface: Vite, React, rotas, tokens, temas, fontes locais, menu lateral, troca de tema e Biblioteca vazia.
+
+**Pronto quando**
+- [ ] `npm run dev` abre o app com o menu lateral e a Biblioteca vazia, nos dois temas, sem piscada ao abrir.
+- [ ] `npm run verificar` passa.
+- [ ] Testes do armazém passam, inclusive gravação interrompida no meio (o arquivo antigo continua inteiro) e arquivo travado pelo Windows (tenta de novo).
+- [ ] Um pedido sem a chave, ou com `Origin` de outro site, é recusado (teste automático).
+- [ ] O teste de contraste dos tokens passa.
+
+### 1.2 IA e fila de trabalhos
+
+**O que entra**
+- `ia/processo.ts` (rodar os programas, ler a saída em UTF-8 sem quebrar acentos, limites de tempo, cancelar com `taskkill`).
+- Leitores das saídas do `claude` e do `agy`, testados com as saídas reais de [amostras/saidas_dos_programas/](amostras/saidas_dos_programas/) (copiadas para os testes do servidor), e `npm run amostras` para gravá-las de novo.
+- Provedores `claude`, `agy` e `falso`; diagnóstico; cota (`rate_limit_event` e `agy usage`); catálogo de modelos; limpeza das conversas do `agy`.
+- `trabalhos`: fila com duas faixas, execução passo a passo, texto salvo a cada 2 segundos, pausar, cancelar, continuar, recuperação de trabalhos interrompidos e eventos ao vivo.
+- `pedidos`: montador (camadas 1 a 4 e 8 a 10 de [04_ia.md](04_ia.md), seção 9), orçamento simples, modelos `.hbs`, pós-processamento.
+- Telas: Configurações › IAs (programas, cotas, **Testar IAs**) e Atividade (versão simples).
+- **Verificações de [04_ia.md](04_ia.md), seção 16**, itens 2, 6, 7, 8, 9 e 10 (as técnicas). O item 1 é anotado na primeira vez em que a cota acabar de verdade.
+
+**Pronto quando**
+- [ ] Com o provedor falso, um trabalho de teste mostra texto ao vivo, sobrevive a desligar o servidor no meio (vira "interrompido" e **Continuar** funciona) e **Cancelar** encerra o programa.
+- [ ] Com o `claude` de verdade, **Testar IAs** passa, mostra a cota e confirma `apiKeySource: "none"`.
+- [ ] Com o `agy` de verdade, **Testar IAs** passa, mostra as cotas e a conversa criada é apagada depois.
+- [ ] Os leitores têm testes com as saídas reais, incluindo um evento desconhecido (ignorado sem erro) e um acento dividido entre dois pedaços.
+- [ ] O resultado das verificações está anotado em [08_testes_realizados.md](08_testes_realizados.md).
+
+### 1.3 Meu gosto e primeira execução
+
+**O que entra**
+- Tela de boas-vindas (IAs, guia, aparência, privacidade).
+- Meu gosto: editor do guia com índice das seções e salvamento automático; regras rápidas com as sugestões iniciais.
+- Configurações › Aparência.
+- O guia e as regras ativas entram no montador de pedidos.
+
+**Pronto quando**
+- [ ] Com uma pasta de dados nova, o app abre nas boas-vindas e termina na Biblioteca.
+- [ ] Editar o guia salva sozinho e sobrevive a fechar e abrir o app.
+- [ ] Desativar uma regra tira ela do pedido (teste do montador).
+
+### 1.4 Novo conto: planejamento
+
+**O que entra**
+- Passo a passo de 5 passos ([05_interface.md](05_interface.md), seção 6.3), com o `CampoDaHistoria` desenhado a partir do catálogo.
+- Tarefas `ideias_de_premissa`, `sugerir_opcoes`, `decidir_por_mim` e `sugerir_titulos`, com esquemas JSON.
+- **Decide o resto por mim**, rascunho do passo a passo, estimativa de tempo e cota.
+- Playwright e `npm run e2e`, com o primeiro fluxo completo (planejar um conto com o provedor falso). Os marcos seguintes acrescentam os seus fluxos.
+- Verificação 4 de [04_ia.md](04_ia.md), seção 16 (Haiku nas tarefas rápidas), anotada em [08_testes_realizados.md](08_testes_realizados.md).
+
+**Pronto quando**
+- [ ] Um conto é planejado do começo ao fim com o provedor falso e, uma vez, com o Claude de verdade (cada tarefa rápida usada pelo menos uma vez).
+- [ ] As escolhas ficam salvas com a marca certa (Eu defini, A IA decide, A IA decidiu, Tanto faz, Em aberto).
+- [ ] Fechar no meio e voltar retoma no mesmo passo.
+
+### 1.5 Escrita e leitura
+
+**O que entra**
+- `plano_de_cenas`, `escrever_cena`, `escrever_capitulo_curto`, receita `gerar_capitulo` com controle de tamanho ([04_ia.md](04_ia.md), seção 11).
+- Tela de escrita e leitura: estados antes, escrevendo, lendo e incompleto; `TextoAoVivo`; `Leitor` com capitular e ornamentos; barra de escrita; pausar; cancelar com "guardar o texto"; **Continuar**; cartão de decisão da cota; notificações; posição de leitura.
+- Configurações › Escrita (tamanho padrão).
+- Verificações 3 e 5 de [04_ia.md](04_ia.md), seção 16 (efeito do esforço; Gemini Neon x Carbon), anotadas em [08_testes_realizados.md](08_testes_realizados.md).
+
+**Pronto quando**
+- [ ] Um conto **normal** escrito de verdade com o Claude Sonnet e lido no app.
+- [ ] Um conto **gigante** chega a pelo menos 8.000 palavras (o mínimo do tamanho).
+- [ ] Fechar a janela no meio da escrita e abrir de novo mostra o capítulo pronto e o aviso "Enquanto você estava fora".
+- [ ] O cartão da cota aparece e as quatro saídas funcionam (provedor falso com `#erro:cota`).
+- [ ] O pós-processamento tem testes com saídas reais e com as variações de travessão e de mudança de cena.
+
+### 1.6 Ajustes e versões
+
+**O que entra**
+- **Refazer** (com instrução e com plano novo), **Mudar algo** (`localizar_mudanca` + `reescrever_cena`), **Ajustes rápidos**.
+- Modo de edição com salvamento automático e versão de segurança.
+- Lista de versões com **Usar esta versão**; avaliação (gostei, não gostei, comentário); **Copiar**; exportar em `.md` e `.txt`.
+
+**Pronto quando**
+- [ ] **Mudar algo** reescreve só as cenas afetadas (teste com o falso, conferindo que as outras ficaram idênticas, e uma vez com o Claude).
+- [ ] **Desfazer** depois de um ajuste volta exatamente ao texto anterior.
+- [ ] Edições à mão sobrevivem a fechar e abrir o app.
+
+### 1.7 Biblioteca, dados e publicação (v0.1)
+
+**O que entra**
+- Biblioteca completa: estante com fitas de progresso, **Continuar de onde parei**, filtros, menu da história, renomear, cor da capa, duplicar, arquivar, lixeira com **Desfazer**.
+- Visão geral da história; busca rápida (`Ctrl+K`).
+- Cópia de segurança diária; Configurações › Dados (pasta, cópias, lixeira).
+- Lançador C# (`app/lancador`), `npm run publicar`, `npm run atalhos`, ícone.
+- Primeira publicação, com a pasta de dados real.
+
+**Pronto quando**
+- [ ] O atalho da área de trabalho abre o app em menos de 2 segundos.
+- [ ] Um conto inteiro feito no app publicado, com a pasta de dados real, do planejamento à exportação.
+- [ ] Cópia de segurança diária criada; mover para a lixeira e restaurar funcionam.
+- [ ] Checagem de design ([05_interface.md](05_interface.md), seção 14) feita em todas as telas da etapa.
+- [ ] Os fluxos completos de [07_qualidade_e_riscos.md](07_qualidade_e_riscos.md), seção 1, passam em `npm run e2e`.
+- [ ] Os fluxos principais funcionam com o Narrador do Windows.
+- [ ] **Teste final da Etapa 1:** um conto normal com o Sonnet e outro com o Gemini, vendo o texto ao vivo; um **Mudar algo** num deles; fechar o app, abrir de novo e encontrar tudo salvo.
+
+---
+
+## 4. Etapa 2: personagens e planejamento
+
+| Marco | O que entra | Pronto quando |
+|---|---|---|
+| **2.1 Galeria e ficha** | Personagens com a ficha completa ([01_produto.md](01_produto.md), seção 4), três jeitos de criar, **Sugerir** e **Decide por mim** em cada campo, protagonista inspirado em mim, cópia para a história | Criar um personagem de cada jeito; usar o mesmo personagem em duas histórias e mudar um sem afetar o outro |
+| **2.2 Voz** | **Testar a voz**, exemplos de fala na ficha, resumo de uma linha, fichas resumidas nos pedidos | As três falas aparecem; os exemplos guardados vão no pedido (teste do montador) |
+| **2.3 Planejamento completo** | Rodadas 1 a 6, ritmo Rápido ou Completo, acontecimentos com sugestões, elenco da galeria no conto | Um conto planejado pelas seis rodadas, no ritmo Completo; o resumo separa o que eu defini do que a IA decidiu |
+| **2.4 Bíblia** | `gerar_biblia`, tela da bíblia, origem, travar, editar, refazer seção, aprovar, versões, `biblia.md`, `condensar_biblia`, bíblia nos pedidos | Refazer uma seção preserva os itens travados; a escrita usa a versão aprovada; `biblia.md` abre fora do app |
+| **2.5 Mini bíblia no conto** (v0.2) | Mini bíblia no passo a passo do conto; publicação | Um conto feito com personagens da galeria e mini bíblia aprovada |
+
+---
+
+## 5. Etapa 3: séries
+
+| Marco | O que entra | Pronto quando |
+|---|---|---|
+| **3.1 Nova série** | Passo a passo da série (passo Formato + as rodadas da Etapa 2), tamanho por capítulo, `sugerir_numero_de_capitulos` | Criar uma série de 10 capítulos com um capítulo gigante no meio |
+| **3.2 Mapa** | `mapa_de_capitulos`, tela do mapa, editar, reordenar (também pelo teclado), juntar, dividir, refazer um capítulo, linha do tempo | Reordenar e dividir mantém os acontecimentos nos capítulos certos |
+| **3.3 Escrita em série** | **Próximo capítulo**, final do capítulo anterior no pedido, tamanho por capítulo, índice | Três capítulos seguidos sem recapitular nem contradizer o anterior |
+| **3.4 Continuidade** | `registrar_continuidade`, estado calculado, registros editáveis, fatos manuais, continuidade no pedido, orçamento completo | Corrigir um registro muda o estado e o pedido seguinte; uma série de teste com 30 capítulos (falso) mantém o pedido abaixo de ~45 mil tokens |
+| **3.5 Painel da história** | Relações, quem sabe o quê, pontas soltas, fatos fixos | O painel mostra a evolução de uma relação em três capítulos reais |
+| **3.6 Raio-x e revisão** | Raio-x local, `revisar_capitulo`, **Aplicar** e **Ignorar** | O Raio-x acha as repetições do capítulo gigante de teste; a revisão acha o erro dos copos de café ([08_testes_realizados.md](08_testes_realizados.md)) |
+| **3.7 Mudanças de rumo** (v0.3) | Mudar o número de capítulos, `replanejar_restante`, transformar conto em série; publicação | Ir de 10 para 12 capítulos no meio altera só os não escritos |
+
+---
+
+## 6. Etapa 4: refinamentos (v1.0)
+
+| Marco | O que entra |
+|---|---|
+| **4.1 Comparar versões** | Lado a lado, parágrafo por parágrafo |
+| **4.2 Ajustes num trecho** | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
+| **4.3 Aprender com o uso** | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
+| **4.4 Modo surpresa** | Acontecimentos ocultos planejados pela IA |
+| **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
+| **4.6 Dados completos** | Cópia manual, salvar em outro lugar, restaurar; tela de uso (tempo e cota por mês) |
+| **4.7 Polimento** | Desempenho com séries longas, acessibilidade final, revisão de todos os textos; publicação v1.0 |
+
+---
+
+## 7. Como conduzir cada sessão
+
+1. **Começo:** ler o [CLAUDE.md](../CLAUDE.md), este roteiro e as seções dos documentos que o marco usa. Conferir a situação na tabela da seção 1.
+2. **Plano do marco:** dividir em passos pequenos. Se algo no planejamento estiver ambíguo, perguntar antes de decidir.
+3. **Construir com testes**, usando o provedor falso. A IA de verdade só nas verificações do marco, para gastar pouca cota.
+4. **Conferir:** `npm run verificar`, a lista "Pronto quando" e, se houver tela nova, a checagem de design.
+5. **Mostrar:** abrir o app no navegador do Claude e mostrar as telas novas, nos dois temas.
+6. **Fechar:** commit com a mensagem `marco 1.x: <resumo>`, atualizar a tabela da seção 1 e registrar decisões novas em [07_qualidade_e_riscos.md](07_qualidade_e_riscos.md).
+7. **Publicar** (`npm run publicar`) só no fim de cada etapa, ou quando eu pedir.
+
+Tamanho: **um marco por sessão**. Os marcos 1.2 e 1.5 são maiores e podem precisar de duas.
+
+### 7.1 Primeira sessão (antes do marco 1.1)
+
+- [ ] `git init` e primeiro commit só com o planejamento.
+- [ ] Conferir as versões: Node 24, npm 11, `claude` e `agy` (se mudaram, rodar `Testar IAs` assim que existir e regravar as amostras).
+- [ ] Criar `.dados-dev/` e conferir que está no `.gitignore`.
+- [ ] Ler [01_produto.md](01_produto.md) a [05_interface.md](05_interface.md) inteiros.

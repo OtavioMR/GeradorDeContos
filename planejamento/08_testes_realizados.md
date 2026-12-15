@@ -1,0 +1,145 @@
+# 08. Testes realizados
+
+> Responde: o que já foi testado de verdade com o `claude` e o `agy`, os comandos que funcionaram, os erros que ensinaram algo e onde estão as saídas guardadas.
+> Testes feitos em **13/12/2026**. Novos testes das sessões de desenvolvimento entram aqui, com data.
+
+---
+
+## 1. Ambiente
+
+| Programa | Versão | Onde está |
+|---|---|---|
+| `claude` (Claude Code) | 2.1.346 | `%USERPROFILE%\.local\bin\claude.exe` |
+| `agy` (Antigravity) | 1.5.30 | `%LOCALAPPDATA%\agy\bin\agy.exe` |
+| Node.js / npm | 24.21.0 / 11.19.0 | no PATH |
+| git | 2.56.0 | no PATH |
+| Compilador C# | o do .NET Framework 4 | `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` |
+| Edge | o do Windows 11 | `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` |
+| Rust | não instalado | — |
+
+Configuração do Claude: sem `CLAUDE.md` global e sem hooks em `~/.claude/settings.json`. Mesmo assim, o app usa `--safe-mode` para não depender disso.
+
+---
+
+## 2. Qualidade e tempo
+
+### 2.1 Mesma abertura nas duas IAs
+
+Pedido: abertura de um romance gótico, cerca de 900 palavras.
+
+| | Claude Sonnet | Gemini 4 Carbon (médio) |
+|---|---|---|
+| Tempo | 24 segundos | 3 minutos |
+| Texto | [claude_sonnet_abertura.md](amostras/textos/claude_sonnet_abertura.md) | [gemini_carbon_abertura.md](amostras/textos/gemini_carbon_abertura.md) |
+
+Um teste só de cada; os tempos podem variar.
+
+### 2.2 Capítulo gigante (Claude Sonnet)
+
+Feito com um mapa de 6 cenas e depois uma cena por vez. Cada pedido levava o guia, o capítulo 1, o mapa e o que já estava escrito. Texto: [claude_sonnet_capitulo_gigante.md](amostras/textos/claude_sonnet_capitulo_gigante.md).
+
+| Medida | Resultado |
+|---|---|
+| Tamanho | 43.663 caracteres (cerca de 8.000 palavras) |
+| Tempo | cerca de 4 minutos |
+| Cota do plano Pro | janela de 5 horas de 6% para 13%; semanal em 24% |
+| Qualidade | A história avança de cena em cena, com consequências, sem recomeçar nem recapitular |
+| Falhas | **Erro de continuidade com os copos de café:** ele guarda "o copo vazio", mas quem tinha esvaziado e ficado com o copo era ela. Alguns **vícios de escrita repetidos** |
+| Ajuste | Para chegar aos 50 mil caracteres: 8 cenas, com controle de tamanho por cena (adotado em [04_ia.md](04_ia.md), seção 11) |
+
+Este capítulo é o caso de teste do Raio-x e da revisão (marco 3.6): os dois precisam achar as repetições e o erro dos copos.
+
+---
+
+## 3. Viabilidade técnica
+
+| Teste | Resultado | Detalhe |
+|---|---|---|
+| Claude mostrando o texto enquanto escreve | ✅ | `--output-format stream-json --include-partial-messages --verbose`; trechos em `text_delta` |
+| Trocar as instruções do Claude pelas de escritor | ✅ | `--system-prompt` substitui as instruções padrão. O app usa `--system-prompt-file` |
+| Claude com `--safe-mode` mantendo o login do plano | ✅ | Evento `init` com `apiKeySource: "none"` e lista de ferramentas vazia |
+| Claude com resposta em formato fixo | ✅ | `--json-schema` devolveu `structured_output` com 3 títulos, em 1,3 s (Haiku) |
+| Cota do Claude sem a tela interativa | ✅ | Evento `rate_limit_event` em toda chamada: uso da janela de 5 horas (0,27 a 0,30 durante os testes) e da semana, com horário de renovação |
+| Cache do Claude | ✅ | O começo do pedido fica em cache por 1 hora (`ephemeral_1h_input_tokens`) |
+| Gemini mostrando o texto enquanto escreve | ✅ | `--output-format stream-json`; trechos em `step_update.text_delta` |
+| **Pedido grande no `agy`** (era o maior risco) | ✅ | 44 mil caracteres pela entrada do programa chegaram inteiros (21.908 tokens), em 11 s. Fim do limite de ~32 mil da linha de comando |
+| `agy` com resposta em formato fixo | ✅ | `--json-schema` funcionou |
+| Cota do Antigravity | ✅ | `agy usage`: Gemini e "Claude and GPT", janela de 5 horas e semana, com renovação |
+| Modelos do Antigravity | ✅ | `agy models`: Gemini 4 Neon, Carbon e Hydrogen; Claude Sonnet 5.5 e Opus 5.5 (low, medium, high); orquestradores |
+| Peso extra do `agy` | ⚠️ | Um pedido de duas frases usou 11.108 tokens de entrada: são as instruções próprias do `agy` |
+| Tempo limite do `agy` | ✅ | `--print-timeout` é 0 por padrão (espera o fim). O app controla o tempo por conta própria |
+| Conversas do `agy` | ⚠️ | O `agy` guarda cada conversa no PC. O app apaga só as que criar (`agy conversations clean <id> --yes`) |
+| Lançador e janela | ✅ | `csc.exe`, `msedge.exe` e o WebView2 presentes |
+
+---
+
+## 4. Comandos que funcionaram
+
+**Claude** (pedido pela entrada do programa):
+
+```
+claude -p --safe-mode --model sonnet --tools "" --strict-mcp-config
+       --disable-slash-commands --no-session-persistence --permission-prompts none
+       --output-format stream-json --include-partial-messages --verbose
+       --system-prompt-file <arquivo> [--json-schema '<esquema>']
+```
+
+**Antigravity** (pedido pela entrada do programa, uma linha de JSON):
+
+```
+agy --model gemini-4-carbon-medium --sandbox --disable-slash-commands
+    --output-format stream-json --input-format stream-json [--json-schema '<esquema>'] -p=
+```
+
+Linha de entrada: `{"event":"user","message":{"role":"user","content":"<pedido>"}}`
+
+**Cuidados aprendidos**
+
+| Erro visto | Causa | Solução |
+|---|---|---|
+| O `agy` tratou `--model` como se fosse o pedido | `-p` lê o argumento seguinte | `-p=` sempre **por último** e com `=` |
+| O `agy` reclamou de falta do campo `event` | Formato errado da linha de entrada | Usar `{"event":"user","message":{...}}` |
+| Pedido longo como argumento poderia passar do limite | Windows limita a linha de comando a ~32 mil caracteres | Pedido sempre pela entrada do programa; no Claude, as instruções por arquivo |
+| `--bare` não usa o login do plano | Esse modo só aceita chave de API | Nunca usar `--bare`; usar `--safe-mode` |
+
+**Comandos antigos**, do primeiro teste, substituídos pelos de cima: `claude -p --model sonnet --tools "" --strict-mcp-config --no-session-persistence` e `agy -p "<pedido>" --model gemini-4-carbon-medium --sandbox --print-timeout 5m`.
+
+---
+
+## 5. Conversas de teste no Antigravity
+
+Os testes deixaram estas conversas guardadas pelo `agy` (as minhas outras conversas não fazem parte da lista e não devem ser apagadas):
+
+| Id | Hora (13/12) | O que foi |
+|---|---|---|
+| `c29ccf3d-a355-4c96-827a-9bdc65819253` | 22:21 | Teste de qualidade do Gemini (abertura) |
+| `27abfeea-38bc-473b-ae52-53a1e513b41f` | 22:47 | Tentativa com erro de formato |
+| `8bdc113c-4d5c-4ed0-9c5e-deb0702e2e75` | 22:47 | Tentativa com erro de formato |
+| `09dab64e-9a19-4c79-884d-71774ae92e15` | 22:47 | Tentativa com erro de formato |
+| `ecdcfcbc-4cf1-49db-9ffd-31536c6b6aad` | 22:47 | Tentativa com erro de formato |
+| `fc87a7d5-c1d2-4538-8f77-6bdc1d131466` | 22:48 | Pedido de 44 mil caracteres |
+| `c45613b9-f3f9-4044-8980-9316689afdbe` | 23:03 | Teste de `--json-schema` |
+| `dd812543-8349-4724-b0dd-e889840de1d3` | 23:07 | Gravação da amostra `agy_texto_ao_vivo.jsonl` |
+
+Para apagar uma: `agy conversations clean <id> --yes`.
+
+---
+
+## 6. Amostras guardadas
+
+| Arquivo | O que é | Uso |
+|---|---|---|
+| [textos/claude_sonnet_abertura.md](amostras/textos/claude_sonnet_abertura.md) | Abertura escrita pelo Claude Sonnet | Texto do provedor falso; comparação |
+| [textos/gemini_carbon_abertura.md](amostras/textos/gemini_carbon_abertura.md) | A mesma abertura pelo Gemini Carbon | Texto do provedor falso; comparação |
+| [textos/claude_sonnet_capitulo_gigante.md](amostras/textos/claude_sonnet_capitulo_gigante.md) | Capítulo gigante, cena por cena | Provedor falso; caso de teste do Raio-x e da revisão |
+| [saidas_dos_programas/claude_texto_ao_vivo.jsonl](amostras/saidas_dos_programas/claude_texto_ao_vivo.jsonl) | Saída real do Claude escrevendo (42 eventos, com `rate_limit_event`) | Testes do leitor do Claude |
+| [saidas_dos_programas/claude_resposta_estruturada.jsonl](amostras/saidas_dos_programas/claude_resposta_estruturada.jsonl) | Saída real com `--json-schema` | Testes das tarefas estruturadas |
+| [saidas_dos_programas/agy_texto_ao_vivo.jsonl](amostras/saidas_dos_programas/agy_texto_ao_vivo.jsonl) | Saída real do `agy` escrevendo (15 eventos) | Testes do leitor do `agy` |
+| [saidas_dos_programas/agy_usage.txt](amostras/saidas_dos_programas/agy_usage.txt) | Saída do `agy usage` | Testes da leitura da cota |
+| [saidas_dos_programas/agy_models.txt](amostras/saidas_dos_programas/agy_models.txt) | Saída do `agy models` | Testes do catálogo |
+
+---
+
+## 7. Ainda a verificar
+
+A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.

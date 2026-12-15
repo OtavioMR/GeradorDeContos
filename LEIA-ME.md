@@ -1,0 +1,58 @@
+# Gerador de Contos
+
+App pessoal para criar **contos e séries** com IA, do jeito descrito no [guia de preferências](guia_de_preferencias_para_fics.md). Eu escolho o que importa em telas com botões; o app monta os pedidos e chama o Claude ou o Gemini que já estão instalados no PC, usando o meu plano, sem chave de API.
+
+Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejamento/07_qualidade_e_riscos.md), seção 5.
+
+## Situação
+
+**13/12/2026: planejamento completo. Nenhum código do app escrito ainda.**
+A próxima sessão começa pelo marco 1.1 do [roteiro](planejamento/06_roteiro.md).
+
+## Documentos
+
+| Documento | Responde |
+|---|---|
+| [guia_de_preferencias_para_fics.md](guia_de_preferencias_para_fics.md) | Qual é o meu gosto. Vai junto em toda escrita |
+| [planejamento/01_produto.md](planejamento/01_produto.md) | O que o app faz, tela por tela |
+| [planejamento/02_arquitetura.md](planejamento/02_arquitetura.md) | Como o app funciona por dentro: peças, ciclo de vida, API, fila, segurança |
+| [planejamento/03_dados.md](planejamento/03_dados.md) | Como as histórias ficam guardadas: pastas, formatos, versões, cópias |
+| [planejamento/04_ia.md](planejamento/04_ia.md) | Como o app conversa com o Claude e o Gemini e monta os pedidos |
+| [planejamento/05_interface.md](planejamento/05_interface.md) | Visual, telas, componentes, textos, acessibilidade e atalhos |
+| [planejamento/06_roteiro.md](planejamento/06_roteiro.md) | Em que ordem construir, com marcos e critérios de pronto |
+| [planejamento/07_qualidade_e_riscos.md](planejamento/07_qualidade_e_riscos.md) | Testes, decisões tomadas, riscos e o que ainda depende de mim |
+| [planejamento/08_testes_realizados.md](planejamento/08_testes_realizados.md) | O que já foi testado com as IAs e os comandos que funcionaram |
+| [prototipo/identidade_visual.html](prototipo/identidade_visual.html) | Protótipo do visual (abre no navegador; não está ligado às IAs) |
+| [CLAUDE.md](CLAUDE.md) | Regras para as sessões de desenvolvimento |
+
+**Por onde começar a ler:** este arquivo, depois o 01 (o quê), o 05 (como parece) e o 06 (em que ordem). O resto é consulta.
+
+## Resumo de como funciona
+
+```
+Atalho na área de trabalho
+  └─ lançador (.exe pequeno, sem janela)
+       ├─ liga o servidor local (Node), se ainda não estiver ligado
+       └─ abre a janela do app (Edge em modo app) em http://127.0.0.1:4317
+
+Janela (React)  ◄── texto ao vivo ──  Servidor local (Node + TypeScript)
+                ──── pedidos ──────►   ├─ guarda tudo em arquivos (JSON e Markdown)
+                                       ├─ monta os pedidos: guia + história + bíblia + continuidade
+                                       ├─ fila de trabalhos: escreve cena por cena
+                                       └─ chama, escondidos: claude.exe (plano Pro) ou agy.exe (Antigravity)
+```
+
+- As histórias ficam em `Documentos\Histórias - Gerador de Contos\`, fora desta pasta.
+- Visual no estilo livro (papel e tinta), com tema escuro (padrão) e claro.
+
+## Glossário rápido
+
+| Termo | Significa |
+|---|---|
+| Bíblia | Documento de referência de uma história: personagens, mundo, conflitos, segredos, estilo |
+| Mapa de capítulos | O que acontece em cada capítulo de uma série |
+| Registro de continuidade | O que aconteceu num capítulo e o que cada personagem sabe depois dele |
+| Escolhas | As respostas do planejamento, cada uma com a origem: eu defini, a IA decidiu, em aberto ou tanto faz |
+| Cota | Quanto do plano (Claude Pro ou Antigravity) já foi usado na janela de 5 horas e na semana |
+| Provedor falso | Uma IA de mentira, usada no desenvolvimento para testar sem gastar cota |
+| Marco | Um pedaço do roteiro que termina com algo funcionando |
