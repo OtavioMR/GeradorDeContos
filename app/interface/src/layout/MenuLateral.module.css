@@ -1,0 +1,161 @@
+.menu {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: var(--esp-5) var(--esp-3);
+  border-right: 1px solid var(--linha);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--esp-2) var(--esp-6);
+}
+
+.itens {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  padding: var(--esp-2) var(--esp-3);
+  border: 0;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--tinta-suave);
+  font-size: var(--texto-ui);
+  text-align: left;
+  text-decoration: none;
+  transition:
+    background-color var(--tempo-cor),
+    color var(--tempo-cor);
+}
+
+.item:hover {
+  background: var(--superficie);
+  color: var(--tinta);
+}
+
+/* O item atual: fundo mais claro e um filete bordô à esquerda, como uma fita de página */
+.item[aria-current='page'] {
+  background: var(--superficie-2);
+  color: var(--tinta);
+}
+
+.item[aria-current='page']::before {
+  width: 3px;
+  height: 16px;
+  margin-left: calc(var(--esp-2) * -1 - 1px);
+  margin-right: calc(var(--esp-2) - 3px);
+  border-radius: 2px;
+  background: var(--bordo-texto);
+  content: '';
+}
+
+.item svg {
+  flex: none;
+}
+
+.soNaJanelaEstreita {
+  display: none;
+}
+
+/* 640 a 899 px: só ícones. O nome continua para o leitor de tela */
+@media (width <= 899px) {
+  .menu {
+    width: var(--largura-menu-recolhido);
+    padding-inline: var(--esp-2);
+  }
+
+  .topo {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .item {
+    justify-content: center;
+    padding-inline: 0;
+    min-height: 40px;
+  }
+
+  .item[aria-current='page']::before {
+    position: absolute;
+    left: var(--esp-2);
+    margin: 0;
+  }
+}
+
+/* Menos de 640 px: uma coluna; o menu vira uma barra no topo com um botão */
+@media (width < 640px) {
+  .menu {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: var(--esp-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .topo {
+    justify-content: space-between;
+    padding: 0;
+  }
+
+  .soNaJanelaEstreita {
+    display: inline;
+  }
+
+  .itens {
+    display: none;
+    padding-top: var(--esp-3);
+  }
+
+  .menu[data-aberto='true'] .itens {
+    display: flex;
+  }
+
+  .rotulo {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .item {
+    justify-content: flex-start;
+    padding-inline: var(--esp-3);
+  }
+
+  .item[aria-current='page']::before {
+    position: static;
+    margin-left: calc(var(--esp-2) * -1 - 1px);
+    margin-right: calc(var(--esp-2) - 3px);
+  }
+
+  .espaco {
+    display: none;
+  }
+}

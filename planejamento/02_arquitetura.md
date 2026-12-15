@@ -334,7 +334,7 @@ rodando ──► falhou | cancelado
 | Ameaça | Proteção |
 |---|---|
 | Alguém da rede acessar o app | O servidor escuta **só em 127.0.0.1** |
-| Um site aberto no navegador mandar comandos ao app (e gastar a minha cota) | **Chave aleatória** criada a cada vez que o servidor liga, colocada na página do app e exigida em todo pedido. Um site de fora não consegue ler essa chave. O servidor também confere os cabeçalhos `Host` e `Origin` e não responde a pedidos de outras origens (sem CORS) |
+| Um site aberto no navegador mandar comandos ao app (e gastar a minha cota) | **Chave aleatória** criada a cada vez que o servidor liga, colocada na página do app (em um `<meta>`) e exigida em todo pedido, no cabeçalho `X-Chave`. Só os canais de eventos (SSE) levam a chave na URL (`?chave=`), porque o `EventSource` do navegador não aceita cabeçalhos; o log do servidor troca a chave por `***`. Um site de fora não consegue ler essa chave. O servidor também confere os cabeçalhos `Host` e `Origin` e não responde a pedidos de outras origens (sem CORS). `/api/saude` é a única rota de API sem chave |
 | Truque de endereço (DNS rebinding) | Recusa qualquer `Host` diferente de `127.0.0.1:<porta>` ou `localhost:<porta>` |
 | Texto malicioso virar comando | Os programas de IA são chamados com lista de argumentos, **nunca por meio do terminal** (`shell: false`). O texto do pedido vai pela entrada do programa, nunca na linha de comando |
 | A IA mexer nos meus arquivos | Claude sem ferramentas (`--tools ""`); `agy` em `--sandbox`. Os dois rodam numa pasta vazia (`.ia/`) |
@@ -365,6 +365,18 @@ rodando ──► falhou | cancelado
 | `npm run publicar` | `verificar` → constrói a interface → empacota o servidor → compila o lançador → copia tudo para `publicado/`, junto com o guia de preferências (`guia-inicial.md`) |
 | `npm run atalhos` | Cria os atalhos da área de trabalho e do menu Iniciar |
 | `npm run amostras` | Grava de novo as saídas reais do `claude` e do `agy`, usadas nos testes (gasta um pouco de cota). Usar depois de atualizações dos programas |
+
+**Variáveis de ambiente do servidor** (usadas por `npm run dev` e pelos testes; o app publicado não precisa de nenhuma):
+
+| Variável | Para quê |
+|---|---|
+| `GC_DADOS` | Pasta de dados. Sem ela: `.dados-dev` no desenvolvimento; no app publicado, `local.json` ou `Documentos\Histórias - Gerador de Contos`. No desenvolvimento, apontar para a pasta real é recusado |
+| `GC_PORTA` | Porta fixa (padrão: a primeira livre de 4317 a 4327) |
+| `GC_CHAVE` | Chave de segurança fixa. `npm run dev` cria uma por execução e passa para o servidor e para o Vite, que a escreve na página |
+| `GC_INTERFACE` | Pasta da interface construída, para o servidor servir (no publicado é `interface/`, ao lado do servidor) |
+| `GC_PASTA_DO_APP` | Onde ficam `.servidor.json` e `local.json` (padrão: a pasta de onde o servidor foi ligado) |
+| `GC_DESLIGAMENTO_AUTOMATICO=0` | Desliga o desligamento sem janelas (o `npm run dev` usa) |
+| `GC_DESLIGAR_APOS_MS` | Troca os 5 minutos de espera por outro tempo (só para testes) |
 
 - O app em uso **só muda quando eu publico**. Um desenvolvimento pela metade não quebra o app do dia a dia.
 - O número da versão do app (0.1, 0.2...) aparece em Configurações › Sobre. Cada publicação vira um ponto marcado no git (`v0.1`).

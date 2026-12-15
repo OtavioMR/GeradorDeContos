@@ -9,7 +9,7 @@
 
 | Marco | Nome | Situação |
 |---|---|---|
-| 1.1 | Fundação | A fazer |
+| 1.1 | Fundação | Pronto (15/12/2026) |
 | 1.2 | IA e fila de trabalhos | A fazer |
 | 1.3 | Meu gosto e primeira execução | A fazer |
 | 1.4 | Novo conto: planejamento | A fazer |
@@ -72,11 +72,13 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Interface: Vite, React, rotas, tokens, temas, fontes locais, menu lateral, troca de tema e Biblioteca vazia.
 
 **Pronto quando**
-- [ ] `npm run dev` abre o app com o menu lateral e a Biblioteca vazia, nos dois temas, sem piscada ao abrir.
-- [ ] `npm run verificar` passa.
-- [ ] Testes do armazém passam, inclusive gravação interrompida no meio (o arquivo antigo continua inteiro) e arquivo travado pelo Windows (tenta de novo).
-- [ ] Um pedido sem a chave, ou com `Origin` de outro site, é recusado (teste automático).
-- [ ] O teste de contraste dos tokens passa.
+- [x] `npm run dev` abre o app com o menu lateral e a Biblioteca vazia, nos dois temas, sem piscada ao abrir.
+- [x] `npm run verificar` passa.
+- [x] Testes do armazém passam, inclusive gravação interrompida no meio (o arquivo antigo continua inteiro) e arquivo travado pelo Windows (tenta de novo).
+- [x] Um pedido sem a chave, ou com `Origin` de outro site, é recusado (teste automático).
+- [x] O teste de contraste dos tokens passa.
+
+**Como ficou (marco 1.1):** o botão **Novo conto** da Biblioteca vazia e a busca `Ctrl K` ainda não existem; chegam com os marcos 1.4 e 1.7. O menu só tem **Biblioteca** e a troca de tema, porque o resto de etapas futuras não aparece. `/api/config` (GET e PATCH) já existe, porque a troca de tema precisa guardar a escolha.
 
 ### 1.2 IA e fila de trabalhos
 

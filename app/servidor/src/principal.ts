@@ -1,0 +1,115 @@
+import { randomBytes } from 'node:crypto';
+import { promises as fs } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { VERSAO_DO_APP } from '@gc/compartilhado';
+import { ErroDePastaOcupada, ErroDePastaProtegida } from './armazem/erros.ts';
+import { prepararPasta, resolverPastaDeDados } from './armazem/pasta.ts';
+import { adquirirTrava } from './armazem/trava.ts';
+import { criarLog, limparLogsAntigos } from './registros/log.ts';
+import { criarServidor } from './servidor.ts';
+
+const PORTA_INICIAL = 4317;
+const PORTA_FINAL = 4327;
+
+async function iniciar(): Promise<void> {
+  const producao = process.env.NODE_ENV === 'production';
+  const pastaDoApp = resolve(process.env.GC_PASTA_DO_APP ?? process.cwd());
+
+  // 1. Onde ficam os dados. No desenvolvimento, só a .dados-dev (ou a pasta de GC_DADOS).
+  const localJson = await fs
+    .readFile(join(pastaDoApp, 'local.json'), 'utf8')
+    .then((texto) => (JSON.parse(texto) as { pastaDeDados?: string }).pastaDeDados)
+    .catch(() => undefined);
+  const pastaDeDados = resolverPastaDeDados({
+    variavel: process.env.GC_DADOS,
+    producao,
+    pastaDoApp,
+    pastaDoLocalJson: localJson,
+  });
+  const { caminhos, primeiraExecucao } = await prepararPasta(pastaDeDados);
+
+  // 2. Trava: dois servidores na mesma pasta não podem existir.
+  const trava = await adquirirTrava(pastaDeDados);
+
+  const log = criarLog(caminhos.registros, !producao || process.env.GC_LOG_NO_TERMINAL === '1');
+  await limparLogsAntigos(caminhos.registros);
+  log.info({ pastaDeDados, primeiraExecucao, versao: VERSAO_DO_APP }, 'servidor iniciando');
+
+  // 3. (Marcos seguintes) migrações, cópia diária, trabalhos interrompidos, detecção das IAs.
+
+  // 4. Chave desta execução. No desenvolvimento ela vem de fora, para o Vite poder usar a mesma.
+  const chave = process.env.GC_CHAVE ?? randomBytes(24).toString('base64url');
+
+  let portaAtual = 0;
+  const desligarSemEspera = process.env.GC_DESLIGAMENTO_AUTOMATICO === '0';
+  const esperaEmTeste = Number(process.env.GC_DESLIGAR_APOS_MS);
+  const arquivoDaPorta = join(pastaDoApp, '.servidor.json');
+
+  let desligando = false;
+  const desligar = async (motivo: string): Promise<void> => {
+    if (desligando) return;
+    desligando = true;
+    log.info({ motivo }, 'servidor desligando');
+    try {
+      criado.desligamento.parar();
+      criado.contexto.eventos.encerrar();
+      await criado.app.close();
+    } finally {
+      await fs.rm(arquivoDaPorta, { force: true });
+      await trava.liberar();
+      log.flush();
+      process.exit(0);
+    }
+  };
+
+  const criado = await criarServidor({
+    caminhos,
+    chave,
+    porta: () => portaAtual,
+    ...(producao || process.env.GC_INTERFACE
+      ? { pastaDaInterface: resolve(process.env.GC_INTERFACE ?? join(pastaDoApp, 'interface')) }
+      : {}),
+    esperaDeDesligamentoMs: desligarSemEspera
+      ? false
+      : Number.isFinite(esperaEmTeste) && esperaEmTeste > 0
+        ? esperaEmTeste
+        : undefined,
+    aoDesligar: () => void desligar('sem janelas abertas'),
+    logger: log,
+    primeiraExecucao,
+  });
+
+  // 5. Porta: de 4317 a 4327 (ou a fixa de GC_PORTA, no desenvolvimento).
+  const portas = process.env.GC_PORTA
+    ? [Number(process.env.GC_PORTA)]
+    : Array.from({ length: PORTA_FINAL - PORTA_INICIAL + 1 }, (_, i) => PORTA_INICIAL + i);
+  let ligou = false;
+  for (const porta of portas) {
+    portaAtual = porta;
+    try {
+      await criado.app.listen({ host: '127.0.0.1', port: porta });
+      ligou = true;
+      break;
+    } catch (erro) {
+      if ((erro as { code?: string }).code !== 'EADDRINUSE') throw erro;
+    }
+  }
+  if (!ligou) throw new Error(`Nenhuma porta livre entre ${PORTA_INICIAL} e ${PORTA_FINAL}.`);
+
+  await fs.writeFile(arquivoDaPorta, JSON.stringify({ porta: portaAtual, pid: process.pid }));
+  criado.desligamento.reavaliar();
+  log.info({ porta: portaAtual }, 'servidor pronto');
+  console.log(`Gerador de Contos: servidor pronto em http://127.0.0.1:${portaAtual}/`);
+
+  process.on('SIGINT', () => void desligar('SIGINT'));
+  process.on('SIGTERM', () => void desligar('SIGTERM'));
+}
+
+iniciar().catch((erro: unknown) => {
+  if (erro instanceof ErroDePastaOcupada || erro instanceof ErroDePastaProtegida) {
+    console.error(erro.message);
+  } else {
+    console.error(erro);
+  }
+  process.exit(1);
+});

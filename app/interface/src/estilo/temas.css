@@ -1,0 +1,8 @@
+/* O que o tema muda além das cores (as cores ficam em tokens.css). */
+[data-tema='escuro'] {
+  color-scheme: dark;
+}
+
+[data-tema='claro'] {
+  color-scheme: light;
+}

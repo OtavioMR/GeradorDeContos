@@ -1,0 +1,68 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 36px;
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 500;
+  transition:
+    background-color var(--tempo-cor),
+    border-color var(--tempo-cor),
+    color var(--tempo-cor);
+}
+
+.botao:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.botao:hover:not(:disabled) {
+  border-color: var(--tinta-suave);
+}
+
+.grande {
+  min-height: 44px;
+}
+
+.principal {
+  border-color: var(--bordo);
+  background: var(--bordo);
+  color: var(--sobre-bordo);
+}
+
+.principal:hover:not(:disabled) {
+  border-color: var(--bordo-hover);
+  background: var(--bordo-hover);
+}
+
+.discreto {
+  border-color: transparent;
+  background: none;
+  color: var(--tinta-suave);
+}
+
+.discreto:hover:not(:disabled) {
+  border-color: var(--linha);
+  color: var(--tinta);
+}
+
+/* Só para "Esvaziar a lixeira" */
+.perigo {
+  border-color: var(--erro);
+  background: none;
+  color: var(--erro);
+}
+
+.perigo:hover:not(:disabled) {
+  border-color: var(--erro);
+  background: var(--superficie-2);
+}
+
+.botao svg {
+  flex: none;
+}

@@ -6,8 +6,10 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 
 ## Situação
 
-**13/12/2026: planejamento completo. Nenhum código do app escrito ainda.**
-A próxima sessão começa pelo marco 1.1 do [roteiro](planejamento/06_roteiro.md).
+**15/12/2026: marco 1.1 (Fundação) pronto.** O app já abre com o menu lateral e a Biblioteca vazia, nos dois temas.
+A próxima sessão começa pelo marco 1.2 do [roteiro](planejamento/06_roteiro.md) (IA e fila de trabalhos).
+
+Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`.
 
 ## Documentos
 

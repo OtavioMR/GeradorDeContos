@@ -60,6 +60,11 @@ Um marco só está **pronto** quando:
 | D18 | **Versão publicada separada do desenvolvimento** (`npm run publicar`) | Usar direto a pasta de desenvolvimento | Um desenvolvimento pela metade nunca quebra o app do dia a dia |
 | D19 | **Perfil próprio do Edge** para a janela do app | Perfil normal do Edge | As extensões do meu Edge não rodam dentro do app, e as permissões (notificações) ficam separadas |
 | D20 | **Claude pelo Antigravity como reserva** quando a cota do plano Pro acaba | Só Gemini como reserva | Mesma família de modelo, então o estilo muda pouco no meio de um capítulo; a cota é separada |
+| D21 | **Chave de segurança na URL só nos canais de eventos** (SSE); nas demais rotas, no cabeçalho `X-Chave`. A chave é trocada por `***` no log | Cookie; chave na URL em tudo; WebSocket | O `EventSource` do navegador não aceita cabeçalhos. A chave é por execução e o `Host` e o `Origin` também são conferidos |
+| D22 | **Tema escrito na página pelo servidor**, e o `tema-inicial.js` (arquivo à parte) só resolve "Seguir o Windows" | Script dentro do HTML; guardar o tema no `localStorage` | A CSP só aceita `script-src 'self'`, então não pode haver script dentro do HTML. Sem piscada ao abrir |
+| D23 | **No desenvolvimento, a pasta de histórias real é recusada** (`GC_DADOS` apontando para ela faz o servidor não ligar) | Confiar só na regra do CLAUDE.md | A regra vira código: nenhum comando de desenvolvimento consegue tocar nas minhas histórias |
+| D24 | **O servidor só cria `config.json` na primeira mudança**, e "primeira execução" é a pasta de dados não existir | Criar `config.json` ao ligar | Dá para saber que é a primeira execução sem um arquivo-marcador, e ligar o servidor não grava nada |
+| D25 | **ESLint 9** (não 10) e **TypeScript 6** | ESLint 10 | O plugin de acessibilidade (jsx-a11y) ainda não aceita o ESLint 10. Subir quando aceitar |
 
 ---
 

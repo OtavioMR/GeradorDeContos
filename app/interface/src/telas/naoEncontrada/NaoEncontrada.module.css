@@ -1,0 +1,19 @@
+.tela {
+  max-width: 40rem;
+}
+
+.topo {
+  display: flex;
+  margin-bottom: var(--esp-4);
+}
+
+.texto {
+  margin: 0 0 var(--esp-4);
+  color: var(--tinta-suave);
+  font-size: var(--texto-rotulo);
+}
+
+.link {
+  color: var(--bordo-texto);
+  text-underline-offset: 3px;
+}

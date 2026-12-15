@@ -1,0 +1,99 @@
+/*
+ * Tokens de design (05_interface.md, seção 2). Este é o ÚNICO arquivo onde cores podem ser
+ * escritas direto; no resto do código só se usa var(--token). O Stylelint e o teste de
+ * contraste (tokens.test.ts) conferem isso a cada `npm run verificar`.
+ */
+
+/* Tudo o que não muda com o tema */
+:root {
+  /* Fontes */
+  --f-titulo: 'IM Fell English', georgia, serif;
+  --f-leitura: 'Alegreya', georgia, serif;
+  --f-ui: 'Alegreya Sans', 'Segoe UI', sans-serif;
+
+  /* Espaço: múltiplos de 4 px */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4rem;
+
+  /* Forma */
+  --raio: 4px;
+  --raio-capa-lombada: 2px;
+  --raio-capa-borda: 4px;
+  --raio-total: 999px;
+
+  /* Movimento */
+  --tempo-cor: 120ms;
+  --tempo-capa: 180ms;
+  --tempo-painel: 160ms;
+  --tempo-aviso: 200ms;
+
+  /* Capas das histórias: iguais nos dois temas */
+  --capa-vinho: #5a221b;
+  --capa-marinho: #24334a;
+  --capa-musgo: #2f3d2c;
+  --capa-couro: #4a3826;
+  --capa-grafite: #34373b;
+  --capa-ameixa: #47283b;
+  --capa-ocre: #5e441a;
+  --capa-petroleo: #1f3e42;
+  --capa-titulo: #f1e7df;
+  --capa-lombada: rgb(0 0 0 / 28%);
+  --capa-lombada-brilho: rgb(255 255 255 / 6%);
+
+  /* Largura do menu lateral */
+  --largura-menu: 220px;
+  --largura-menu-recolhido: 64px;
+}
+
+/* Tema escuro (padrão): tinta clara sobre carvão */
+:root,
+[data-tema='escuro'] {
+  --fundo: #1a1816;
+  --superficie: #232120;
+  --superficie-2: #2e2b28;
+  --linha: #3d3935;
+  --tinta: #e8dfd0;
+  --tinta-suave: #a59c8f;
+  --bordo: #9b2d20;
+  --bordo-hover: #b23626;
+  --bordo-texto: #d9806c;
+  --sobre-bordo: #f7efe3;
+  --dourado: #c2a25e;
+  --dourado-texto: #c9ab6a;
+  --foco: #e0c27e;
+  --sucesso: #8fb07a;
+  --alerta: #d4a54a;
+  --erro: #e07a66;
+
+  /* Filete de 1 px nas capas, para se destacarem do fundo escuro */
+  --capa-borda: var(--linha);
+  --sombra-flutuante: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+/* Tema claro: página de livro, tinta preta e vermelho de manuscrito */
+[data-tema='claro'] {
+  --fundo: #ece4d6;
+  --superficie: #f6f1e7;
+  --superficie-2: #e0d6c5;
+  --linha: #cdc1ad;
+  --tinta: #2a2520;
+  --tinta-suave: #5f5549;
+  --bordo: #9b2d20;
+  --bordo-hover: #b03424;
+  --bordo-texto: #932a1e;
+  --sobre-bordo: #fbf6ee;
+  --dourado: #a7853f;
+  --dourado-texto: #70551c;
+  --foco: #932a1e;
+  --sucesso: #466036;
+  --alerta: #755410;
+  --erro: #932a1e;
+  --capa-borda: transparent;
+  --sombra-flutuante: 0 8px 24px rgb(42 37 32 / 22%);
+}

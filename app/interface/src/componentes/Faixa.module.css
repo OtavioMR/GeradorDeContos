@@ -1,0 +1,31 @@
+.faixa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-left-width: 3px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.alerta {
+  border-left-color: var(--alerta);
+  color: var(--alerta);
+}
+
+.erro {
+  border-left-color: var(--erro);
+  color: var(--erro);
+}
+
+.titulo {
+  font-weight: 500;
+}
+
+.detalhe {
+  margin: var(--esp-1) 0 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}

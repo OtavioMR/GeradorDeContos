@@ -72,6 +72,7 @@ Histórias - Gerador de Contos/
 └─ .trava                               impede dois servidores na mesma pasta
 ```
 
+- **Primeira execução** é quando a pasta de dados ainda não existe ao ligar o servidor. O servidor cria as subpastas, mas **não cria nenhum arquivo de dados**: sem `config.json`, vale a configuração padrão, e o arquivo nasce na primeira mudança (o tema, por exemplo).
 - **Nome da pasta da história:** título simplificado + `--` + id curto. Ao renomear a história, a pasta é renomeada junto, mas só quando não há geração em andamento naquela história.
 - **Ids:** 8 caracteres aleatórios, só letras minúsculas e números (`nanoid`).
 - **Datas:** sempre ISO 8601 com fuso (`2026-12-14T23:10:00-03:00`).

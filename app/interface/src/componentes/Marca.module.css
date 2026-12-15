@@ -1,0 +1,17 @@
+.marca {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.marca svg {
+  flex: none;
+}
+
+/* IM Fell English só a partir de 23 px */
+.nome {
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  line-height: 1.05;
+}

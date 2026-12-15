@@ -1,0 +1,19 @@
+.botao {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  background: none;
+  color: var(--tinta-suave);
+  transition:
+    background-color var(--tempo-cor),
+    color var(--tempo-cor);
+}
+
+.botao:hover {
+  background: var(--superficie);
+  color: var(--tinta);
+}

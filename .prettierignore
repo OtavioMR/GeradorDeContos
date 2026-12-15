@@ -1,0 +1,9 @@
+node_modules
+.dados-dev
+publicado
+dist
+planejamento
+prototipo
+*.md
+guia_de_preferencias_para_fics.md
+package-lock.json

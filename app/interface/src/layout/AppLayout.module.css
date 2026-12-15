@@ -1,0 +1,33 @@
+.janela {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.conteudo {
+  min-width: 0;
+  padding: var(--esp-6) clamp(1.25rem, 4vw, 3.5rem) var(--esp-8);
+}
+
+.pular {
+  position: absolute;
+  top: var(--esp-2);
+  left: var(--esp-2);
+  z-index: 100;
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--raio);
+  background: var(--bordo);
+  color: var(--sobre-bordo);
+  transform: translateY(-300%);
+}
+
+.pular:focus {
+  transform: none;
+}
+
+@media (width < 640px) {
+  .janela {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+}

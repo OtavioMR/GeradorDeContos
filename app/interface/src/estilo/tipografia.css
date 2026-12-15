@@ -1,0 +1,15 @@
+/* Escala de razão 1,25 a partir da leitura: 15, 19, 24, 30, 37, 46, 58 (05_interface.md, 2.2) */
+:root {
+  --texto-legenda: 0.8125rem;
+  --texto-ui: 0.9375rem;
+  --texto-rotulo: 1.0625rem;
+  --texto-leitura: 1.1875rem;
+  --titulo-capa: 1.4375rem;
+  --titulo-secao: 1.875rem;
+  --titulo-tela: 2.3125rem;
+}
+
+/* Números de contadores com algarismos de largura fixa, para não "dançarem" ao subir */
+.numeroTabular {
+  font-variant-numeric: tabular-nums;
+}
