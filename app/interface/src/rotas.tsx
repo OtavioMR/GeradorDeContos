@@ -6,6 +6,7 @@ import { Biblioteca } from './telas/biblioteca/Biblioteca.tsx';
 import { BoasVindas } from './telas/boasVindas/BoasVindas.tsx';
 import { Gosto } from './telas/gosto/Gosto.tsx';
 import { NaoEncontrada } from './telas/naoEncontrada/NaoEncontrada.tsx';
+import { NovoConto } from './telas/novoConto/NovoConto.tsx';
 
 /** Cada tela tem endereço próprio (05_interface.md, seção 4). As telas das próximas etapas entram aqui. */
 export const rotas: RouteObject[] = [
@@ -16,6 +17,7 @@ export const rotas: RouteObject[] = [
     element: <AppLayout />,
     children: [
       { index: true, element: <Biblioteca /> },
+      { path: 'nova/conto/:id?', element: <NovoConto /> },
       { path: 'gosto', element: <Gosto /> },
       { path: 'atividade', element: <Atividade /> },
       { path: 'configuracoes', element: <Configuracoes /> },

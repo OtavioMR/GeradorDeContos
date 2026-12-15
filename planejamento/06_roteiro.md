@@ -12,7 +12,7 @@
 | 1.1 | Fundação | Pronto (15/12/2026) |
 | 1.2 | IA e fila de trabalhos | Pronto com ressalvas (15/12/2026): faltam as verificações 1 e 2 de 04_ia §16; ver 08 |
 | 1.3 | Meu gosto e primeira execução | Pronto (15/12/2026) |
-| 1.4 | Novo conto: planejamento | A fazer |
+| 1.4 | Novo conto: planejamento | Pronto (15/12/2026) |
 | 1.5 | Escrita e leitura | A fazer |
 | 1.6 | Ajustes e versões | A fazer |
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | A fazer |
@@ -130,6 +130,16 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - [ ] Um conto é planejado do começo ao fim com o provedor falso e, uma vez, com o Claude de verdade (cada tarefa rápida usada pelo menos uma vez).
 - [ ] As escolhas ficam salvas com a marca certa (Eu defini, A IA decide, A IA decidiu, Tanto faz, Em aberto).
 - [ ] Fechar no meio e voltar retoma no mesmo passo.
+
+**Como ficou (marco 1.4):**
+- O passo a passo está em `/nova/conto` e `/nova/conto/:id`. A história só é criada na primeira mudança (D37) e o progresso salva sozinho a cada mudança (texto 800 ms depois de parar de digitar). A Biblioteca ganhou o botão **Novo conto** e uma lista simples dos planejamentos em andamento, com **Continuar o planejamento**; a estante completa continua sendo do marco 1.7.
+- O Resumo termina em **Guardar e ir para a Biblioteca**. **Ver o plano de cenas antes** e **Escrever o conto** chegam com o marco 1.5, porque dependem da escrita. O planejamento fica guardado no passo Resumo.
+- O final começa **Em aberto** (D35); **Usar esta** numa sugestão vale como **Eu defini** (D38); **Trocar**, no Resumo, leva de volta ao campo no passo Escolhas.
+- Só os campos do conto básico entram (catálogo `campos.ts`). "A IA cria os personagens que faltarem" fica guardado (`iaCriaPersonagens`) e vai no pedido; quem cria os personagens é a escrita (marco 1.5).
+- Estimativa de tempo e cota pela tabela de 04_ia (D36). O seletor de IA é o seletor do navegador, agrupado por programa.
+- As quatro tarefas (`ideias_de_premissa`, `sugerir_opcoes`, `decidir_por_mim`, `sugerir_titulos`) têm modelo em `pedidos/modelos/` e esquema em `compartilhado/src/esquemas/saidasDasTarefas.ts`. Os esquemas de **Sugerir** e **Decide por mim** são montados a partir do catálogo, então a IA só pode devolver opções válidas.
+- **Verificação com o Claude de verdade:** as cinco chamadas (cada tarefa uma vez, mais uma sugestão de campo de texto) foram feitas pelos mesmos pedidos que a tela faz, sem clicar na tela. Resultado e tempos em [08](08_testes_realizados.md), seção 8.
+- `npm run e2e` roda no Edge, com servidor e pasta de dados temporários (D41). Decisões D35 a D41 em [07](07_qualidade_e_riscos.md).
 
 ### 1.5 Escrita e leitura
 

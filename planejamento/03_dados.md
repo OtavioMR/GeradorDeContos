@@ -202,7 +202,10 @@ interface Historia {
   biblia: { existe: boolean; aprovada: boolean; versaoAprovada?: number };
   progresso: { capitulosEscritos: number; palavras: number };
   ultimaLeitura?: { capitulo: number; posicao: number };   // "continuar de onde parei"
-  rascunhoDoPassoAPasso?: { passo: string };               // para voltar ao planejamento no ponto certo
+  rascunhoDoPassoAPasso?: {                                // para voltar ao planejamento no ponto certo
+    passo: 'premissa' | 'personagens' | 'escolhas' | 'tamanho' | 'resumo';
+    iaCriaPersonagens?: boolean;                           // "A IA cria os personagens que faltarem"
+  };
 }
 
 interface Acontecimento {

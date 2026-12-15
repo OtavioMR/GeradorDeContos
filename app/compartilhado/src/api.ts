@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Config } from './esquemas/config.ts';
-import { Id, IdDoModelo } from './esquemas/comuns.ts';
+import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
+import { Historia, PassoDoNovoConto } from './esquemas/historia.ts';
 import { Cota, DiagnosticoDoProvedor } from './esquemas/ia.ts';
 import { RegraRapida } from './esquemas/regras.ts';
 import { EstadoDoTrabalho, TarefaDeIA, Trabalho } from './esquemas/trabalho.ts';
@@ -152,3 +153,34 @@ export const MudancaDeRegra = z.object({
   ativa: z.boolean().optional(),
 });
 export type MudancaDeRegra = z.infer<typeof MudancaDeRegra>;
+
+/** `POST /api/historias`: começa um conto em planejamento. */
+export const PedidoDeNovaHistoria = z.object({
+  tipo: z.literal('conto').default('conto'),
+  titulo: z.string().trim().max(200).default(''),
+});
+export type PedidoDeNovaHistoria = z.infer<typeof PedidoDeNovaHistoria>;
+
+export const RespostaDeHistorias = z.array(Historia);
+
+/**
+ * `PATCH /api/historias/:id`: só o que mudou. `rascunhoDoPassoAPasso: null` encerra o
+ * planejamento (a história deixa de ser um rascunho).
+ */
+export const MudancaDeHistoria = z
+  .object({
+    titulo: z.string().trim().max(200),
+    premissa: Escolha,
+    personagensSimples: z.array(z.object({ nome: z.string(), descricao: z.string() })),
+    tamanho: Tamanho,
+    ia: z.partialRecord(GrupoDeTarefa, IdDoModelo),
+    rascunhoDoPassoAPasso: z
+      .object({ passo: PassoDoNovoConto, iaCriaPersonagens: z.boolean().optional() })
+      .nullable(),
+  })
+  .partial();
+export type MudancaDeHistoria = z.infer<typeof MudancaDeHistoria>;
+
+/** `PATCH /api/historias/:id/escolhas`: por campo; `null` volta o campo ao começo ("A IA decide"). */
+export const MudancaDeEscolhas = z.record(z.string(), Escolha.nullable());
+export type MudancaDeEscolhas = z.infer<typeof MudancaDeEscolhas>;

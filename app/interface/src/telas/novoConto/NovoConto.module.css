@@ -1,0 +1,271 @@
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 62rem;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+}
+
+.estado {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.estado[data-estado='erro'] {
+  color: var(--erro);
+}
+
+.decideOResto {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-left: auto;
+}
+
+.aviso {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.conteudo {
+  min-width: 0;
+}
+
+.passo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 44rem;
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  font-weight: 400;
+}
+
+.dica {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+  font-size: var(--texto-legenda);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.linhaDoTitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}
+
+.linhaDoTitulo > :first-child {
+  flex: 1 1 18rem;
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+}
+
+.personagens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.personagem {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: end;
+  gap: var(--esp-3);
+}
+
+.escolhas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+.ateAgora {
+  position: sticky;
+  top: var(--esp-5);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.resumoLateral {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: var(--esp-3) 0 0;
+}
+
+.itemLateral dt {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.itemLateral dd {
+  margin: var(--esp-1) 0 0;
+}
+
+.tamanhos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tamanho {
+  display: grid;
+  grid-template-columns: auto 8rem 1fr auto;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+}
+
+.tamanho input[type='radio'] {
+  margin: 0;
+  accent-color: var(--bordo);
+}
+
+.tamanhoNome {
+  font-weight: 500;
+}
+
+.palavras {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.numero {
+  width: 6rem;
+  min-height: 36px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.quemEscreve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.estimativa {
+  margin: 0;
+}
+
+.decidindo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.giro {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro {
+    animation: none;
+  }
+}
+
+.erroDoResumo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.colunasDoResumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--esp-4);
+}
+
+.cartao {
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.tituloDoCartao {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itens p {
+  margin: var(--esp-1) 0;
+}
+
+@media (width <= 52rem) {
+  .escolhas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ateAgora {
+    position: static;
+  }
+
+  .personagem {
+    grid-template-columns: 1fr;
+  }
+
+  .tamanho {
+    grid-template-columns: auto 1fr;
+  }
+}

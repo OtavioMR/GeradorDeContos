@@ -1,0 +1,80 @@
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  padding-bottom: var(--esp-3);
+  border-bottom: 1px solid var(--linha);
+}
+
+.item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.detalhe {
+  color: var(--tinta-suave);
+}
+
+.detalhe p {
+  margin: 0;
+}
+
+.vazio {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+}
+
+.giro {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giro {
+    animation: none;
+  }
+}

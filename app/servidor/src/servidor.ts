@@ -17,6 +17,7 @@ import { CanalDeEventos } from './eventos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
 import { rotasDeGosto } from './rotas/gosto.ts';
+import { rotasDeHistorias } from './rotas/historias.ts';
 import { rotasDeIA } from './rotas/ia.ts';
 import { rotasDeTrabalhos } from './rotas/trabalhos.ts';
 import { rotasDeEventos } from './rotas/eventos.ts';
@@ -137,6 +138,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeConfig(app, contexto);
   rotasDeBoasVindas(app, contexto);
   rotasDeGosto(app, contexto);
+  rotasDeHistorias(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeTrabalhos(app, contexto);
 

@@ -179,7 +179,7 @@ O Edge em modo app não mostra a barra de endereço, mas cada tela tem endereço
 |---|---|---|
 | `/` | Biblioteca | 1 |
 | `/boas-vindas` | Primeira execução | 1 |
-| `/nova/conto` | Novo conto (passo a passo) | 1 |
+| `/nova/conto` e `/nova/conto/:id` | Novo conto (passo a passo); com o id, retoma um planejamento salvo no mesmo passo | 1 |
 | `/nova/serie` | Nova série | 3 |
 | `/historia/:id` | Visão geral da história | 1 |
 | `/historia/:id/escolhas` | Escolhas do planejamento | 1 |
@@ -361,7 +361,7 @@ Novo conto                                          [Decide o resto por mim]
 ```
 
 - Campos do conto básico: gênero, atmosfera, onde e quando, ponto de vista, tempo verbal, ritmo do romance, ciúme, tipo de conflito e final ([03_dados.md](03_dados.md), seção 5.2).
-- Todo campo começa em **A IA decide**. Escolher uma opção troca para **Eu defini**. Clicar na marca volta para **A IA decide**.
+- Todo campo começa em **A IA decide**, menos os que podem ficar para depois (o final), que começam **Em aberto** e têm a ação **Deixar em aberto** (D35). Escolher uma opção troca para **Eu defini**. Clicar na marca volta para **A IA decide**.
 - **Sugerir:** 3 opções com motivo, num painel flutuante. **Decide por mim:** a IA escolhe agora e a marca vira **A IA decidiu**, com o motivo na dica. **Tanto faz:** a escolha fica livre para a IA resolver durante a escrita.
 - O painel **Até agora** resume tudo e fica parado na tela enquanto a lista rola.
 
@@ -406,7 +406,7 @@ Ao entrar, se houver campos em "A IA decide" sem valor, o app roda **Decide por 
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Escrever o conto** cria a história e abre a tela de escrita já escrevendo.
+- **Escrever o conto** abre a tela de escrita já escrevendo (marco 1.5; até lá o Resumo termina em **Guardar e ir para a Biblioteca**).
 - **Ver o plano de cenas antes** gera o plano e mostra a lista de cenas (objetivo, lugar, o que muda entre eles). Dá para editar o texto de cada cena, **Refazer o plano** ou **Aprovar e escrever**.
 
 ### 6.4 Visão geral da história

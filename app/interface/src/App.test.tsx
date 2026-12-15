@@ -18,12 +18,13 @@ beforeEach(() => {
 });
 
 describe('Biblioteca vazia', () => {
-  it('mostra o título, a explicação da estante vazia e o menu lateral', () => {
+  it('mostra o título, a explicação da estante vazia e o menu lateral', async () => {
     simularServidor(configPadrao());
     renderizarApp('/');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Biblioteca' })).toBeInTheDocument();
-    expect(screen.getByText(textos.biblioteca.vazio)).toBeInTheDocument();
+    expect(await screen.findByText(textos.biblioteca.vazio)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: textos.biblioteca.novoConto })).toBeInTheDocument();
 
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
     const biblioteca = within(menu).getByRole('link', { name: 'Biblioteca' });
@@ -42,7 +43,6 @@ describe('Biblioteca vazia', () => {
     for (const futuro of ['Personagens', 'Série']) {
       expect(within(menu).queryByText(futuro)).not.toBeInTheDocument();
     }
-    expect(screen.queryByRole('button', { name: /novo conto/i })).not.toBeInTheDocument();
   });
 
   it('tem um único h1, as regiões nav e main e o link para pular ao conteúdo', () => {

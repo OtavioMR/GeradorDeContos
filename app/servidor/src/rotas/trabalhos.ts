@@ -8,9 +8,14 @@ import {
   type RetratoDoTrabalho,
 } from '@gc/compartilhado';
 import { ErroHttp } from '../erros.ts';
+import { ErroHistoriaNaoEncontrada, lerHistoria } from '../dominio/historias.ts';
 import { tarefaTemModelo } from '../pedidos/montador.ts';
 import type { Contexto } from '../servidor.ts';
 import { ErroDeEstado } from '../trabalhos/fila.ts';
+import {
+  ErroDePedidoDeTarefa,
+  prepararTarefaEstruturada,
+} from '../trabalhos/receitas/tarefasEstruturadas.ts';
 
 /** Traduz um pedido que não cabe no estado do trabalho (409) ou que não existe (404). */
 async function comTraducao<T>(acao: () => Promise<T>): Promise<T> {
@@ -48,12 +53,33 @@ export function rotasDeTrabalhos(app: FastifyInstance, contexto: Contexto): void
       throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'Essa IA não existe nesta versão do app.');
     }
 
+    // A história precisa existir, e a tarefa confere o que pediu antes de entrar na fila.
+    const historia = historiaId
+      ? await lerHistoria(contexto.caminhos, historiaId).catch((erro: unknown) => {
+          if (erro instanceof ErroHistoriaNaoEncontrada) {
+            throw new ErroHttp(404, 'NAO_ENCONTRADO', erro.message);
+          }
+          throw erro;
+        })
+      : undefined;
+    try {
+      prepararTarefaEstruturada(tarefa, parametros, historia);
+    } catch (erro) {
+      if (erro instanceof ErroDePedidoDeTarefa) {
+        throw new ErroHttp(400, 'PEDIDO_INVALIDO', erro.message);
+      }
+      throw erro;
+    }
+    // A IA escolhida para esta história vale no lugar da padrão do grupo.
+    const daHistoria = historia?.ia?.[TAREFAS[tarefa].grupo];
+    const dosParametros = modelo === undefined && daHistoria ? { modelo: daHistoria } : {};
+
     const trabalho = await fila.criar({
       receita: 'tarefa_rapida',
       faixa: TAREFAS[tarefa].faixa,
       ...(historiaId ? { historiaId } : {}),
       ...(capitulo !== undefined ? { capitulo } : {}),
-      parametros: { ...parametros, tarefa },
+      parametros: { ...parametros, ...dosParametros, tarefa },
     });
     const corpo: RespostaDeTarefa = { trabalhoId: trabalho.id };
     return resposta.status(201).send(corpo);

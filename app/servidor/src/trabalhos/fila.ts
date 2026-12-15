@@ -607,7 +607,9 @@ export class FilaDeTrabalhos {
     base: string,
     provedor: string,
   ): Promise<void> {
-    let texto = resposta.texto;
+    // Resposta estruturada: o texto do passo é o JSON (é o que a tela lê), qualquer que seja o programa.
+    let texto =
+      resposta.estruturado !== undefined ? JSON.stringify(resposta.estruturado) : resposta.texto;
     if (pedido.prosa) {
       const { texto: limpo, removidos } = posprocessar(texto, base ? { anterior: base } : {});
       if (removidos.length > 0) {

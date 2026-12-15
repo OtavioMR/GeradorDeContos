@@ -14,17 +14,19 @@
   ],
   "scripts": {
     "dev": "node ferramentas/dev.mjs",
-    "tipos": "npm run tipos --workspaces --if-present",
+    "tipos": "npm run tipos --workspaces --if-present && tsc --noEmit -p e2e",
     "lint": "eslint .",
     "estilo": "stylelint \"app/interface/src/**/*.css\"",
     "formato": "prettier --check .",
     "formatar": "prettier --write .",
     "test": "vitest run",
     "amostras": "node --import tsx ferramentas/amostras.mjs",
-    "verificar": "npm run tipos && npm run lint && npm run estilo && npm run formato && npm test"
+    "verificar": "npm run tipos && npm run lint && npm run estilo && npm run formato && npm test",
+    "e2e": "npm run build -w @gc/interface && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",

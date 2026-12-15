@@ -8,9 +8,11 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 
 **15/12/2026: marco 1.1 (Fundação) pronto.** O app já abre com o menu lateral e a Biblioteca vazia, nos dois temas.
 **15/12/2026: marco 1.2 (IA e fila de trabalhos) pronto com ressalvas**: leitores e provedores do `claude` e do `agy`, fila de trabalhos, telas Atividade e Configurações › IAs. Ressalvas e achado de segurança do `agy` em [08_testes_realizados.md](planejamento/08_testes_realizados.md), seção 7.
-A próxima sessão começa pelo marco 1.3 do [roteiro](planejamento/06_roteiro.md) (Meu gosto e primeira execução).
+**15/12/2026: marco 1.3 (Meu gosto e primeira execução) pronto.**
+**15/12/2026: marco 1.4 (Novo conto: planejamento) pronto.** O passo a passo de 5 passos planeja um conto com as IAs rápidas (ideias, sugestões, títulos, "Decide por mim"), salva sozinho e retoma no mesmo passo. Os fluxos completos rodam com `npm run e2e` (no Edge, com a IA de teste).
+A próxima sessão começa pelo marco 1.5 do [roteiro](planejamento/06_roteiro.md) (Escrita e leitura).
 
-Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`.
+Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.
 
 ## Documentos
 

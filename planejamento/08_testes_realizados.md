@@ -160,6 +160,24 @@ Outros achados: o `agy` tem `--effort none|low|medium|high|xhigh|max`; um status
 
 ---
 
-## 8. Ainda a verificar
+## 8. Marco 1.4 (15/12/2026)
 
-Faltam os itens 1 e 2 e o endurecimento do `agy` (seção 7). A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.
+Versões: `claude` 2.1.348, `agy` 1.5.31. Servidor próprio com pasta de dados temporária, **com o guia de preferências copiado** (cada pedido leva ~14 mil tokens de entrada). Planejamento de um conto pelas quatro tarefas rápidas, com as IAs padrão: Sonnet (esforço alto) em `ideias_de_premissa` e `decidir_por_mim`; Haiku (esforço baixo) em `sugerir_opcoes` e `sugerir_titulos`.
+
+| Tarefa | IA | Tempo | Saída (tokens) | Resultado |
+|---|---|---|---|---|
+| `ideias_de_premissa` | Claude Sonnet | 8,6 s | 737 | 3 ideias bem diferentes (romance gótico, drama familiar, romance dramático), com título, premissa em duas frases, gancho e gênero |
+| `sugerir_opcoes` (lista: ritmo do romance) | Claude Haiku | 4,1 s | 468 | 3 opções do catálogo, cada uma com um motivo que cita a premissa |
+| `sugerir_opcoes` (texto livre: onde e quando) | Claude Haiku | 7,8 s | 1.220 | 3 propostas boas, mas **longas demais** (um parágrafo cada). Modelo ajustado para "uma frase curta, até 25 palavras"; não testado de novo |
+| `sugerir_titulos` | Claude Haiku | 2,5 s | 113 | 5 títulos curtos e variados, sem aspas |
+| `decidir_por_mim` (7 campos de uma vez) | Claude Sonnet | 8,2 s | 871 | Todos os valores dentro do catálogo; gênero com duas opções ("Romance gótico, Slice of life"); cada justificativa liga a escolha à premissa |
+
+**Verificação 4 (Haiku nas tarefas leves): passou.** As sugestões e os títulos ficaram bons e coerentes com a premissa, em 2,5 a 8 s. O tempo de uma sugestão de lista (4 s) é aceitável com o "A IA está pensando…" na tela. As cinco chamadas passaram no esquema JSON na primeira tentativa (nenhuma nova tentativa). A cota do Claude depois das chamadas: 76% na janela de 5 h e 20% na semana (inclui o meu uso anterior, então não dá para isolar o custo das cinco chamadas; foram ~75 mil tokens de entrada, quase tudo o guia).
+
+**Fluxos automáticos (`npm run e2e`, IA de teste):** planejar um conto do começo ao fim com as cinco marcas de origem; fechar no meio e retomar no mesmo passo; "Decide o resto por mim"; cota esgotada no meio de uma sugestão (a tela explica e o trabalho é cancelado, sem ficar preso na fila).
+
+---
+
+## 9. Ainda a verificar
+
+Faltam os itens 1, 2, 3 e 5 e o endurecimento do `agy` (seção 7). O item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.

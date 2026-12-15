@@ -1,0 +1,14 @@
+<tarefa>
+Proponha 3 ideias de conto diferentes entre si, pensadas para o gosto do leitor descrito no guia.
+Cada ideia traz: um título curto (2 a 6 palavras), a premissa em duas frases, o gancho (o que prende o leitor, em uma frase) e o gênero principal.
+Nada de resumo do conto inteiro: só o ponto de partida.
+{{#if tema}}
+O leitor deu esta direção, que as ideias devem seguir: {{tema}}
+{{/if}}
+{{#if evitar}}
+Estas ideias já foram oferecidas. Traga outras, bem diferentes:
+{{#each evitar}}
+- {{this}}
+{{/each}}
+{{/if}}
+</tarefa>

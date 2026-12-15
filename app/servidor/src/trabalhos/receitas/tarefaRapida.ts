@@ -1,9 +1,13 @@
 import { TAREFAS, TarefaDeIA } from '@gc/compartilhado';
 import type { Caminhos } from '../../armazem/pasta.ts';
+import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
+import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
+import { formatarHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
+import { prepararTarefaEstruturada } from './tarefasEstruturadas.ts';
 
 /** Lê a tarefa pedida dos parâmetros do trabalho. */
 export function tarefaDoTrabalho(parametros: Record<string, unknown>): TarefaDeIA {
@@ -13,7 +17,8 @@ export function tarefaDoTrabalho(parametros: Record<string, unknown>): TarefaDeI
 /**
  * Uma tarefa de IA sozinha, num passo só (`sugerir_opcoes`, `testar_ia`, ...). Se o passo foi
  * interrompido no meio de um texto, retoma com a tarefa `continuar` a partir da última frase
- * completa (04_ia.md, seção 11.3).
+ * completa (04_ia.md, seção 11.3). As tarefas estruturadas do planejamento levam a história no
+ * pedido, o esquema JSON da resposta e a conferência dela.
  */
 export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
   return {
@@ -24,8 +29,15 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
     async pedido({ trabalho, parcial }) {
       const tarefa = tarefaDoTrabalho(trabalho.parametros);
       const info = TAREFAS[tarefa];
-      const [guia, regras] = await Promise.all([lerGuia(caminhos), lerRegras(caminhos)]);
-      const dados = { ...trabalho.parametros };
+      const [guia, regras, historia] = await Promise.all([
+        lerGuia(caminhos),
+        lerRegras(caminhos),
+        trabalho.historiaId
+          ? lerHistoria(caminhos, trabalho.historiaId).catch(() => undefined)
+          : undefined,
+      ]);
+      const preparo = prepararTarefaEstruturada(tarefa, trabalho.parametros, historia);
+      const dados = { ...trabalho.parametros, ...preparo?.dados };
 
       const retomando = !info.estruturada && parcial.trim() !== '';
       const pedido = await montarPedido({
@@ -33,14 +45,24 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
         guia,
         regras,
         dados,
+        ...(historia ? { historia: formatarHistoria(historia) } : {}),
         ...(retomando ? { textoJaEscrito: ultimaFraseCompleta(parcial) } : {}),
       });
       const palavras = typeof dados.palavras === 'number' ? dados.palavras : undefined;
+      const esquema = preparo?.esquema;
       return {
         tarefa: retomando ? 'continuar' : tarefa,
         sistema: pedido.sistema,
         mensagem: pedido.mensagem,
         prosa: !info.estruturada,
+        ...(esquema
+          ? {
+              esquema: esquemaParaIA(esquema),
+              validar: (valor: unknown) => {
+                esquema.parse(valor);
+              },
+            }
+          : {}),
         ...(palavras !== undefined ? { palavrasAlvo: palavras } : {}),
       };
     },

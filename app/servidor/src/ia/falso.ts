@@ -33,11 +33,14 @@ export interface OpcoesDoFalso {
 const PALAVRAS_POR_MINUTO_DO_SONNET = 2000;
 const CARACTERES_POR_PALAVRA = 6;
 
-/** Cria um valor de exemplo que passa no esquema JSON dado (só os recursos que os esquemas do app usam). */
-export function exemploDoEsquema(esquema: unknown): unknown {
+/**
+ * Cria um valor de exemplo que passa no esquema JSON dado (só os recursos que os esquemas do app
+ * usam). `indice` é a posição do item numa lista: assim três sugestões saem diferentes entre si.
+ */
+export function exemploDoEsquema(esquema: unknown, indice = 0): unknown {
   if (typeof esquema !== 'object' || esquema === null) return 'exemplo';
   const s = esquema as Record<string, unknown>;
-  if (Array.isArray(s.enum) && s.enum.length > 0) return s.enum[0];
+  if (Array.isArray(s.enum) && s.enum.length > 0) return s.enum[indice % s.enum.length];
   if (s.const !== undefined) return s.const;
   const tipo: unknown = Array.isArray(s.type) ? (s.type as unknown[])[0] : s.type;
   switch (tipo) {
@@ -45,12 +48,14 @@ export function exemploDoEsquema(esquema: unknown): unknown {
       const propriedades = (s.properties ?? {}) as Record<string, unknown>;
       const resultado: Record<string, unknown> = {};
       for (const [nome, sub] of Object.entries(propriedades))
-        resultado[nome] = exemploDoEsquema(sub);
+        resultado[nome] = exemploDoEsquema(sub, indice);
       return resultado;
     }
     case 'array': {
       const minimo = typeof s.minItems === 'number' ? s.minItems : 1;
-      return Array.from({ length: Math.max(1, minimo) }, () => exemploDoEsquema(s.items));
+      return Array.from({ length: Math.max(1, minimo) }, (_, posicao) =>
+        exemploDoEsquema(s.items, posicao),
+      );
     }
     case 'integer':
       return typeof s.minimum === 'number' ? s.minimum : 1;
@@ -63,7 +68,7 @@ export function exemploDoEsquema(esquema: unknown): unknown {
     default:
       return typeof s.minLength === 'number' && s.minLength > 7
         ? 'x'.repeat(s.minLength)
-        : 'Exemplo da IA de teste';
+        : `Exemplo da IA de teste${indice > 0 ? ` ${indice + 1}` : ''}`;
   }
 }
 

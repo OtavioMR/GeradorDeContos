@@ -1,0 +1,82 @@
+import type { FastifyInstance } from 'fastify';
+import {
+  MudancaDeEscolhas,
+  MudancaDeHistoria,
+  PedidoDeNovaHistoria,
+  campoPorId,
+} from '@gc/compartilhado';
+import {
+  ErroHistoriaNaoEncontrada,
+  criarHistoria,
+  lerHistoria,
+  listarHistorias,
+  mudarEscolhas,
+  mudarHistoria,
+} from '../dominio/historias.ts';
+import { ErroHttp } from '../erros.ts';
+import type { Contexto } from '../servidor.ts';
+
+/** Histórias e as escolhas do planejamento (02_arquitetura.md, seção 6.1). */
+export function rotasDeHistorias(app: FastifyInstance, contexto: Contexto): void {
+  const { caminhos } = contexto;
+  // Sem o id: a Biblioteca (a lista) e a história aberta se atualizam, porque as chaves da interface
+  // de uma história começam pela da lista.
+  const avisar = () => contexto.eventos.emitir('dados-alterados', { tipo: 'historias' });
+
+  /** Troca "não achei a pasta" por um 404 no formato padrão. */
+  const comTraducao = async <T>(acao: () => Promise<T>): Promise<T> => {
+    try {
+      return await acao();
+    } catch (erro) {
+      if (erro instanceof ErroHistoriaNaoEncontrada) {
+        throw new ErroHttp(404, 'NAO_ENCONTRADO', erro.message);
+      }
+      throw erro;
+    }
+  };
+
+  app.get('/api/historias', () =>
+    listarHistorias(caminhos, (mensagem, dados) => app.log.warn(dados, mensagem)),
+  );
+
+  app.post('/api/historias', async (requisicao, resposta) => {
+    const pedido = PedidoDeNovaHistoria.safeParse(requisicao.body ?? {});
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
+    const historia = await criarHistoria(caminhos, pedido.data);
+    avisar();
+    return resposta.status(201).send(historia);
+  });
+
+  app.get<{ Params: { id: string } }>('/api/historias/:id', (requisicao) =>
+    comTraducao(() => lerHistoria(caminhos, requisicao.params.id)),
+  );
+
+  app.patch<{ Params: { id: string } }>('/api/historias/:id', async (requisicao) => {
+    const mudanca = MudancaDeHistoria.safeParse(requisicao.body);
+    if (!mudanca.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'A mudança não é válida.');
+    const historia = await comTraducao(() =>
+      mudarHistoria(caminhos, requisicao.params.id, mudanca.data),
+    );
+    avisar();
+    return historia;
+  });
+
+  app.get<{ Params: { id: string } }>('/api/historias/:id/escolhas', async (requisicao) => {
+    const historia = await comTraducao(() => lerHistoria(caminhos, requisicao.params.id));
+    return historia.escolhas;
+  });
+
+  app.patch<{ Params: { id: string } }>('/api/historias/:id/escolhas', async (requisicao) => {
+    const mudanca = MudancaDeEscolhas.safeParse(requisicao.body);
+    if (!mudanca.success)
+      throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'As escolhas não são válidas.');
+    if (Object.keys(mudanca.data).some((id) => campoPorId(id) === undefined)) {
+      throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'Essa pergunta não existe no planejamento.');
+    }
+    const historia = await comTraducao(() =>
+      mudarEscolhas(caminhos, requisicao.params.id, mudanca.data),
+    );
+    avisar();
+    return historia;
+  });
+}

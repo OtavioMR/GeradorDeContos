@@ -1,0 +1,49 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-5) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.dica {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.motivo {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.pensando {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+  font-size: var(--texto-legenda);
+}

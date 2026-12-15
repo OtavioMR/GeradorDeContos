@@ -152,3 +152,37 @@ export function opcoesValidas(campo: Campo): readonly string[] {
   const base = campo.opcoes ?? [];
   return campo.permiteMisto ? [...base, OPCAO_MISTO] : base;
 }
+
+/** Separador dos valores de um campo de escolha múltipla ("Romance, Suspense"). */
+export const SEPARADOR_DE_VALORES = ', ';
+
+/** Os valores escolhidos num campo de escolha múltipla. */
+export function valoresDe(valor: string | undefined): string[] {
+  return (valor ?? '')
+    .split(',')
+    .map((parte) => parte.trim())
+    .filter((parte) => parte !== '');
+}
+
+/**
+ * A IA só pode devolver o que o catálogo prevê: uma das opções (ou várias, na escolha múltipla)
+ * e qualquer texto não vazio nos campos de texto livre.
+ */
+export function valorValido(campo: Campo, valor: string): boolean {
+  if (valor.trim() === '') return false;
+  switch (campo.tipo) {
+    case 'opcoes':
+      return opcoesValidas(campo).includes(valor);
+    case 'multipla': {
+      const partes = valoresDe(valor);
+      return partes.length > 0 && partes.every((parte) => opcoesValidas(campo).includes(parte));
+    }
+    default:
+      return true;
+  }
+}
+
+/** O campo oferece uma lista fechada de opções (a IA não pode inventar outras). */
+export function temOpcoesFechadas(campo: Campo): boolean {
+  return campo.tipo === 'opcoes' || campo.tipo === 'multipla';
+}

@@ -1,0 +1,19 @@
+<tarefa>
+O leitor está planejando um conto e pediu {{quantas}} sugestões para a pergunta abaixo. Escolha as {{quantas}} que mais combinam com a premissa, com o que ele já definiu e com o gosto descrito no guia, e dê uma frase de motivo para cada uma.
+Pergunta: {{rotulo}}
+{{dica}}
+{{#if opcoes}}
+Responda somente com estas opções, exatamente como estão escritas:
+{{#each opcoes}}
+- {{this}}
+{{/each}}
+{{else}}
+Responda com uma frase curta e específica (até 25 palavras), pronta para ser usada como resposta.
+{{/if}}
+{{#if evitar}}
+Estas já foram sugeridas; traga outras, se houver:
+{{#each evitar}}
+- {{this}}
+{{/each}}
+{{/if}}
+</tarefa>

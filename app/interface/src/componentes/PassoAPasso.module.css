@@ -1,0 +1,54 @@
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passo {
+  color: var(--tinta-suave);
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-1) 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+button.botao:hover {
+  color: var(--tinta);
+}
+
+.numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  font-size: var(--texto-legenda);
+}
+
+.passo[data-estado='atual'] {
+  color: var(--tinta);
+  font-weight: 500;
+}
+
+.passo[data-estado='atual'] .numero {
+  border-color: var(--bordo);
+  background: var(--bordo);
+  color: var(--sobre-bordo);
+}
+
+.passo[data-estado='feito'] .numero {
+  border-color: var(--dourado);
+  color: var(--dourado-texto);
+}

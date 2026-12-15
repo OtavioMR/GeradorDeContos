@@ -1,0 +1,17 @@
+<tarefa>
+O leitor deixou estas perguntas do planejamento para você decidir. Para cada uma, escolha o que melhor serve à premissa, combina com o que ele já definiu e com o gosto descrito no guia, e explique a escolha em uma frase.
+Não repita escolhas iguais só por preguiça: decida pelo que a história pede.
+{{#each campos}}
+
+Pergunta "{{id}}": {{rotulo}}
+{{dica}}
+{{#if opcoes}}
+{{#if multipla}}Pode combinar mais de uma, só entre estas opções:{{else}}Escolha uma, exatamente como está escrita:{{/if}}
+{{#each opcoes}}
+- {{this}}
+{{/each}}
+{{else}}
+Responda com uma frase curta e específica (até 25 palavras).
+{{/if}}
+{{/each}}
+</tarefa>

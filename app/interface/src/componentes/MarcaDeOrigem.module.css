@@ -1,0 +1,42 @@
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: 0 var(--esp-3);
+  min-height: 1.5rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-total);
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+  white-space: nowrap;
+}
+
+.botao:hover {
+  border-color: var(--tinta-suave);
+}
+
+.ponto {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.marca[data-marca='eu'] {
+  border-color: var(--dourado);
+  color: var(--dourado-texto);
+}
+
+.marca[data-marca='tanto_faz'] .ponto {
+  display: none;
+}
+
+.marca[data-marca='aberto'] {
+  border-style: dashed;
+}
+
+.marca[data-marca='aberto'] .ponto {
+  background: transparent;
+}

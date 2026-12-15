@@ -24,6 +24,17 @@ export const Acontecimento = z.object({
 });
 export type Acontecimento = z.infer<typeof Acontecimento>;
 
+/** Os passos do "Novo conto" (05_interface.md, seção 6.3). */
+export const PASSOS_DO_NOVO_CONTO = [
+  'premissa',
+  'personagens',
+  'escolhas',
+  'tamanho',
+  'resumo',
+] as const;
+export const PassoDoNovoConto = z.enum(PASSOS_DO_NOVO_CONTO);
+export type PassoDoNovoConto = z.infer<typeof PassoDoNovoConto>;
+
 export const Historia = z.object({
   formato: z.literal(1),
   id: Id,
@@ -59,6 +70,12 @@ export const Historia = z.object({
   /** Para "continuar de onde parei". */
   ultimaLeitura: z.object({ capitulo: z.number().int(), posicao: z.number() }).optional(),
   /** Para voltar ao planejamento no ponto certo. */
-  rascunhoDoPassoAPasso: z.object({ passo: z.string() }).optional(),
+  rascunhoDoPassoAPasso: z
+    .object({
+      passo: PassoDoNovoConto,
+      /** "A IA cria os personagens que faltarem". */
+      iaCriaPersonagens: z.boolean().optional(),
+    })
+    .optional(),
 });
 export type Historia = z.infer<typeof Historia>;
