@@ -7,3 +7,7 @@ prototipo
 *.md
 guia_de_preferencias_para_fics.md
 package-lock.json
+# Modelos de pedido: texto exato que vai para a IA, o Prettier não pode reescrever
+*.hbs
+# Saídas reais gravadas dos programas
+app/servidor/src/testes/amostras

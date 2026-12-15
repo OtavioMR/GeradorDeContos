@@ -10,7 +10,7 @@
 | Marco | Nome | Situação |
 |---|---|---|
 | 1.1 | Fundação | Pronto (15/12/2026) |
-| 1.2 | IA e fila de trabalhos | A fazer |
+| 1.2 | IA e fila de trabalhos | Pronto com ressalvas (15/12/2026): faltam as verificações 1 e 2 de 04_ia §16; ver 08 |
 | 1.3 | Meu gosto e primeira execução | A fazer |
 | 1.4 | Novo conto: planejamento | A fazer |
 | 1.5 | Escrita e leitura | A fazer |
@@ -92,11 +92,11 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - **Verificações de [04_ia.md](04_ia.md), seção 16**, itens 2, 6, 7, 8, 9 e 10 (as técnicas). O item 1 é anotado na primeira vez em que a cota acabar de verdade.
 
 **Pronto quando**
-- [ ] Com o provedor falso, um trabalho de teste mostra texto ao vivo, sobrevive a desligar o servidor no meio (vira "interrompido" e **Continuar** funciona) e **Cancelar** encerra o programa.
-- [ ] Com o `claude` de verdade, **Testar IAs** passa, mostra a cota e confirma `apiKeySource: "none"`.
-- [ ] Com o `agy` de verdade, **Testar IAs** passa, mostra as cotas e a conversa criada é apagada depois.
-- [ ] Os leitores têm testes com as saídas reais, incluindo um evento desconhecido (ignorado sem erro) e um acento dividido entre dois pedaços.
-- [ ] O resultado das verificações está anotado em [08_testes_realizados.md](08_testes_realizados.md).
+- [x] Com o provedor falso, um trabalho de teste mostra texto ao vivo, sobrevive a desligar o servidor no meio (vira "interrompido" e **Continuar** funciona) e **Cancelar** encerra o programa.
+- [x] Com o `claude` de verdade, **Testar IAs** passa, mostra a cota e confirma `apiKeySource: "none"`.
+- [x] Com o `agy` de verdade, **Testar IAs** passa, mostra as cotas e a conversa criada é apagada depois.
+- [x] Os leitores têm testes com as saídas reais, incluindo um evento desconhecido (ignorado sem erro) e um acento dividido entre dois pedaços.
+- [x] O resultado das verificações está anotado em [08_testes_realizados.md](08_testes_realizados.md).
 
 ### 1.3 Meu gosto e primeira execução
 

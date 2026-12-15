@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 import { AppLayout } from './layout/AppLayout.tsx';
+import { Atividade } from './telas/atividade/Atividade.tsx';
+import { Configuracoes } from './telas/configuracoes/Configuracoes.tsx';
 import { Biblioteca } from './telas/biblioteca/Biblioteca.tsx';
 import { NaoEncontrada } from './telas/naoEncontrada/NaoEncontrada.tsx';
 
@@ -10,6 +12,9 @@ export const rotas: RouteObject[] = [
     element: <AppLayout />,
     children: [
       { index: true, element: <Biblioteca /> },
+      { path: 'atividade', element: <Atividade /> },
+      { path: 'configuracoes', element: <Configuracoes /> },
+      { path: 'configuracoes/:aba', element: <Configuracoes /> },
       { path: '*', element: <NaoEncontrada /> },
     ],
   },

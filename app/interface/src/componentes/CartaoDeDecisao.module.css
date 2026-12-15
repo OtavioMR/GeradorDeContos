@@ -1,0 +1,25 @@
+.cartao {
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--alerta);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-ui);
+  font-weight: 700;
+}
+
+.texto {
+  margin: var(--esp-1) 0 0;
+  color: var(--tinta-suave);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+}

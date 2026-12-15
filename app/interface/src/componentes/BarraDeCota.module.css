@@ -1,0 +1,56 @@
+.cota {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  font-size: var(--texto-ui);
+}
+
+.rotulo {
+  color: var(--tinta);
+}
+
+.valor {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.trilho {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--raio-total);
+  background: var(--superficie-2);
+}
+
+.preenchido {
+  height: 100%;
+  border-radius: var(--raio-total);
+  transition: width var(--tempo-painel);
+}
+
+.normal .preenchido {
+  background: var(--dourado);
+}
+
+.alta .preenchido {
+  background: var(--alerta);
+}
+
+.cheia .preenchido {
+  background: var(--erro);
+}
+
+.renovacao,
+.aviso {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.aviso {
+  color: var(--alerta);
+}

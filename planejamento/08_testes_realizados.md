@@ -140,6 +140,26 @@ Para apagar uma: `agy conversations clean <id> --yes`.
 
 ---
 
-## 7. Ainda a verificar
+## 7. Marco 1.2 (15/12/2026)
 
-A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.
+Versões: `claude` 2.1.348, `agy` 1.5.31. Quase tudo gastou cota mínima (pedidos de poucas palavras, Haiku e Gemini Neon/Carbon).
+
+| Verificação | Resultado |
+|---|---|
+| **Testar IAs** (tela Configurações › IAs) | Claude Haiku em 1,8 s, `apiKeySource: "none"` (acesso pelo plano). Gemini Carbon em 8,7 s. As cotas apareceram. A conversa do `agy` foi apagada (0 conversas do dia em `agy conversations list`) |
+| `npm run amostras` | Gravou de novo as saídas do `claude` (texto e estruturada) e do `agy` (texto, estruturada, `usage`, `models`); nova amostra `agy_resposta_estruturada.jsonl`. O `rate_limit_event` ganhou o campo `usageScopes` (ignorado sem problema) |
+| Item 6: `agy` e ferramentas em pedido de texto | Nos pedidos de texto só apareceram os passos `user_input`, `agent_response` e `finish`: nenhuma ferramenta |
+| Item 7: 150 mil caracteres pela entrada do `claude` | Passou: 150.044 caracteres, 66.585 tokens de entrada, os dois códigos do começo e do fim foram repetidos, 2,7 s |
+| Item 8: esquema grande (~2,2 mil caracteres) | Passou no Claude Haiku (19 s) e no Gemini Neon baixo (21 s), **depois de tirar a chave `$schema`** (o `claude` recusa com ela; D28) |
+| Item 9: `agy --mode plan` | Sem efeito: o programa avisa "--mode plan has no effect while slash command expansion is disabled". Não serve de proteção |
+| **Item 10: permissão no `agy`** | **Achado de segurança.** Com `-p --sandbox` o `agy` **não pede permissão**: `write_file` criou um arquivo na pasta e outro **fora** dela, e `run_command` executou `echo ola > comando.txt`. O `--sandbox` não impede nada disso. Mitigação adotada (D26): pasta vazia nova por chamada, apagada no fim, com aviso se sobrar arquivo. Os pedidos de texto não pedem ferramentas, mas a proteção real depende do modelo obedecer. Para endurecer mais, investigar regras de `permissions` no `settings.json` do `agy` |
+| Item 2: agente personalizado (`--agent`) | **Pendente.** `agy agent` não lista nenhum; a personalização é por arquivos `agents.json` (global ou da pasta). Não testado |
+| Item 1: mensagem de cota esgotada | **Pendente**, só dá para anotar quando a cota acabar de verdade |
+
+Outros achados: o `agy` tem `--effort none|low|medium|high|xhigh|max`; um status `allowed_warning` no `rate_limit_event` não significa cota esgotada (D27); saída com código diferente de zero e sem resultado vira o erro "O Claude/Antigravity parou com um erro: <última linha>".
+
+---
+
+## 8. Ainda a verificar
+
+Faltam os itens 1 e 2 e o endurecimento do `agy` (seção 7). A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.

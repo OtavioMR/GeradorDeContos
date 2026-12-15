@@ -34,6 +34,7 @@ export async function criarAmbiente(
     chave: CHAVE_DE_TESTE,
     porta: () => PORTA_DE_TESTE,
     esperaDeDesligamentoMs: false,
+    desenvolvimento: true,
     ...opcoes,
   });
   await servidor.app.ready();
@@ -42,6 +43,8 @@ export async function criarAmbiente(
     pasta,
     async fechar() {
       servidor.contexto.eventos.encerrar();
+      await servidor.contexto.fila.encerrar();
+      servidor.contexto.ia.parar();
       await servidor.app.close();
       await removerPasta(pasta);
     },

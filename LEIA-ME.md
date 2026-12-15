@@ -7,7 +7,8 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 ## Situação
 
 **15/12/2026: marco 1.1 (Fundação) pronto.** O app já abre com o menu lateral e a Biblioteca vazia, nos dois temas.
-A próxima sessão começa pelo marco 1.2 do [roteiro](planejamento/06_roteiro.md) (IA e fila de trabalhos).
+**15/12/2026: marco 1.2 (IA e fila de trabalhos) pronto com ressalvas**: leitores e provedores do `claude` e do `agy`, fila de trabalhos, telas Atividade e Configurações › IAs. Ressalvas e achado de segurança do `agy` em [08_testes_realizados.md](planejamento/08_testes_realizados.md), seção 7.
+A próxima sessão começa pelo marco 1.3 do [roteiro](planejamento/06_roteiro.md) (Meu gosto e primeira execução).
 
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`.
 

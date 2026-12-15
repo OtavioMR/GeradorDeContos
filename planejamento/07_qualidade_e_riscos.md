@@ -65,6 +65,10 @@ Um marco só está **pronto** quando:
 | D23 | **No desenvolvimento, a pasta de histórias real é recusada** (`GC_DADOS` apontando para ela faz o servidor não ligar) | Confiar só na regra do CLAUDE.md | A regra vira código: nenhum comando de desenvolvimento consegue tocar nas minhas histórias |
 | D24 | **O servidor só cria `config.json` na primeira mudança**, e "primeira execução" é a pasta de dados não existir | Criar `config.json` ao ligar | Dá para saber que é a primeira execução sem um arquivo-marcador, e ligar o servidor não grava nada |
 | D25 | **ESLint 9** (não 10) e **TypeScript 6** | ESLint 10 | O plugin de acessibilidade (jsx-a11y) ainda não aceita o ESLint 10. Subir quando aceitar |
+| D26 | **`agy` roda numa pasta vazia nova a cada chamada**, apagada no fim; se sobrar arquivo, o app registra um aviso | Confiar no `--sandbox` | Testado em 15/12/2026: com `-p --sandbox` o `agy` **usa ferramentas sem pedir permissão** (criou arquivos dentro e **fora** da pasta e rodou um comando). O `--sandbox` não protege. Ver 08, seção 7 |
+| D27 | **`allowed_warning` do `claude` não é cota esgotada**; só status que não começa com `allowed` é | Tratar qualquer aviso como esgotada | O aviso chega antes de acabar, e parar o trabalho ali desperdiçaria cota que ainda existe |
+| D28 | **`--json-schema` sem a chave `$schema`** (`esquemaParaIA`) | Mandar o esquema do zod como sai | O `claude` recusa o esquema com `$schema` e sai com erro 1 |
+| D29 | **Trabalhos concluídos ficam 30 dias** na pasta `trabalhos/`; os modelos `.hbs` precisam ser copiados pelo `npm run publicar` (marco 1.7) | Apagar ao concluir | Dá para ver o histórico da Atividade e o texto de cada passo; o `.hbs` não é compilado junto com o TypeScript |
 
 ---
 

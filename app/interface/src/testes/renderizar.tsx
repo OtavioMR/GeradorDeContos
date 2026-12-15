@@ -23,29 +23,60 @@ export interface PedidoFeito {
   corpo: unknown;
 }
 
-/** Troca o `fetch` por um falso que guarda os pedidos e responde com a configuração. */
-export function simularServidor(configInicial: unknown) {
+/** Respostas de teste de outras rotas da API, pelo caminho (sem o `?...`). */
+export type RespostasDeTeste = Record<string, unknown>;
+
+const ESTADO_VAZIO_DAS_IAS = {
+  programas: [],
+  cotas: [],
+  modelosDisponiveis: ['claude-sonnet', 'claude-haiku', 'claude-opus'],
+  modelosDoAgy: [],
+};
+
+/**
+ * Troca o `fetch` por um falso que guarda os pedidos. Responde com a configuração em `/api/config`,
+ * com listas vazias nas outras rotas, e com o que o teste mandar em `respostas`.
+ */
+export function simularServidor(configInicial: unknown, respostas: RespostasDeTeste = {}) {
   let config = configInicial as { aparencia: Record<string, unknown> };
   const pedidos: PedidoFeito[] = [];
   const falso = vi.fn((url: string, init?: RequestInit) => {
     const metodo = init?.method ?? 'GET';
     const corpo = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
-    pedidos.push({
+    const pedido: PedidoFeito = {
       url,
       metodo,
       cabecalhos: { ...(init?.headers as Record<string, string> | undefined) },
       corpo,
-    });
+    };
+    pedidos.push(pedido);
+    const caminho = url.split('?')[0] ?? url;
+
+    const resposta = (dados: unknown) =>
+      Promise.resolve(
+        new Response(JSON.stringify(dados), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+
+    const chave = `${metodo} ${caminho}`;
+    const personalizada = respostas[chave] ?? respostas[caminho];
+    if (personalizada !== undefined) {
+      return resposta(
+        typeof personalizada === 'function'
+          ? (personalizada as (pedido: PedidoFeito) => unknown)(pedido)
+          : personalizada,
+      );
+    }
+    if (caminho === '/api/trabalhos') return resposta([]);
+    if (caminho === '/api/ia') return resposta(ESTADO_VAZIO_DAS_IAS);
+
     if (metodo === 'PATCH') {
       const mudanca = corpo as { aparencia?: Record<string, unknown> };
       config = { ...config, aparencia: { ...config.aparencia, ...mudanca.aparencia } };
     }
-    return Promise.resolve(
-      new Response(JSON.stringify(config), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
+    return resposta(config);
   });
   vi.stubGlobal('fetch', falso);
   return { pedidos, fetch: falso };

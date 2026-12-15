@@ -39,6 +39,16 @@ export function ProvedorDeEventos({ children }: { children: ReactNode }) {
       // Depois de reconectar, tudo pode ter mudado enquanto estava fora.
       void cliente.invalidateQueries();
     });
+    // Mudou algo nos trabalhos ou nas IAs: recarrega só essas telas.
+    for (const evento of ['trabalho-atualizado', 'trabalho-concluido']) {
+      fonte.addEventListener(
+        evento,
+        () => void cliente.invalidateQueries({ queryKey: chaves.trabalhos }),
+      );
+    }
+    for (const evento of ['cota-atualizada', 'ia-diagnostico']) {
+      fonte.addEventListener(evento, () => void cliente.invalidateQueries({ queryKey: chaves.ia }));
+    }
     fonte.addEventListener('dados-alterados', (evento) => {
       const dados = EventoDadosAlterados.safeParse(
         JSON.parse((evento as MessageEvent<string>).data),

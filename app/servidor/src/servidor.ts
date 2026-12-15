@@ -6,10 +6,17 @@ import { VERSAO_DO_APP, prepararPagina, type Tema } from '@gc/compartilhado';
 import type { Caminhos } from './armazem/pasta.ts';
 import { ErroDeDados, ErroDeFormatoMaisNovo } from './armazem/erros.ts';
 import { lerConfig } from './dominio/config.ts';
+import { RegistroDeIAs } from './ia/registro.ts';
+import type { OpcoesDoFalso } from './ia/falso.ts';
+import type { ProvedorDeIA } from './ia/provedor.ts';
+import { FilaDeTrabalhos } from './trabalhos/fila.ts';
+import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
 import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutomatico.ts';
 import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
 import { rotasDeConfig } from './rotas/config.ts';
+import { rotasDeIA } from './rotas/ia.ts';
+import { rotasDeTrabalhos } from './rotas/trabalhos.ts';
 import { rotasDeEventos } from './rotas/eventos.ts';
 import { rotasDeSaude } from './rotas/saude.ts';
 import { registrarSeguranca } from './seguranca.ts';
@@ -28,6 +35,14 @@ export interface OpcoesDoServidor {
   aoDesligar?: () => void;
   logger?: FastifyBaseLogger | false;
   primeiraExecucao?: boolean;
+  /** Desenvolvimento: a IA de teste (provedor falso) fica disponível. */
+  desenvolvimento?: boolean;
+  /** Para testes: velocidade da IA de teste. */
+  falso?: OpcoesDoFalso;
+  /** Para testes: provedores prontos no lugar dos programas de verdade. */
+  provedores?: Partial<Record<'claude' | 'agy' | 'falso', ProvedorDeIA>>;
+  /** Para testes da fila. */
+  opcoesDaFila?: Partial<ConstructorParameters<typeof FilaDeTrabalhos>[0]>;
 }
 
 /** O que as rotas precisam saber do servidor. */
@@ -36,8 +51,10 @@ export interface Contexto {
   versao: string;
   eventos: CanalDeEventos;
   primeiraExecucao: boolean;
-  /** Quantos trabalhos de IA estão rodando ou na fila (a fila chega no marco 1.2). */
+  /** Quantos trabalhos de IA estão rodando ou na fila. */
   trabalhosAtivos: () => number;
+  ia: RegistroDeIAs;
+  fila: FilaDeTrabalhos;
 }
 
 export interface ServidorCriado {
@@ -55,12 +72,36 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   });
 
   const eventos = new CanalDeEventos();
+  const config = () => lerConfig(opcoes.caminhos);
+  const ia = new RegistroDeIAs({
+    caminhos: opcoes.caminhos,
+    config,
+    emitir: (evento, dados) => eventos.emitir(evento, dados),
+    desenvolvimento: opcoes.desenvolvimento ?? false,
+    ...(opcoes.falso ? { falso: opcoes.falso } : {}),
+    ...(opcoes.provedores ? { provedores: opcoes.provedores } : {}),
+    aviso: (mensagem, dados) => app.log.warn(dados ?? {}, mensagem),
+  });
+  const fila = new FilaDeTrabalhos({
+    caminhos: opcoes.caminhos,
+    registro: ia,
+    config,
+    receitas: { tarefa_rapida: receitaTarefaRapida(opcoes.caminhos) },
+    emitir: (evento, dados) => eventos.emitir(evento, dados),
+    log: {
+      info: (dados, mensagem) => app.log.info(dados, mensagem),
+      warn: (dados, mensagem) => app.log.warn(dados, mensagem),
+    },
+    ...opcoes.opcoesDaFila,
+  });
   const contexto: Contexto = {
     caminhos: opcoes.caminhos,
     versao: opcoes.versao ?? VERSAO_DO_APP,
     eventos,
     primeiraExecucao: opcoes.primeiraExecucao ?? false,
-    trabalhosAtivos: () => 0,
+    trabalhosAtivos: () => fila.ativos(),
+    ia,
+    fila,
   };
 
   const desligamento = new DesligamentoAutomatico({
@@ -87,6 +128,8 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeSaude(app, contexto);
   rotasDeEventos(app, contexto);
   rotasDeConfig(app, contexto);
+  rotasDeIA(app, contexto);
+  rotasDeTrabalhos(app, contexto);
 
   if (opcoes.pastaDaInterface) {
     await servirInterface(app, contexto, opcoes.pastaDaInterface, opcoes.chave);

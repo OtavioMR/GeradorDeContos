@@ -34,8 +34,12 @@ describe('Biblioteca vazia', () => {
     simularServidor(configPadrao());
     renderizarApp('/');
     const menu = screen.getByRole('navigation', { name: 'Menu principal' });
-    expect(within(menu).getAllByRole('link')).toHaveLength(1);
-    for (const futuro of ['Personagens', 'Meu gosto', 'Configurações', 'Atividade']) {
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Biblioteca', 'Atividade', 'Configurações']);
+    for (const futuro of ['Personagens', 'Meu gosto', 'Série']) {
       expect(within(menu).queryByText(futuro)).not.toBeInTheDocument();
     }
     expect(screen.queryByRole('button', { name: /novo conto/i })).not.toBeInTheDocument();

@@ -13,6 +13,11 @@ export function rotasDeConfig(app: FastifyInstance, contexto: Contexto): void {
       throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'A mudança de configuração não é válida.');
     }
     const nova = await mudarConfig(contexto.caminhos, mudanca.data);
+    if (mudanca.data.ia) {
+      await contexto.ia.atualizarPreferencias();
+      // Mudou o caminho de um programa: detecta de novo, sem atrasar a resposta.
+      if (mudanca.data.ia.programas) void contexto.ia.detectar();
+    }
     contexto.eventos.emitir('dados-alterados', { tipo: 'config' });
     return nova;
   });

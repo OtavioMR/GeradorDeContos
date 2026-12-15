@@ -69,6 +69,25 @@
   flex: none;
 }
 
+/* Número de trabalhos em andamento; vira "!" em ocre quando algo precisa de mim */
+.selo {
+  min-width: 1.25rem;
+  margin-left: auto;
+  padding: 0 var(--esp-1);
+  border-radius: var(--raio-total);
+  background: var(--superficie-2);
+  color: var(--tinta);
+  font-size: var(--texto-legenda);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.seloAlerta {
+  background: var(--alerta);
+  color: var(--fundo);
+  font-weight: 700;
+}
+
 .soNaJanelaEstreita {
   display: none;
 }

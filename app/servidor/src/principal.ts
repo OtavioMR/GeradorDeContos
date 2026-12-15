@@ -6,6 +6,7 @@ import { ErroDePastaOcupada, ErroDePastaProtegida } from './armazem/erros.ts';
 import { prepararPasta, resolverPastaDeDados } from './armazem/pasta.ts';
 import { adquirirTrava } from './armazem/trava.ts';
 import { criarLog, limparLogsAntigos } from './registros/log.ts';
+import { msPorTrechoParecidoComOSonnet } from './ia/falso.ts';
 import { criarServidor } from './servidor.ts';
 
 const PORTA_INICIAL = 4317;
@@ -35,7 +36,8 @@ async function iniciar(): Promise<void> {
   await limparLogsAntigos(caminhos.registros);
   log.info({ pastaDeDados, primeiraExecucao, versao: VERSAO_DO_APP }, 'servidor iniciando');
 
-  // 3. (Marcos seguintes) migrações, cópia diária, trabalhos interrompidos, detecção das IAs.
+  // 3. (Marcos seguintes) migrações e cópia diária. Os trabalhos interrompidos e a detecção das IAs
+  //    acontecem logo depois que o servidor é criado, mais abaixo.
 
   // 4. Chave desta execução. No desenvolvimento ela vem de fora, para o Vite poder usar a mesma.
   const chave = process.env.GC_CHAVE ?? randomBytes(24).toString('base64url');
@@ -52,6 +54,9 @@ async function iniciar(): Promise<void> {
     log.info({ motivo }, 'servidor desligando');
     try {
       criado.desligamento.parar();
+      // Derruba os programas de IA e guarda o texto que já chegou; ao ligar, viram "interrompido".
+      await criado.contexto.fila.encerrar();
+      criado.contexto.ia.parar();
       criado.contexto.eventos.encerrar();
       await criado.app.close();
     } finally {
@@ -77,7 +82,13 @@ async function iniciar(): Promise<void> {
     aoDesligar: () => void desligar('sem janelas abertas'),
     logger: log,
     primeiraExecucao,
+    // A IA de teste só existe fora do app publicado, e imita a velocidade do Sonnet.
+    desenvolvimento: !producao,
+    falso: { msPorTrecho: Number(process.env.GC_FALSO_MS ?? msPorTrechoParecidoComOSonnet()) },
   });
+
+  // Trabalhos que estavam rodando viram "interrompido"; os que esperavam a vez voltam para a fila.
+  await criado.contexto.fila.recuperar();
 
   // 5. Porta: de 4317 a 4327 (ou a fixa de GC_PORTA, no desenvolvimento).
   const portas = process.env.GC_PORTA
@@ -98,6 +109,13 @@ async function iniciar(): Promise<void> {
 
   await fs.writeFile(arquivoDaPorta, JSON.stringify({ porta: portaAtual, pid: process.pid }));
   criado.desligamento.reavaliar();
+  // Detecta o claude e o agy em segundo plano, sem atrasar a abertura.
+  void criado.contexto.ia
+    .detectar()
+    .then(() =>
+      criado.contexto.ia.iniciarConsultasPeriodicas(() => criado.contexto.eventos.quantidade),
+    )
+    .catch((erro: unknown) => log.warn({ erro: String(erro) }, 'não consegui detectar as IAs'));
   log.info({ porta: portaAtual }, 'servidor pronto');
   console.log(`Gerador de Contos: servidor pronto em http://127.0.0.1:${portaAtual}/`);
 
