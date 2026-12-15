@@ -37,3 +37,32 @@ export async function mudarConfig(
     { migracoes: MIGRACOES, ...opcoes },
   );
 }
+
+/**
+ * Marca o fim das boas-vindas. O aviso de privacidade do último passo vale para as duas IAs
+ * (04_ia.md, seção 15); quem já tinha visto o aviso antes mantém a data antiga.
+ */
+export async function marcarBoasVindasConcluidas(
+  caminhos: Caminhos,
+  opcoes: OpcoesDoArmazem = {},
+): Promise<Config> {
+  const agora = new Date().toISOString();
+  return atualizarJson(
+    caminhos.config,
+    Config,
+    configPadrao,
+    (atual) => ({
+      ...atual,
+      ia: {
+        ...atual.ia,
+        avisoDePrivacidadeVisto: {
+          claude: agora,
+          agy: agora,
+          ...atual.ia.avisoDePrivacidadeVisto,
+        },
+      },
+      boasVindasConcluidaEm: atual.boasVindasConcluidaEm ?? agora,
+    }),
+    { migracoes: MIGRACOES, ...opcoes },
+  );
+}

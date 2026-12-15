@@ -1,0 +1,51 @@
+.regiao {
+  position: fixed;
+  right: var(--esp-5);
+  bottom: var(--esp-5);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  max-width: min(26rem, calc(100vw - 2 * var(--esp-5)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+  box-shadow: var(--sombra-flutuante);
+  animation: subir var(--tempo-aviso) ease-out;
+}
+
+.texto {
+  flex: 1;
+}
+
+.acao {
+  padding: var(--esp-1) var(--esp-2);
+  border: 0;
+  background: none;
+  color: var(--bordo-texto);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso {
+    animation: none;
+  }
+}

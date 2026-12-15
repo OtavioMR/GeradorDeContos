@@ -11,7 +11,7 @@
 |---|---|---|
 | 1.1 | Fundação | Pronto (15/12/2026) |
 | 1.2 | IA e fila de trabalhos | Pronto com ressalvas (15/12/2026): faltam as verificações 1 e 2 de 04_ia §16; ver 08 |
-| 1.3 | Meu gosto e primeira execução | A fazer |
+| 1.3 | Meu gosto e primeira execução | Pronto (15/12/2026) |
 | 1.4 | Novo conto: planejamento | A fazer |
 | 1.5 | Escrita e leitura | A fazer |
 | 1.6 | Ajustes e versões | A fazer |
@@ -107,9 +107,15 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - O guia e as regras ativas entram no montador de pedidos.
 
 **Pronto quando**
-- [ ] Com uma pasta de dados nova, o app abre nas boas-vindas e termina na Biblioteca.
-- [ ] Editar o guia salva sozinho e sobrevive a fechar e abrir o app.
-- [ ] Desativar uma regra tira ela do pedido (teste do montador).
+- [x] Com uma pasta de dados nova, o app abre nas boas-vindas e termina na Biblioteca.
+- [x] Editar o guia salva sozinho e sobrevive a fechar e abrir o app.
+- [x] Desativar uma regra tira ela do pedido (teste do montador).
+
+**Como ficou (marco 1.3):**
+- Nas boas-vindas, o botão **[Mudar]** da pasta de histórias e o **[Começar meu primeiro conto]** do fim ainda não existem: chegam com os marcos 1.7 (Configurações › Dados) e 1.4 (Novo conto). Por ora o fim só oferece **[Ir para a Biblioteca]**. O passo das IAs mostra a pasta, e **Testar IAs** é o mesmo teste de Configurações › IAs (gasta um pouco de cota, só quando eu clico).
+- O menu ganhou **Meu gosto** (logo abaixo de Biblioteca). Em Configurações, **Aparência** é a primeira aba e a que abre por padrão.
+- Configurações › Aparência já grava tema, tamanho da letra, largura e fonte; largura e fonte só passam a valer no texto de leitura com o marco 1.5 (por ora aparecem na prévia).
+- Regra apagada vai para `lixeira/regras/` e tem **Desfazer** (D32); o guia é gravado com conferência de versão (D33). Decisões D30 a D34 em [07](07_qualidade_e_riscos.md).
 
 ### 1.4 Novo conto: planejamento
 

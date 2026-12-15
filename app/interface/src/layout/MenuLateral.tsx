@@ -1,4 +1,4 @@
-import { Activity, Library, Menu, Moon, Settings, Sun, X } from 'lucide-react';
+import { Activity, Feather, Library, Menu, Moon, Settings, Sun, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { BotaoIcone } from '../componentes/BotaoIcone.tsx';
@@ -121,6 +121,11 @@ export function MenuLateral() {
           para="/"
           icone={<Library size={TAMANHO_DO_ICONE} strokeWidth={TRACO} aria-hidden="true" />}
           rotulo={textos.menu.biblioteca}
+        />
+        <ItemDeMenu
+          para="/gosto"
+          icone={<Feather size={TAMANHO_DO_ICONE} strokeWidth={TRACO} aria-hidden="true" />}
+          rotulo={textos.menu.gosto}
         />
         <ItemDeMenu
           para="/atividade"

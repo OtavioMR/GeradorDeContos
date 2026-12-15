@@ -145,6 +145,7 @@ interface Config {
   };
   dados: { backupDiario: boolean; manterBackups: number };   // true, 10
   avancado: { depuracao: boolean };
+  boasVindasConcluidaEm?: DataHora;                 // sem isto, o app abre nas boas-vindas
   ultimaPosicao?: { historiaId: Id; capitulo?: number; posicao?: number };
 }
 ```
@@ -165,6 +166,8 @@ interface RegrasRapidas {
   }[];
 }
 ```
+
+Uma regra apagada vai para `lixeira/regras/<id>.json` (a tela oferece **Desfazer**).
 
 O app começa com algumas regras de **sugestão inicial** contra vícios comuns de escrita de IA (lista em [04_ia.md](04_ia.md), seção 12.1), que eu posso apagar ou desativar.
 

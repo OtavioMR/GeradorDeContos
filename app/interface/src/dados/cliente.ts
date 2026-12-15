@@ -27,6 +27,8 @@ export interface OpcoesDoPedido<T> {
   /** Confere a resposta: todo dado que chega passa pelo zod. */
   esquema?: z.ZodType<T>;
   sinal?: AbortSignal;
+  /** O pedido continua mesmo se a janela fechar (para não perder o último texto digitado). */
+  keepalive?: boolean;
 }
 
 /** Faz um pedido à API do servidor, com a chave de segurança, e confere a resposta. */
@@ -41,6 +43,7 @@ export async function chamar<T>(caminho: string, opcoes: OpcoesDoPedido<T> = {})
       headers: cabecalhos,
       ...(opcoes.corpo === undefined ? {} : { body: JSON.stringify(opcoes.corpo) }),
       ...(opcoes.sinal ? { signal: opcoes.sinal } : {}),
+      ...(opcoes.keepalive ? { keepalive: true } : {}),
     });
   } catch (erro) {
     if (erro instanceof DOMException && erro.name === 'AbortError') throw erro;

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { ProvedorDeAvisos } from './componentes/Aviso.tsx';
 import { ProvedorDeDicas } from './componentes/Dica.tsx';
 import { ProvedorDeEventos } from './dados/eventos.tsx';
 import { rotas } from './rotas.tsx';
@@ -21,7 +22,9 @@ export function App() {
       <ProvedorDeEventos>
         <ProvedorDeTema>
           <ProvedorDeDicas delayDuration={300}>
-            <RouterProvider router={roteador} />
+            <ProvedorDeAvisos>
+              <RouterProvider router={roteador} />
+            </ProvedorDeAvisos>
           </ProvedorDeDicas>
         </ProvedorDeTema>
       </ProvedorDeEventos>

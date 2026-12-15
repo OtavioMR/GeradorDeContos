@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
+import { ProvedorDeAvisos } from '../componentes/Aviso.tsx';
 import { ProvedorDeDicas } from '../componentes/Dica.tsx';
 import { ProvedorDeEventos } from '../dados/eventos.tsx';
 import { rotas } from '../rotas.tsx';
@@ -37,8 +38,16 @@ const ESTADO_VAZIO_DAS_IAS = {
  * Troca o `fetch` por um falso que guarda os pedidos. Responde com a configuração em `/api/config`,
  * com listas vazias nas outras rotas, e com o que o teste mandar em `respostas`.
  */
-export function simularServidor(configInicial: unknown, respostas: RespostasDeTeste = {}) {
-  let config = configInicial as { aparencia: Record<string, unknown> };
+export function simularServidor(
+  configInicial: unknown,
+  respostas: RespostasDeTeste = {},
+  /** Pasta de dados nova: a configuração não tem o fim das boas-vindas. */
+  opcoes: { primeiraExecucao?: boolean } = {},
+) {
+  let config = {
+    ...(opcoes.primeiraExecucao ? {} : { boasVindasConcluidaEm: '2026-12-15T09:00:00.000Z' }),
+    ...(configInicial as object),
+  } as { aparencia: Record<string, unknown> };
   const pedidos: PedidoFeito[] = [];
   const falso = vi.fn((url: string, init?: RequestInit) => {
     const metodo = init?.method ?? 'GET';
@@ -91,7 +100,9 @@ export function renderizarApp(endereco = '/') {
       <ProvedorDeEventos>
         <ProvedorDeTema>
           <ProvedorDeDicas delayDuration={0}>
-            <RouterProvider router={roteador} />
+            <ProvedorDeAvisos>
+              <RouterProvider router={roteador} />
+            </ProvedorDeAvisos>
           </ProvedorDeDicas>
         </ProvedorDeTema>
       </ProvedorDeEventos>
@@ -105,7 +116,9 @@ export function renderizarComponente(ui: ReactNode) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={cliente}>
-      <ProvedorDeDicas delayDuration={0}>{ui}</ProvedorDeDicas>
+      <ProvedorDeDicas delayDuration={0}>
+        <ProvedorDeAvisos>{ui}</ProvedorDeAvisos>
+      </ProvedorDeDicas>
     </QueryClientProvider>,
   );
 }

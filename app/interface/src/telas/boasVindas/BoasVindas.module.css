@@ -1,0 +1,124 @@
+.tela {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--esp-7) var(--esp-4);
+}
+
+.cartao {
+  width: min(44rem, 100%);
+}
+
+.marca {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--esp-5);
+}
+
+.titulo {
+  margin: 0 0 var(--esp-3);
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-tela);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.abertura {
+  max-width: 34rem;
+  margin: 0 auto var(--esp-6);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.passos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-5);
+  margin: 0 0 var(--esp-5);
+  padding: 0 0 var(--esp-3);
+  border-bottom: 1px solid var(--linha);
+  list-style: none;
+}
+
+.passoDaLista {
+  color: var(--tinta-suave);
+}
+
+.passoDaLista[data-estado='atual'] {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.passoDaLista[data-estado='feito'] {
+  color: var(--dourado-texto);
+}
+
+.passoBotao {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.corpo {
+  min-height: 14rem;
+}
+
+.corpo p {
+  margin: 0 0 var(--esp-3);
+}
+
+.subtitulo {
+  margin: 0 0 var(--esp-3);
+  font-size: 1.25rem;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-4);
+}
+
+.ajuda {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.pasta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin-top: var(--esp-5) !important;
+}
+
+.rotulo {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.pasta code {
+  overflow-wrap: anywhere;
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-top: var(--esp-5);
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.centro {
+  justify-content: center;
+}

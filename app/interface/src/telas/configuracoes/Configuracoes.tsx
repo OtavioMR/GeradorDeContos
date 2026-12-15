@@ -3,14 +3,18 @@ import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
 import { textos } from '../../textos/pt-BR.ts';
 import { NaoEncontrada } from '../naoEncontrada/NaoEncontrada.tsx';
 import { AbaDeIAs } from './AbaDeIAs.tsx';
+import { AjustesDeAparencia } from './AjustesDeAparencia.tsx';
 import estilos from './Configuracoes.module.css';
 
-/** As abas que já funcionam. As outras (Aparência, Escrita, Dados...) chegam com os seus marcos. */
-const ABAS = [{ id: 'ias', rotulo: textos.configuracoes.ias.aba }] as const;
+/** As abas que já funcionam. As outras (Escrita, Dados...) chegam com os seus marcos. */
+const ABAS = [
+  { id: 'aparencia', rotulo: textos.aparencia.titulo },
+  { id: 'ias', rotulo: textos.configuracoes.ias.aba },
+] as const;
 
 export function Configuracoes() {
   const { aba } = useParams();
-  if (aba === undefined) return <Navigate to="/configuracoes/ias" replace />;
+  if (aba === undefined) return <Navigate to="/configuracoes/aparencia" replace />;
   if (!ABAS.some((item) => item.id === aba)) return <NaoEncontrada />;
 
   return (
@@ -26,7 +30,10 @@ export function Configuracoes() {
             </NavLink>
           ))}
         </nav>
-        <div className={estilos.conteudo}>{aba === 'ias' ? <AbaDeIAs /> : null}</div>
+        <div className={estilos.conteudo}>
+          {aba === 'aparencia' ? <AjustesDeAparencia /> : null}
+          {aba === 'ias' ? <AbaDeIAs /> : null}
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { WifiOff } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { Faixa } from '../componentes/Faixa.tsx';
+import { useConfig } from '../dados/consultas.ts';
 import { useEventos } from '../dados/eventos.tsx';
 import { textos } from '../textos/pt-BR.ts';
 import estilos from './AppLayout.module.css';
@@ -12,6 +13,7 @@ export function AppLayout() {
   const { conectado } = useEventos();
   const { pathname } = useLocation();
   const primeiraVez = useRef(true);
+  const config = useConfig();
 
   // Ao trocar de tela, o foco vai para o título (acessibilidade, 05_interface.md, 8.7).
   useEffect(() => {
@@ -21,6 +23,12 @@ export function AppLayout() {
     }
     document.querySelector<HTMLElement>('main h1')?.focus();
   }, [pathname]);
+
+  // Pasta de dados nova: tudo começa pelas boas-vindas. Enquanto a configuração carrega, a tela
+  // aparece normalmente (só a primeira execução da vida tem esse instante).
+  if (config.data && config.data.boasVindasConcluidaEm === undefined) {
+    return <Navigate to="/boas-vindas" replace />;
+  }
 
   return (
     <div className={estilos.janela}>

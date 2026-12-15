@@ -1,6 +1,12 @@
 import {
   Config,
   EstadoDasIAs,
+  RegraRapida,
+  RespostaDeBoasVindas,
+  RespostaDeRegras,
+  RespostaDoGuia,
+  type MudancaDeRegra,
+  type PedidoDeNovaRegra,
   RespostaDeTrabalhos,
   ResultadoDoTesteDeIA,
   type MudancaDeConfig,
@@ -13,6 +19,11 @@ export const chaves = {
   config: ['config'] as const,
   ia: ['ia'] as const,
   trabalhos: ['trabalhos'] as const,
+  boasVindas: ['boas-vindas'] as const,
+  /** O evento `dados-alterados` com tipo `gosto` recarrega o guia e as regras. */
+  gosto: ['gosto'] as const,
+  guia: ['gosto', 'guia'] as const,
+  regras: ['gosto', 'regras'] as const,
 };
 
 export function useConfig() {
@@ -95,4 +106,89 @@ export function useAcaoDeTrabalho() {
     },
     onSettled: () => void cliente.invalidateQueries({ queryKey: chaves.trabalhos }),
   });
+}
+
+export function useBoasVindas() {
+  return useQuery({
+    queryKey: chaves.boasVindas,
+    queryFn: ({ signal }) =>
+      chamar('/api/boas-vindas', { esquema: RespostaDeBoasVindas, sinal: signal }),
+    // Só vale a primeira leitura da tela: o resultado não deve mudar debaixo dela.
+    staleTime: Infinity,
+  });
+}
+
+/** Termina as boas-vindas: copia o guia (se eu quis) e marca a configuração. */
+export function useConcluirBoasVindas() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (usarGuia: boolean) =>
+      chamar('/api/boas-vindas/concluir', {
+        metodo: 'POST',
+        corpo: { usarGuia },
+        esquema: Config,
+      }),
+    onSuccess: (config) => {
+      cliente.setQueryData(chaves.config, config);
+      void cliente.invalidateQueries({ queryKey: chaves.gosto });
+    },
+  });
+}
+
+/** Lê o guia. A tela do guia guarda o texto e a versão por conta própria (ver `Guia`). */
+export function useGuia() {
+  return useQuery({
+    queryKey: chaves.guia,
+    queryFn: ({ signal }) => chamar('/api/gosto/guia', { esquema: RespostaDoGuia, sinal: signal }),
+    // Sem cópia velha: ao abrir a tela o texto vem sempre do servidor.
+    gcTime: 0,
+  });
+}
+
+export function gravarGuia(texto: string, versao: string) {
+  return chamar('/api/gosto/guia', {
+    metodo: 'PUT',
+    corpo: { texto, versao },
+    esquema: RespostaDoGuia,
+    keepalive: true,
+  });
+}
+
+export function useRegras() {
+  return useQuery({
+    queryKey: chaves.regras,
+    queryFn: ({ signal }) =>
+      chamar('/api/gosto/regras', { esquema: RespostaDeRegras, sinal: signal }),
+  });
+}
+
+/** Criar, mudar, mover para a lixeira e desfazer. Depois de cada uma a lista é lida de novo. */
+export function useAcoesDeRegras() {
+  const cliente = useQueryClient();
+  const recarregar = () => void cliente.invalidateQueries({ queryKey: chaves.regras });
+  return {
+    criar: useMutation({
+      mutationFn: (pedido: PedidoDeNovaRegra) =>
+        chamar('/api/gosto/regras', { metodo: 'POST', corpo: pedido, esquema: RegraRapida }),
+      onSettled: recarregar,
+    }),
+    mudar: useMutation({
+      mutationFn: ({ id, ...mudanca }: MudancaDeRegra & { id: string }) =>
+        chamar(`/api/gosto/regras/${id}`, {
+          metodo: 'PATCH',
+          corpo: mudanca,
+          esquema: RegraRapida,
+        }),
+      onSettled: recarregar,
+    }),
+    remover: useMutation({
+      mutationFn: (id: string) => chamar(`/api/gosto/regras/${id}`, { metodo: 'DELETE' }),
+      onSettled: recarregar,
+    }),
+    restaurar: useMutation({
+      mutationFn: (id: string) =>
+        chamar(`/api/gosto/regras/${id}/restaurar`, { metodo: 'POST', esquema: RegraRapida }),
+      onSettled: recarregar,
+    }),
+  };
 }

@@ -82,6 +82,11 @@ async function iniciar(): Promise<void> {
     aoDesligar: () => void desligar('sem janelas abertas'),
     logger: log,
     primeiraExecucao,
+    // O guia de preferências: no app publicado vem como `guia-inicial.md`, ao lado do app; no
+    // desenvolvimento, é o arquivo da raiz do projeto (o servidor roda de dentro de app/servidor).
+    guiaInicial: producao
+      ? join(pastaDoApp, 'guia-inicial.md')
+      : resolve(import.meta.dirname, '../../../guia_de_preferencias_para_fics.md'),
     // A IA de teste só existe fora do app publicado, e imita a velocidade do Sonnet.
     desenvolvimento: !producao,
     falso: { msPorTrecho: Number(process.env.GC_FALSO_MS ?? msPorTrechoParecidoComOSonnet()) },

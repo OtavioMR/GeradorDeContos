@@ -12,6 +12,7 @@ export const textos = {
     rotulo: 'Menu principal',
     biblioteca: 'Biblioteca',
     atividade: 'Atividade',
+    gosto: 'Meu gosto',
     atividadeComTrabalho: (quantos: number) =>
       quantos === 1
         ? 'Atividade, 1 trabalho em andamento'
@@ -150,6 +151,134 @@ export const textos = {
         'O Antigravity guarda cada conversa no computador. O app apaga só as que ele mesmo criou.',
       semMudanca: 'Nada para salvar.',
     },
+  },
+  aviso: {
+    fechar: 'Fechar o aviso',
+    regiao: 'Avisos',
+  },
+  salvamento: {
+    salvando: 'Salvando…',
+    salvo: 'Salvo',
+    pendente: 'Alterações ainda não salvas',
+    naoSalvou: 'Não consegui salvar. Tentando de novo…',
+  },
+  aparencia: {
+    titulo: 'Aparência',
+    tema: 'Tema',
+    temaOpcoes: { escuro: 'Escuro', claro: 'Claro', sistema: 'Seguir o Windows' },
+    tamanhoDaLetra: 'Tamanho da letra de leitura',
+    tamanhoEmPx: (px: number) => `${px} px`,
+    tamanhoComValor: (px: number) => `Tamanho da letra de leitura: ${px} px`,
+    largura: 'Largura da coluna',
+    larguras: { estreita: 'Estreita', normal: 'Normal', larga: 'Larga' },
+    fonte: 'Fonte de leitura',
+    fontes: { serifada: 'Serifada (Alegreya)', 'sem-serifa': 'Sem serifa (Alegreya Sans)' },
+    previa: 'Prévia',
+    textoDaPrevia: [
+      'A chuva começou antes de ela chegar à esquina. Não correu: sempre achou que quem corre da chuva só avisa a chuva de que ela venceu.',
+      '— Você demorou — disse ele, sem levantar os olhos do livro.',
+    ],
+  },
+  boasVindas: {
+    titulo: 'Boas-vindas ao Gerador de Contos',
+    abertura:
+      'Aqui você planeja contos e séries do seu jeito, e a IA escreve seguindo o seu gosto. Tudo fica guardado neste computador.',
+    passos: 'Passos das boas-vindas',
+    passo: ['IAs', 'Seu gosto', 'Aparência', 'Privacidade'],
+    passoNumerado: (indice: number, nome: string) => `${indice + 1}. ${nome}`,
+    voltar: 'Voltar',
+    continuar: 'Continuar',
+    ias: {
+      titulo: 'As IAs',
+      explicacao:
+        'O app usa o Claude e o Antigravity que já estão instalados neste computador, com a sua conta. Dá para seguir com uma IA só.',
+      testar: 'Testar IAs',
+      testando: 'Testando…',
+      testarDica: 'Faz uma chamada mínima a cada IA e gasta um pouquinho da cota.',
+      pasta: 'Suas histórias ficam em',
+      semClaude:
+        'Não encontrei o Claude neste computador. Instale pelo site da Anthropic ou indique onde ele está em Configurações › IAs.',
+      semAgy:
+        'Não encontrei o Antigravity neste computador. Instale pelo site do Google ou indique onde ele está em Configurações › IAs.',
+      semLogin: (programa: string) =>
+        `${programa} está sem login. Abra o Terminal, digite o nome do programa e entre na sua conta.`,
+      nenhuma:
+        'Não encontrei nenhuma IA. Você pode continuar e resolver isto depois em Configurações › IAs, mas nada será escrito até lá.',
+    },
+    gosto: {
+      titulo: 'Seu gosto',
+      jaExiste: (caracteres: string) =>
+        `Já existe um guia de preferências aqui (${caracteres} caracteres). Ele vai junto em toda escrita.`,
+      encontrado: (caracteres: string) =>
+        `Encontrei o seu guia de preferências (${caracteres} caracteres). Ele vai junto em toda escrita.`,
+      naoEncontrado:
+        'Não encontrei o guia de preferências que acompanha o app. Você pode escrever o seu depois, em Meu gosto.',
+      explicacao:
+        'Você poderá editar o guia quando quiser, na área Meu gosto. Junto com ele vêm algumas regras rápidas contra vícios comuns de escrita de IA, que você pode desativar.',
+      usar: 'Usar este guia',
+      semGuia: 'Começar sem guia',
+    },
+    aparencia: {
+      titulo: 'Aparência',
+      explicacao: 'Dá para mudar depois em Configurações › Aparência.',
+    },
+    privacidade: {
+      titulo: 'Privacidade',
+      frases: [
+        'A cada escrita, o texto do pedido (o guia, a história e os capítulos) é enviado à Anthropic, se a IA for o Claude, ou ao Google, se for o Antigravity.',
+        'O Antigravity informa que usa as interações para melhorar os produtos. O app apaga a conversa que cria nele, e o Claude não guarda a conversa neste computador.',
+        'O app não manda nada para nenhum outro lugar: sem telemetria, sem atualizações automáticas, sem fontes da internet.',
+      ],
+      entendi: 'Entendi',
+      concluindo: 'Concluindo…',
+    },
+    fim: {
+      titulo: 'Tudo pronto',
+      texto: 'O app já conhece o seu gosto. Comece pela Biblioteca.',
+      irParaABiblioteca: 'Ir para a Biblioteca',
+    },
+    erroAoConcluir: 'Não consegui concluir as boas-vindas. Tente de novo.',
+  },
+  gosto: {
+    titulo: 'Meu gosto',
+    abas: 'Partes de Meu gosto',
+    guia: 'Guia',
+    regras: 'Regras rápidas',
+    guiaExplicacao: 'Vai junto em toda escrita.',
+    secoes: 'Seções',
+    semSecoes: 'O guia ainda não tem títulos. Use # no começo de uma linha para criar seções.',
+    editor: 'Texto do guia',
+    caracteres: (n: string) => `${n} caracteres`,
+    tamanhoEExplicacao: (n: string) => `${n} caracteres. Vai junto em toda escrita.`,
+    pesado: (limite: string) =>
+      `O guia passou de ${limite} caracteres. Pedidos grandes demais ficam lentos e gastam mais cota.`,
+    conflito: 'O guia mudou em outra janela.',
+    conflitoDetalhe:
+      'O que você escreveu aqui ainda não foi salvo. Recarregar traz a versão da outra janela.',
+    recarregar: 'Recarregar',
+    carregando: 'Carregando o guia…',
+    erroAoCarregar: 'Não consegui carregar o guia.',
+    regrasExplicacao: 'Lembretes curtos que vão junto em toda escrita.',
+    regrasVazio:
+      'Regras rápidas são lembretes curtos que vão junto em toda escrita, como "nunca descrever roupa em lista".',
+    regrasFiltroVazio: 'Nenhuma regra deste tipo.',
+    novaRegra: 'Nova regra',
+    textoDaRegra: 'Texto da regra',
+    adicionar: 'Adicionar regra',
+    tipo: 'Tipo',
+    tipos: { fazer: 'Fazer', evitar: 'Evitar' },
+    filtro: 'Mostrar',
+    filtros: { todas: 'Todas', fazer: 'Fazer', evitar: 'Evitar' },
+    ativa: 'Ativa',
+    ativaDa: (texto: string) => `Ativa: ${texto}`,
+    tipoDa: (texto: string) => `Tipo: ${texto}`,
+    textoDe: (texto: string) => `Texto: ${texto}`,
+    origens: { eu: 'Eu', aprendida: 'Aprendida', 'sugestao-inicial': 'Sugestão inicial' },
+    moverParaALixeira: 'Mover para a lixeira',
+    regraMovida: 'Regra movida para a lixeira',
+    desfazer: 'Desfazer',
+    regraDeVolta: 'Regra de volta à lista',
+    naoConsegui: 'Não consegui mudar a regra.',
   },
   naoEncontrada: {
     titulo: 'Esta tela não existe',

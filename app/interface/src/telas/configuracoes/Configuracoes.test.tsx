@@ -1,5 +1,5 @@
 import { configPadrao } from '@gc/compartilhado';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { prepararPagina, renderizarApp, simularServidor } from '../../testes/renderizar.tsx';
@@ -48,12 +48,16 @@ const estadoDasIAs = {
 };
 
 describe('Configurações › IAs', () => {
-  it('/configuracoes abre direto em IAs', async () => {
+  it('/configuracoes abre direto em Aparência, e a aba IAs fica a um clique', async () => {
     simularServidor(configPadrao(), { '/api/ia': estadoDasIAs });
     renderizarApp('/configuracoes');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Configurações' }),
     ).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: textos.aparencia.tema })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Aparência' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.click(screen.getByRole('link', { name: 'IAs' }));
     expect(
       await screen.findByRole('heading', { level: 2, name: textos.configuracoes.ias.programas }),
     ).toBeInTheDocument();
@@ -197,5 +201,45 @@ describe('Configurações › IAs', () => {
         ).ia.apagarConversasDoAgy,
       ).toBe(false),
     );
+  });
+});
+
+describe('Configurações › Aparência', () => {
+  it('trocar o tema e o tamanho da letra salva na hora e muda a prévia', async () => {
+    const { pedidos } = simularServidor(configPadrao());
+    renderizarApp('/configuracoes/aparencia');
+
+    await userEvent.click(
+      await screen.findByRole('radio', { name: textos.aparencia.temaOpcoes.claro }),
+    );
+    await waitFor(() =>
+      expect(pedidos.find((p) => p.metodo === 'PATCH')?.corpo).toEqual({
+        aparencia: { tema: 'claro' },
+      }),
+    );
+    expect(document.documentElement).toHaveAttribute('data-tema', 'claro');
+
+    const controle = screen.getByRole('slider', {
+      name: new RegExp(textos.aparencia.tamanhoDaLetra),
+    });
+    expect(controle).toHaveValue('19');
+    // O jsdom não move um controle deslizante com o teclado; o evento de mudança é o mesmo.
+    fireEvent.change(controle, { target: { value: '21' } });
+    await waitFor(() => expect(controle).toHaveValue('21'));
+    const previa = screen.getByRole('region', { name: textos.aparencia.previa });
+    expect(previa.firstElementChild).toHaveStyle({ fontSize: '21px' });
+    expect(pedidos.filter((p) => p.metodo === 'PATCH').at(-1)?.corpo).toEqual({
+      aparencia: { tamanhoDaLetra: 21 },
+    });
+  });
+
+  it('largura e fonte de leitura mudam a prévia', async () => {
+    simularServidor(configPadrao());
+    renderizarApp('/configuracoes/aparencia');
+    await userEvent.selectOptions(await screen.findByLabelText(textos.aparencia.largura), 'larga');
+    await userEvent.selectOptions(screen.getByLabelText(textos.aparencia.fonte), 'sem-serifa');
+    const previa = screen.getByRole('region', { name: textos.aparencia.previa }).firstElementChild;
+    await waitFor(() => expect(previa).toHaveStyle({ maxWidth: '78ch' }));
+    expect((previa as HTMLElement).style.fontFamily).toBe('var(--f-ui)');
   });
 });

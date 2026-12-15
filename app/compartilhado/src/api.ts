@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Config } from './esquemas/config.ts';
 import { Id, IdDoModelo } from './esquemas/comuns.ts';
 import { Cota, DiagnosticoDoProvedor } from './esquemas/ia.ts';
+import { RegraRapida } from './esquemas/regras.ts';
 import { EstadoDoTrabalho, TarefaDeIA, Trabalho } from './esquemas/trabalho.ts';
 
 /** Formato de erro, sempre o mesmo (02_arquitetura.md, seção 6). */
@@ -103,3 +104,51 @@ export type PedidoDeDecisao = z.infer<typeof PedidoDeDecisao>;
 /** `POST /api/ia/testar`: sem modelo, testa todos os programas que o app encontrou. */
 export const PedidoDeTesteDeIA = z.object({ modelo: IdDoModelo.optional() });
 export type PedidoDeTesteDeIA = z.infer<typeof PedidoDeTesteDeIA>;
+
+/** `GET /api/boas-vindas`: o que a tela de primeira execução precisa saber. */
+export const RespostaDeBoasVindas = z.object({
+  concluida: z.boolean(),
+  /** Onde as histórias ficam guardadas. */
+  pastaDeDados: z.string(),
+  guia: z.object({
+    /** Já existe um guia na pasta de dados. */
+    existe: z.boolean(),
+    caracteres: z.number().int(),
+    /** O app trouxe o guia de preferências para copiar. */
+    inicialDisponivel: z.boolean(),
+    inicialCaracteres: z.number().int(),
+  }),
+});
+export type RespostaDeBoasVindas = z.infer<typeof RespostaDeBoasVindas>;
+
+/** `POST /api/boas-vindas/concluir` */
+export const PedidoParaConcluirBoasVindas = z.object({ usarGuia: z.boolean() });
+export type PedidoParaConcluirBoasVindas = z.infer<typeof PedidoParaConcluirBoasVindas>;
+
+/** O tamanho a partir do qual o guia deixa os pedidos pesados (05_interface.md, seção 6.7). */
+export const LIMITE_DO_GUIA = 60_000;
+
+/** `GET /api/gosto/guia`. `versao` identifica o texto lido, para detectar edição em outra janela. */
+export const RespostaDoGuia = z.object({ texto: z.string(), versao: z.string() });
+export type RespostaDoGuia = z.infer<typeof RespostaDoGuia>;
+
+/** `PUT /api/gosto/guia`: `versao` é a que a tela leu por último. */
+export const PedidoParaGravarOGuia = z.object({ texto: z.string(), versao: z.string() });
+export type PedidoParaGravarOGuia = z.infer<typeof PedidoParaGravarOGuia>;
+
+export const RespostaDeRegras = z.array(RegraRapida);
+
+/** `POST /api/gosto/regras` */
+export const PedidoDeNovaRegra = z.object({
+  texto: z.string().trim().min(1).max(400),
+  tipo: z.enum(['fazer', 'evitar']),
+});
+export type PedidoDeNovaRegra = z.infer<typeof PedidoDeNovaRegra>;
+
+/** `PATCH /api/gosto/regras/:id` */
+export const MudancaDeRegra = z.object({
+  texto: z.string().trim().min(1).max(400).optional(),
+  tipo: z.enum(['fazer', 'evitar']).optional(),
+  ativa: z.boolean().optional(),
+});
+export type MudancaDeRegra = z.infer<typeof MudancaDeRegra>;

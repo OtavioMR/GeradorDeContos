@@ -1,0 +1,109 @@
+.aba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.explicacao {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.nova {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.campo label,
+.filtro label {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.cresce {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.nova select,
+.nova input,
+.filtro select,
+.tipo,
+.texto {
+  min-height: 36px;
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--fundo);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regra {
+  display: grid;
+  grid-template-columns: auto 6.5rem minmax(0, 1fr) 8.5rem auto;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+/* O campo cresce com o texto: nenhuma regra fica cortada. */
+.texto {
+  width: 100%;
+  min-width: 0;
+  padding-block: var(--esp-2);
+  field-sizing: content;
+  line-height: 1.35;
+  resize: none;
+}
+
+.regra[data-ativa='false'] .texto {
+  color: var(--tinta-suave);
+  text-decoration: line-through;
+}
+
+.origem {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+@media (width < 720px) {
+  .regra {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .texto {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

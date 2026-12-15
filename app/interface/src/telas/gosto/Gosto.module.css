@@ -1,0 +1,36 @@
+.tela {
+  max-width: 62rem;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+
+.abas {
+  display: flex;
+  gap: var(--esp-1);
+  margin-bottom: var(--esp-5);
+  border-bottom: 1px solid var(--linha);
+}
+
+.aba {
+  margin-bottom: -1px;
+  padding: var(--esp-2) var(--esp-4);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--tinta-suave);
+}
+
+.aba:hover {
+  color: var(--tinta);
+}
+
+.aba[aria-selected='true'] {
+  border-bottom-color: var(--bordo);
+  color: var(--tinta);
+  font-weight: 700;
+}

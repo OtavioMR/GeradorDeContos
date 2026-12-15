@@ -7,6 +7,7 @@ import { LinhaDeUso, Trabalho } from './trabalho.ts';
 import { Id, Tamanho } from './comuns.ts';
 import { modeloPorId } from '../modelos.ts';
 import { GRUPOS_DE_TAREFA } from './config.ts';
+import { REGRAS_INICIAIS } from '../regrasIniciais.ts';
 
 const agora = '2026-12-14T23:10:00-03:00';
 
@@ -155,5 +156,28 @@ describe('dados das histórias', () => {
         cota: { cincoHoras: 0.34, semana: 0.12 },
       }).success,
     ).toBe(true);
+  });
+});
+
+describe('boas-vindas e regras iniciais', () => {
+  it('a configuração padrão ainda não terminou as boas-vindas, e o campo aceita uma data', () => {
+    expect(configPadrao().boasVindasConcluidaEm).toBeUndefined();
+    const concluida = { ...configPadrao(), boasVindasConcluidaEm: agora };
+    expect(Config.parse(concluida).boasVindasConcluidaEm).toBe(agora);
+    expect(() => Config.parse({ ...configPadrao(), boasVindasConcluidaEm: 'ontem' })).toThrow();
+  });
+
+  it('a interface não pode marcar as boas-vindas como concluídas por PATCH /api/config', () => {
+    const mudanca = MudancaDeConfig.parse({
+      boasVindasConcluidaEm: agora,
+      aparencia: { tema: 'claro' },
+    });
+    expect(mudanca).not.toHaveProperty('boasVindasConcluidaEm');
+  });
+
+  it('são as 10 sugestões da seção 12.1 de 04_ia.md, todas para evitar, sem repetição', () => {
+    expect(REGRAS_INICIAIS).toHaveLength(10);
+    expect(REGRAS_INICIAIS.every((regra) => regra.tipo === 'evitar')).toBe(true);
+    expect(new Set(REGRAS_INICIAIS.map((regra) => regra.texto)).size).toBe(10);
   });
 });

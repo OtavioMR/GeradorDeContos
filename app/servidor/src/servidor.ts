@@ -14,7 +14,9 @@ import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
 import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutomatico.ts';
 import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
+import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
+import { rotasDeGosto } from './rotas/gosto.ts';
 import { rotasDeIA } from './rotas/ia.ts';
 import { rotasDeTrabalhos } from './rotas/trabalhos.ts';
 import { rotasDeEventos } from './rotas/eventos.ts';
@@ -35,6 +37,8 @@ export interface OpcoesDoServidor {
   aoDesligar?: () => void;
   logger?: FastifyBaseLogger | false;
   primeiraExecucao?: boolean;
+  /** O guia de preferências que veio com o app, copiado nas boas-vindas. */
+  guiaInicial?: string;
   /** Desenvolvimento: a IA de teste (provedor falso) fica disponível. */
   desenvolvimento?: boolean;
   /** Para testes: velocidade da IA de teste. */
@@ -51,6 +55,8 @@ export interface Contexto {
   versao: string;
   eventos: CanalDeEventos;
   primeiraExecucao: boolean;
+  /** Caminho do guia que veio com o app (pode não existir). */
+  guiaInicial: string | undefined;
   /** Quantos trabalhos de IA estão rodando ou na fila. */
   trabalhosAtivos: () => number;
   ia: RegistroDeIAs;
@@ -99,6 +105,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
     versao: opcoes.versao ?? VERSAO_DO_APP,
     eventos,
     primeiraExecucao: opcoes.primeiraExecucao ?? false,
+    guiaInicial: opcoes.guiaInicial,
     trabalhosAtivos: () => fila.ativos(),
     ia,
     fila,
@@ -128,6 +135,8 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeSaude(app, contexto);
   rotasDeEventos(app, contexto);
   rotasDeConfig(app, contexto);
+  rotasDeBoasVindas(app, contexto);
+  rotasDeGosto(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeTrabalhos(app, contexto);
 

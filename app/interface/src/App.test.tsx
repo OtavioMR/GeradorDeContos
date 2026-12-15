@@ -38,8 +38,8 @@ describe('Biblioteca vazia', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Biblioteca', 'Atividade', 'Configurações']);
-    for (const futuro of ['Personagens', 'Meu gosto', 'Série']) {
+    ).toEqual(['Biblioteca', 'Meu gosto', 'Atividade', 'Configurações']);
+    for (const futuro of ['Personagens', 'Série']) {
       expect(within(menu).queryByText(futuro)).not.toBeInTheDocument();
     }
     expect(screen.queryByRole('button', { name: /novo conto/i })).not.toBeInTheDocument();

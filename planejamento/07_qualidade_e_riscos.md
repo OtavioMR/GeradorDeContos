@@ -69,6 +69,11 @@ Um marco só está **pronto** quando:
 | D27 | **`allowed_warning` do `claude` não é cota esgotada**; só status que não começa com `allowed` é | Tratar qualquer aviso como esgotada | O aviso chega antes de acabar, e parar o trabalho ali desperdiçaria cota que ainda existe |
 | D28 | **`--json-schema` sem a chave `$schema`** (`esquemaParaIA`) | Mandar o esquema do zod como sai | O `claude` recusa o esquema com `$schema` e sai com erro 1 |
 | D29 | **Trabalhos concluídos ficam 30 dias** na pasta `trabalhos/`; os modelos `.hbs` precisam ser copiados pelo `npm run publicar` (marco 1.7) | Apagar ao concluir | Dá para ver o histórico da Atividade e o texto de cada passo; o `.hbs` não é compilado junto com o TypeScript |
+| D30 | **O fim das boas-vindas fica em `config.json`** (`boasVindasConcluidaEm`), gravado só por `POST /api/boas-vindas/concluir`; o `PATCH /api/config` não aceita o campo | Arquivo-marcador; usar "a pasta não existia" (D24) | D24 só vale na primeira ligação do servidor: se eu fechar o app no meio das boas-vindas, a pasta já existe e elas não voltariam. Assim voltam até eu terminar |
+| D31 | **O passo Privacidade vale como o aviso das duas IAs** (`avisoDePrivacidadeVisto` do `claude` e do `agy` é gravado ao concluir) | Mostrar o aviso de novo no primeiro uso de cada IA | Já li o mesmo aviso nas boas-vindas; mostrar de novo seria interromper à toa. O texto continua em Configurações › Sobre (marco 1.7) |
+| D32 | **Regra rápida apagada vai para `lixeira/regras/<id>.json`** e **Desfazer** a traz de volta | Apagar do `regras.json` de vez | Regra do projeto: nada se apaga de verdade. A tela de Lixeira (marco 1.7) passa a listar também estas |
+| D33 | **O guia é gravado com a versão que a tela leu** (um resumo do texto); outra janela que mudou o guia faz o servidor responder `409 CONFLITO` e a tela avisa, sem perder o que está escrito | Gravar por cima do que estiver | É o mesmo cuidado de duas janelas descrito em 02_arquitetura.md, seção 6 |
+| D34 | **As regras de sugestão inicial só entram uma vez**, ao concluir as boas-vindas, e só se `regras.json` ainda não existe | Recriar as que faltam a cada abertura | Se eu apagar uma, ela não pode voltar sozinha |
 
 ---
 

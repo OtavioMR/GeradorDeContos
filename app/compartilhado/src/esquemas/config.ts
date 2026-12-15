@@ -45,6 +45,8 @@ export const Config = z.object({
   }),
   dados: z.object({ backupDiario: z.boolean(), manterBackups: z.number().int().min(1) }),
   avancado: z.object({ depuracao: z.boolean() }),
+  /** Quando terminei as boas-vindas. Sem isto, o app abre nelas. */
+  boasVindasConcluidaEm: DataHora.optional(),
   ultimaPosicao: z
     .object({
       historiaId: z.string(),

@@ -6,6 +6,7 @@ export * from './esquemas/capitulo.ts';
 export * from './esquemas/trabalho.ts';
 export * from './esquemas/ia.ts';
 export * from './campos.ts';
+export * from './regrasIniciais.ts';
 export * from './tamanhos.ts';
 export * from './tarefas.ts';
 export * from './modelos.ts';

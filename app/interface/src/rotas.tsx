@@ -3,15 +3,20 @@ import { AppLayout } from './layout/AppLayout.tsx';
 import { Atividade } from './telas/atividade/Atividade.tsx';
 import { Configuracoes } from './telas/configuracoes/Configuracoes.tsx';
 import { Biblioteca } from './telas/biblioteca/Biblioteca.tsx';
+import { BoasVindas } from './telas/boasVindas/BoasVindas.tsx';
+import { Gosto } from './telas/gosto/Gosto.tsx';
 import { NaoEncontrada } from './telas/naoEncontrada/NaoEncontrada.tsx';
 
 /** Cada tela tem endereço próprio (05_interface.md, seção 4). As telas das próximas etapas entram aqui. */
 export const rotas: RouteObject[] = [
+  // A primeira execução ocupa a janela inteira, sem o menu lateral.
+  { path: '/boas-vindas', element: <BoasVindas /> },
   {
     path: '/',
     element: <AppLayout />,
     children: [
       { index: true, element: <Biblioteca /> },
+      { path: 'gosto', element: <Gosto /> },
       { path: 'atividade', element: <Atividade /> },
       { path: 'configuracoes', element: <Configuracoes /> },
       { path: 'configuracoes/:aba', element: <Configuracoes /> },

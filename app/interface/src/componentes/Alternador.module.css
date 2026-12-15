@@ -1,0 +1,11 @@
+.alternador {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  cursor: pointer;
+}
+
+.alternador input {
+  margin: 0;
+  accent-color: var(--bordo);
+}

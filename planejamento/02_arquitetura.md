@@ -229,8 +229,8 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Saúde | `GET /api/saude` (sem chave; usada pelo lançador) | 1 |
 | Eventos | `GET /api/eventos` (SSE: presença e avisos gerais) | 1 |
 | Configuração | `GET/PATCH /api/config` | 1 |
-| Primeira execução | `GET /api/boas-vindas`, `POST /api/boas-vindas/concluir` | 1 |
-| Meu gosto | `GET/PUT /api/gosto/guia`, `GET/POST/PATCH/DELETE /api/gosto/regras[/:id]` | 1 |
+| Primeira execução | `GET /api/boas-vindas`, `POST /api/boas-vindas/concluir` com `{ usarGuia }` (copia o guia, traz as regras sugeridas e grava `boasVindasConcluidaEm`) | 1 |
+| Meu gosto | `GET/PUT /api/gosto/guia` (o `PUT` leva a `versao` lida; `409` se outra janela mudou), `GET/POST/PATCH/DELETE /api/gosto/regras[/:id]`, `POST /api/gosto/regras/:id/restaurar` (Desfazer) | 1 |
 | Histórias | `GET/POST /api/historias`, `GET/PATCH /api/historias/:id`, `POST .../duplicar`, `.../arquivar`, `.../lixeira` | 1 |
 | Escolhas | `GET/PATCH /api/historias/:id/escolhas` | 1 |
 | Plano de cenas | `GET/PUT /api/historias/:id/capitulos/:n/plano` | 1 |

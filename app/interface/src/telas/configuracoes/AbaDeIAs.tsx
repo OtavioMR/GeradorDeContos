@@ -38,7 +38,7 @@ function Estado({ ok, children }: { ok: boolean | undefined; children: ReactNode
   );
 }
 
-function CartaoDoPrograma({ programa }: { programa: DiagnosticoDoProvedor }) {
+export function CartaoDoPrograma({ programa }: { programa: DiagnosticoDoProvedor }) {
   return (
     <section className={estilos.cartao} aria-label={NOME_DO_PROGRAMA[programa.provedor]}>
       <h3 className={estilos.nomeDoPrograma}>{NOME_DO_PROGRAMA[programa.provedor]}</h3>
