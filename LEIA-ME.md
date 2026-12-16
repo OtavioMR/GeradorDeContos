@@ -10,7 +10,7 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 **15/12/2026: marco 1.2 (IA e fila de trabalhos) pronto com ressalvas**: leitores e provedores do `claude` e do `agy`, fila de trabalhos, telas Atividade e Configurações › IAs. Ressalvas e achado de segurança do `agy` em [08_testes_realizados.md](planejamento/08_testes_realizados.md), seção 7.
 **15/12/2026: marco 1.3 (Meu gosto e primeira execução) pronto.**
 **15/12/2026: marco 1.4 (Novo conto: planejamento) pronto.** O passo a passo de 5 passos planeja um conto com as IAs rápidas (ideias, sugestões, títulos, "Decide por mim"), salva sozinho e retoma no mesmo passo. Os fluxos completos rodam com `npm run e2e` (no Edge, com a IA de teste).
-**16/12/2026: marcos 1.5, 1.6 e 1.7 (v0.1) com o código pronto.** Falta a primeira publicação (`npm run publicar`, depois `npm run atalhos` no seu terminal) e as verificações à mão do [roteiro](planejamento/06_roteiro.md), seção 1.7.
+**16/12/2026: marcos 1.5, 1.6 e 1.7 (v0.1) e a v0.1 publicada.** Faltam os atalhos (`npm run atalhos`, no seu terminal) e as verificações à mão do [roteiro](planejamento/06_roteiro.md), seção 1.7.
 
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.
 

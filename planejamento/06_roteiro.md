@@ -15,7 +15,7 @@
 | 1.4 | Novo conto: planejamento | Pronto (15/12/2026) |
 | 1.5 | Escrita e leitura | Pronto (16/12/2026) |
 | 1.6 | Ajustes e versões | Pronto (16/12/2026) |
-| 1.7 | Biblioteca, dados e publicação (**v0.1**) | Código pronto e testado; falta publicar e as verificações à mão |
+| 1.7 | Biblioteca, dados e publicação (**v0.1**) | Publicado em 16/12/2026; faltam as verificações à mão |
 | 2.1 | Galeria e ficha de personagens | A fazer |
 | 2.2 | Voz dos personagens | A fazer |
 | 2.3 | Planejamento completo por rodadas | A fazer |
