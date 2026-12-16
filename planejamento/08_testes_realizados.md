@@ -201,12 +201,28 @@ Mesma cena (cena 1 de 3, alvo 900 palavras, ~19 mil tokens de entrada com o guia
 
 Cota do `agy` (as duas chamadas juntas): `gemini_cinco_horas` passou de **18%** para **26%** (+8 pp) e `gemini_semana` passou de **33%** para **35%** (+2 pp).
 
-### Pendentes no Claude (ressalva do marco 1.5)
+### Contos de verdade com o Claude Sonnet (16/12/2026)
 
-Como a cota de 5 horas do Claude (plano Pro) renova às 23h30 BRT, ficaram pendentes para depois da renovação:
-- Conto **normal** escrito de verdade com o Claude Sonnet e lido no app.
-- Conto **gigante** com pelo menos 8.000 palavras no Claude Sonnet.
-- **Verificação 3** (`04_ia.md` §16): efeito do esforço (padrão, médio e alto) no Sonnet.
+Feitos depois da renovação da cota, pelo servidor de desenvolvimento (`claude` 2.1.348, esforço padrão, guia e regras carregados).
+
+| Conto | Cenas | Palavras | Caracteres | Tempo total | Cota da janela de 5 h |
+|---|---|---|---|---|---|
+| Normal, "O homem na janela" | 3 | 3.143 | 17.232 | 2 min 30 s | 2% → 6% (+4 pp) |
+| Gigante, "O registro da água" | 8 | 8.950 | 48.909 | 7 min 41 s | 6% → 18% (+12 pp) |
+
+Os dois terminaram na primeira tentativa, dentro da faixa do tamanho. O normal foi aberto na tela de leitura do app. O plano de cenas levou de 48 a 56 s; cada cena, de 27 a 71 s. O gigante gastou mais tempo e cota que a estimativa de [04_ia.md](04_ia.md) §11.1 (4 a 5 min, 7 a 8%).
+
+### Verificação 3 de 04_ia §16: esforço no Sonnet
+
+A mesma cena (cena 1 de "O homem na janela", pedido idêntico, ~16 mil tokens de entrada).
+
+| Esforço | Tempo | Palavras | Saída (tokens) | Observações |
+|---|---|---|---|---|
+| padrão | 26 s | 1.006 | 2.366 | Boa; mais explicativa sobre a rotina da personagem |
+| médio | 25 s | 1.081 | 3.254 | Boa; detalhes mais concretos |
+| alto | 41 s | 1.098 | 5.403 | A melhor das três: mais ação e detalhe, menos explicação; 1,6× o tempo e 2,3× os tokens de saída do padrão |
+
+As três seguiram o plano. Cota: de 18% a 21% na janela de 5 h com as três juntas. É uma amostra só: o padrão da escrita continua `padrao`.
 
 ### Fluxos automáticos (`npm run e2e`, IA de teste)
 
@@ -216,4 +232,4 @@ Os 4 fluxos de `e2e/escrita.spec.ts` passaram no Edge: escrever do Resumo até a
 
 ## 10. Ainda a verificar
 
-Faltam os itens 2 (agente personalizado no `agy`) e 3 (esforço no Sonnet), o endurecimento do `agy` (seção 7) e os contos normal e gigante no Claude Sonnet (ressalva do marco 1.5, seção 9). O item 1 (mensagem de cota esgotada do `claude`) e o item 5 (Gemini Neon × Carbon) foram feitos no marco 1.5; o item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16.
+Faltam o item 2 (agente personalizado no `agy`) e o endurecimento do `agy` (seção 7). Os itens 1 (mensagem de cota esgotada do `claude`), 3 (esforço no Sonnet) e 5 (Gemini Neon × Carbon) foram feitos no marco 1.5 (seção 9); o item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16.
