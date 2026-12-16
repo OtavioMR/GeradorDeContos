@@ -56,4 +56,10 @@ test('ajustes, edição à mão e versões de um capítulo', async ({ page, requ
   await page.getByRole('button', { name: 'Ler' }).first().click();
   await expect(page.getByRole('article')).toBeVisible();
   await foto('versoes');
+
+  await page.goto(`/historia/${historia.id}/capitulo/1`);
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const baixado = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Texto simples (.txt)' }).click();
+  expect((await baixado).suggestedFilename()).toMatch(/\.txt$/);
 });

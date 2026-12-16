@@ -184,9 +184,9 @@ describe('Biblioteca › planejamentos', () => {
       ],
     });
     renderizarApp('/');
-    expect(await screen.findByText('Chuva')).toBeInTheDocument();
+    expect(await screen.findAllByText('Chuva')).not.toHaveLength(0);
     expect(screen.getByText('Planejando: passo 4 de 5')).toBeInTheDocument();
-    expect(screen.getByText(textos.biblioteca.semTitulo)).toBeInTheDocument();
+    expect(screen.getAllByText(textos.biblioteca.semTitulo)).not.toHaveLength(0);
     expect(screen.getByText(textos.biblioteca.planejamentoPronto)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Continuar o planejamento/ })).toHaveAttribute(
       'href',

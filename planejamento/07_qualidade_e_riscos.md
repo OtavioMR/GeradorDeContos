@@ -90,6 +90,10 @@ Um marco só está **pronto** quando:
 | D48 | **"Mudar algo" e os ajustes só gravam o capítulo quando terminam**; cancelar descarta a mudança sem perguntar | Gravar cena a cena | Assim o capítulo nunca fica metade mudado |
 | D49 | **Copiar e exportar (.md e .txt) são feitos na própria janela** | Rota de exportação no servidor | O texto já está na tela; a exportação completa (Word, PDF) é do marco 4.5 |
 | D50 | **O Índice do leitor fica para o marco 3.3** | Gaveta já no conto | Um conto tem um capítulo só |
+| D51 | **O lançador só aproveita um servidor que se diga publicado** (`publicado: true` em `/api/saude`) | Aceitar qualquer servidor do app | Um `npm run dev` ligado usa a porta 4317 e os dados de teste; o atalho abriria o app errado |
+| D52 | **"Fazer cópia agora" já entra no marco 1.7**; restaurar continua na Etapa 4 | Só a cópia automática | Custa pouco e a aba Dados já lista as cópias |
+| D53 | **Mudar a pasta das histórias fica para depois** | Botão no marco 1.7 | Exige mover dados e reiniciar o servidor; por ora vale editar o `publicado\local.json` |
+| D54 | **A pasta da história só é renomeada por "Renomear"** (`POST .../renomear`), sem escrita em andamento; arquivar e cor da capa vão no `PATCH` | Renomear a cada mudança de título | O salvamento automático do planejamento mudaria a pasta a cada pausa na digitação |
 
 ---
 

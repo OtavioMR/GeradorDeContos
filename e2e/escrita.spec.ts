@@ -38,10 +38,11 @@ test('escreve um conto do Resumo até a leitura, com o capítulo salvo e na Bibl
   await page.goto('/');
   const livro = page
     .getByRole('listitem')
-    .filter({ hasText: /palavras\./ })
+    .filter({ hasText: /palavras/ })
     .first();
   await expect(livro).toBeVisible();
-  await livro.getByRole('link', { name: /^Ler/ }).click();
+  await livro.getByRole('link', { name: /^Abrir/ }).click();
+  await page.getByRole('link', { name: 'Ler', exact: true }).click();
   await expect(page).toHaveURL(/\/capitulo\/1$/);
 
   const capitulos = await apiDoApp(request).get<{ situacao: string }[]>(

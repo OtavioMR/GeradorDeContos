@@ -1,0 +1,84 @@
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-top: var(--esp-4);
+}
+
+.cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--esp-2);
+}
+
+.amostra {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.tela {
+  max-width: 46rem;
+}
+
+.topo {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--esp-4);
+}
+
+.legenda {
+  color: var(--tinta-suave);
+}
+
+.secao {
+  margin-top: var(--esp-6);
+}
+
+.secao h2 {
+  font-family: var(--f-titulo);
+  font-weight: 400;
+}
+
+.premissa {
+  font-family: var(--f-leitura);
+  white-space: pre-line;
+}
+
+.capitulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-3) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.capitulo strong {
+  flex: 1;
+  font-family: var(--f-titulo);
+  font-weight: 400;
+}
+
+.ligacao {
+  color: var(--bordo-texto);
+}
+
+.principal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: var(--esp-5);
+  padding: 0 var(--esp-4);
+  border-radius: var(--raio);
+  background: var(--bordo);
+  color: var(--sobre-bordo);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.principal:hover {
+  background: var(--bordo-hover);
+}

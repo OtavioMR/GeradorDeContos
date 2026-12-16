@@ -201,7 +201,7 @@ interface Historia {
 
   biblia: { existe: boolean; aprovada: boolean; versaoAprovada?: number };
   progresso: { capitulosEscritos: number; palavras: number };
-  ultimaLeitura?: { capitulo: number; posicao: number };   // "continuar de onde parei"
+  ultimaLeitura?: { capitulo: number; posicao: number; em?: DataHora };   // "continuar de onde parei"
   rascunhoDoPassoAPasso?: {                                // para voltar ao planejamento no ponto certo
     passo: 'premissa' | 'personagens' | 'escolhas' | 'tamanho' | 'resumo';
     iaCriaPersonagens?: boolean;                           // "A IA cria os personagens que faltarem"
@@ -499,7 +499,7 @@ interface Passo {
 
 **Cópias de segurança**
 - **Automática:** uma por dia, ao abrir o app, em `backups/AAAA-MM-DD.zip`, guardando as **10 mais recentes**. Ficam de fora `backups/`, `registros/` e `trabalhos/` concluídos.
-- **Manual (Etapa 4):** "Fazer cópia agora" e "Salvar cópia em..." (um pendrive, por exemplo).
+- **Manual:** "Fazer cópia agora" (marco 1.7, refaz a cópia do dia). "Salvar cópia em..." (um pendrive, por exemplo) é da Etapa 4.
 - **Restaurar (Etapa 4):** escolhe um `.zip`. O app primeiro faz uma cópia do estado atual e só depois restaura.
 
 ---

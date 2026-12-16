@@ -147,7 +147,7 @@ Um programa C# de cerca de 150 linhas, compilado com o compilador que já vem no
 Passo a passo ao clicar no atalho:
 
 1. Lê `publicado\.servidor.json` (porta atual), ou usa 4317.
-2. Pergunta `GET /api/saude`. Se responder `{"app":"gerador-de-contos"}`, o servidor já está ligado: vai para o passo 5.
+2. Pergunta `GET /api/saude`. Se responder `{"app":"gerador-de-contos","publicado":true}` (um `npm run dev` não conta, D51), o servidor já está ligado: vai para o passo 5.
 3. Liga o servidor: `node publicado\servidor.mjs`, escondido (`CreateNoWindow`), com a saída indo para o log.
 4. Espera até 15 segundos pela resposta do `/api/saude`.
 5. Abre a janela: `msedge.exe --app=http://127.0.0.1:4317/ --user-data-dir="%LOCALAPPDATA%\Gerador de Contos\edge" --no-first-run --no-default-browser-check --window-size=1280,860`. O **perfil próprio** deixa a janela livre das extensões do meu Edge e guarda as permissões do app (notificações) à parte. Se não achar o Edge, abre no navegador padrão.
@@ -231,7 +231,7 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Configuração | `GET/PATCH /api/config` | 1 |
 | Primeira execução | `GET /api/boas-vindas`, `POST /api/boas-vindas/concluir` com `{ usarGuia }` (copia o guia, traz as regras sugeridas e grava `boasVindasConcluidaEm`) | 1 |
 | Meu gosto | `GET/PUT /api/gosto/guia` (o `PUT` leva a `versao` lida; `409` se outra janela mudou), `GET/POST/PATCH/DELETE /api/gosto/regras[/:id]`, `POST /api/gosto/regras/:id/restaurar` (Desfazer) | 1 |
-| Histórias | `GET/POST /api/historias`, `GET/PATCH /api/historias/:id`, `POST .../duplicar`, `.../arquivar`, `.../lixeira` | 1 |
+| Histórias | `GET/POST /api/historias`, `GET/PATCH /api/historias/:id` (também arquiva e troca a cor), `POST .../renomear`, `.../duplicar`, `.../lixeira` | 1 |
 | Escolhas | `GET/PATCH /api/historias/:id/escolhas` | 1 |
 | Plano de cenas | `GET/PUT /api/historias/:id/capitulos/:n/plano` | 1 |
 | Capítulos | `GET /api/historias/:id/capitulos`, `GET/PUT .../capitulos/:n` (texto), `PATCH .../capitulos/:n` (título, avaliação, marcador) | 1 |
@@ -240,9 +240,9 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Trabalhos | `GET /api/trabalhos`, `GET /api/trabalhos/:id`, `GET /api/trabalhos/:id/eventos` (SSE), `POST .../pausar`, `.../continuar`, `.../cancelar`, `.../decidir` | 1 |
 | IAs | `GET /api/ia` (programas, modelos, cota), `POST /api/ia/testar`, `POST /api/ia/cota/atualizar` | 1 |
 | Análise | `GET .../capitulos/:n/raio-x` | 3 |
-| Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, formato }` | 1 (md, txt), 4 (docx, pdf, epub) |
-| Lixeira | `GET /api/lixeira`, `POST /api/lixeira/:id/restaurar`, `DELETE /api/lixeira` (esvaziar) | 1 |
-| Backup | `GET /api/backups`, `POST /api/backups`, `POST /api/backups/:nome/restaurar` | 1 (automático), 4 (tela completa) |
+| Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, formato }` (md e txt são feitos na própria janela, D49) | 4 (docx, pdf, epub) |
+| Dados e lixeira | `GET /api/dados` (pasta, cópias, lixeira), `POST /api/dados/copias`, `POST /api/dados/abrir`, `POST /api/lixeira/:id/restaurar`, `DELETE /api/lixeira` (esvaziar) | 1 |
+| Restaurar cópia | `POST /api/backups/:nome/restaurar` | 4 |
 | Personagens | `GET/POST /api/personagens`, `GET/PATCH/DELETE /api/personagens/:id`, `POST /api/historias/:id/elenco` | 2 |
 | Bíblia | `GET/PUT /api/historias/:id/biblia`, `PATCH .../biblia/itens/:item` (texto, trava), `POST .../biblia/aprovar`, `GET .../biblia/versoes` | 2 |
 | Mapa | `GET/PUT /api/historias/:id/mapa`, `POST .../mapa/reordenar`, `.../juntar`, `.../dividir` | 3 |

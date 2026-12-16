@@ -3,16 +3,20 @@ import {
   MudancaDeEscolhas,
   MudancaDeHistoria,
   PedidoDeNovaHistoria,
+  PedidoDeRenomear,
   campoPorId,
 } from '@gc/compartilhado';
 import {
   ErroHistoriaNaoEncontrada,
   criarHistoria,
+  duplicarHistoria,
   lerHistoria,
+  renomearHistoria,
   listarHistorias,
   mudarEscolhas,
   mudarHistoria,
 } from '../dominio/historias.ts';
+import { moverHistoriaParaALixeira } from '../dominio/lixeira.ts';
 import { lerConfig } from '../dominio/config.ts';
 import { ErroHttp } from '../erros.ts';
 import type { Contexto } from '../servidor.ts';
@@ -65,6 +69,50 @@ export function rotasDeHistorias(app: FastifyInstance, contexto: Contexto): void
     );
     avisar();
     return historia;
+  });
+
+  /** Com escrita rodando, na fila ou esperando decisão, a pasta não pode sair do lugar. */
+  const emAndamento = (id: string) =>
+    contexto.fila
+      .listar()
+      .some(
+        (trabalho) =>
+          trabalho.historiaId === id &&
+          ['na_fila', 'rodando', 'pausado', 'aguardando_decisao'].includes(trabalho.estado),
+      );
+
+  app.post<{ Params: { id: string } }>('/api/historias/:id/renomear', async (requisicao) => {
+    const pedido = PedidoDeRenomear.safeParse(requisicao.body);
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O título não é válido.');
+    const { id } = requisicao.params;
+    const historia = await comTraducao(() =>
+      renomearHistoria(caminhos, id, pedido.data.titulo, !emAndamento(id)),
+    );
+    avisar();
+    return historia;
+  });
+
+  app.post<{ Params: { id: string } }>(
+    '/api/historias/:id/duplicar',
+    async (requisicao, resposta) => {
+      const historia = await comTraducao(() => duplicarHistoria(caminhos, requisicao.params.id));
+      avisar();
+      return resposta.status(201).send(historia);
+    },
+  );
+
+  app.post<{ Params: { id: string } }>('/api/historias/:id/lixeira', async (requisicao) => {
+    const { id } = requisicao.params;
+    if (emAndamento(id)) {
+      throw new ErroHttp(
+        409,
+        'PEDIDO_INVALIDO',
+        'Há uma escrita em andamento nesta história. Cancele-a antes.',
+      );
+    }
+    const idNaLixeira = await comTraducao(() => moverHistoriaParaALixeira(caminhos, id));
+    avisar();
+    return { id: idNaLixeira };
   });
 
   app.get<{ Params: { id: string } }>('/api/historias/:id/escolhas', async (requisicao) => {

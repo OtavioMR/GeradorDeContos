@@ -15,7 +15,7 @@
 | 1.4 | Novo conto: planejamento | Pronto (15/12/2026) |
 | 1.5 | Escrita e leitura | Pronto (16/12/2026) |
 | 1.6 | Ajustes e versões | Pronto (16/12/2026) |
-| 1.7 | Biblioteca, dados e publicação (**v0.1**) | A fazer |
+| 1.7 | Biblioteca, dados e publicação (**v0.1**) | Código pronto e testado; falta publicar e as verificações à mão |
 | 2.1 | Galeria e ficha de personagens | A fazer |
 | 2.2 | Voz dos personagens | A fazer |
 | 2.3 | Planejamento completo por rodadas | A fazer |
@@ -191,13 +191,20 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Primeira publicação, com a pasta de dados real.
 
 **Pronto quando**
-- [ ] O atalho da área de trabalho abre o app em menos de 2 segundos.
+- [ ] O atalho da área de trabalho abre o app em menos de 2 segundos. *(Numa publicação de teste, o servidor respondeu em 0,4 s; falta medir pelo atalho, com a janela.)*
 - [ ] Um conto inteiro feito no app publicado, com a pasta de dados real, do planejamento à exportação.
-- [ ] Cópia de segurança diária criada; mover para a lixeira e restaurar funcionam.
-- [ ] Checagem de design ([05_interface.md](05_interface.md), seção 14) feita em todas as telas da etapa.
-- [ ] Os fluxos completos de [07_qualidade_e_riscos.md](07_qualidade_e_riscos.md), seção 1, passam em `npm run e2e`.
+- [x] Cópia de segurança diária criada; mover para a lixeira e restaurar funcionam.
+- [ ] Checagem de design ([05_interface.md](05_interface.md), seção 14) feita em todas as telas da etapa. *(Telas novas vistas nos dois temas e a 640 px; faltam zoom de 200%, "reduzir movimento" e o fluxo só de teclado, olhados à mão.)*
+- [x] Os fluxos completos de [07_qualidade_e_riscos.md](07_qualidade_e_riscos.md), seção 1, passam em `npm run e2e`. *("Cota acabou → trocar de IA" fica nos testes do servidor: nos fluxos, as outras IAs seriam as de verdade.)*
 - [ ] Os fluxos principais funcionam com o Narrador do Windows.
 - [ ] **Teste final da Etapa 1:** um conto normal com o Sonnet e outro com o Gemini, vendo o texto ao vivo; um **Mudar algo** num deles; fechar o app, abrir de novo e encontrar tudo salvo.
+
+**Como ficou (marco 1.7):**
+- Entraram a estante (capas, fita, filtros, menu da história, **Continuar de onde parei**), a visão geral em `/historia/:id`, a busca rápida (`Ctrl+K`, `Ctrl+N`, `Ctrl+,`), Configurações › **Dados** e **Sobre**, a lixeira de histórias, a cópia diária em `.zip` (feita pelo próprio app, sem biblioteca) e **Começar meu primeiro conto** nas boas-vindas. Versão 0.1.0.
+- Publicação: `app/lancador` (C#), `npm run publicar` e `npm run atalhos`. Para experimentar sem tocar em `publicado/`: `npm run publicar -- --destino <pasta>`, com um `local.json` apontando para uma pasta de teste **antes** de abrir o `.exe`.
+- A busca acha histórias, "Ler" e ações; como o conto tem um capítulo só, não há lista de capítulos separada.
+- Ficam para depois: **[Mudar]** a pasta das histórias, restaurar cópia (Etapa 4) e a aba **Avançado**.
+- Decisões D51 a D54 em [07](07_qualidade_e_riscos.md).
 
 ---
 

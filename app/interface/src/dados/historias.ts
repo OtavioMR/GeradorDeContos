@@ -1,5 +1,7 @@
 import {
   Historia,
+  RespostaDaLixeira,
+  RespostaDeDados,
   RespostaDeHistorias,
   type MudancaDeEscolhas,
   type MudancaDeHistoria,
@@ -59,4 +61,71 @@ export function mudarEscolhas(id: string, mudanca: MudancaDeEscolhas) {
     esquema: Historia,
     keepalive: true,
   });
+}
+
+/** Renomear, duplicar, arquivar, cor da capa, lixeira e restaurar. */
+export function useAcoesDaHistoria() {
+  const cliente = useQueryClient();
+  const recarregar = () => {
+    void cliente.invalidateQueries({ queryKey: chavesDeHistorias.todas });
+    void cliente.invalidateQueries({ queryKey: ['dados'] });
+  };
+  return {
+    renomear: useMutation({
+      mutationFn: ({ id, titulo }: { id: string; titulo: string }) =>
+        chamar(`/api/historias/${id}/renomear`, {
+          metodo: 'POST',
+          corpo: { titulo },
+          esquema: Historia,
+        }),
+      onSettled: recarregar,
+    }),
+    mudar: useMutation({
+      mutationFn: ({ id, ...mudanca }: MudancaDeHistoria & { id: string }) =>
+        mudarHistoria(id, mudanca),
+      onSettled: recarregar,
+    }),
+    duplicar: useMutation({
+      mutationFn: (id: string) =>
+        chamar(`/api/historias/${id}/duplicar`, { metodo: 'POST', esquema: Historia }),
+      onSettled: recarregar,
+    }),
+    paraALixeira: useMutation({
+      mutationFn: (id: string) =>
+        chamar(`/api/historias/${id}/lixeira`, { metodo: 'POST', esquema: RespostaDaLixeira }),
+      onSettled: recarregar,
+    }),
+    restaurar: useMutation({
+      mutationFn: (idNaLixeira: string) =>
+        chamar(`/api/lixeira/${idNaLixeira}/restaurar`, { metodo: 'POST' }),
+      onSettled: recarregar,
+    }),
+  };
+}
+
+/** Configurações › Dados. */
+export function useDados() {
+  return useQuery({
+    queryKey: ['dados'],
+    queryFn: ({ signal }) => chamar('/api/dados', { esquema: RespostaDeDados, sinal: signal }),
+    gcTime: 0,
+  });
+}
+
+export function useAcoesDeDados() {
+  const cliente = useQueryClient();
+  const recarregar = () => void cliente.invalidateQueries({ queryKey: ['dados'] });
+  return {
+    abrirPasta: useMutation({
+      mutationFn: () => chamar('/api/dados/abrir', { metodo: 'POST' }),
+    }),
+    copiar: useMutation({
+      mutationFn: () => chamar('/api/dados/copias', { metodo: 'POST' }),
+      onSettled: recarregar,
+    }),
+    esvaziar: useMutation({
+      mutationFn: () => chamar('/api/lixeira', { metodo: 'DELETE' }),
+      onSettled: recarregar,
+    }),
+  };
 }

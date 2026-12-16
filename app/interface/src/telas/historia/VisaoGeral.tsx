@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { Faixa } from '../../componentes/Faixa.tsx';
+import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
+import { useCapitulo } from '../../dados/capitulos.ts';
+import { useTrabalhos } from '../../dados/consultas.ts';
+import { useHistoria } from '../../dados/historias.ts';
+import { textos } from '../../textos/pt-BR.ts';
+import { MenuDaHistoria } from './MenuDaHistoria.tsx';
+import { situacaoDe, tituloDe } from './situacao.ts';
+import estilos from './Historia.module.css';
+
+const t = textos.historia;
+
+/** A "casa" de cada história (05_interface.md, 6.4). */
+export function VisaoGeral() {
+  const { id } = useParams();
+  const navegar = useNavigate();
+  const { data: historia, isError } = useHistoria(id);
+  const capitulo = useCapitulo(id, 1);
+  const { data: trabalhos } = useTrabalhos();
+  const [menu, setMenu] = useState(false);
+
+  if (isError) return <Faixa tom="erro" titulo={t.naoAchei} />;
+  if (!historia) return <p aria-busy="true">{t.carregando}</p>;
+
+  const situacao = situacaoDe(historia, trabalhos);
+  const planejando = historia.rascunhoDoPassoAPasso !== undefined;
+  const info = capitulo.data?.capitulo ?? null;
+  const temTexto = (capitulo.data?.texto.trim() ?? '') !== '';
+  const genero = historia.escolhas.genero?.valor;
+  const data = new Date(historia.criadaEm).toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+  });
+  const paraOCapitulo = `/historia/${historia.id}/capitulo/1`;
+  const paraOPlanejamento = `/nova/conto/${historia.id}`;
+  const [destino, rotulo] = temTexto
+    ? [paraOCapitulo, t.continuarLendo]
+    : planejando
+      ? [paraOPlanejamento, t.continuarPlanejamento]
+      : [paraOCapitulo, t.escrever];
+
+  return (
+    <div className={estilos.tela}>
+      <header className={estilos.topo}>
+        <div>
+          <TituloDeTela>{tituloDe(historia)}</TituloDeTela>
+          <p className={estilos.legenda}>
+            {t.criadoEm(t.conto, typeof genero === 'string' ? genero : undefined, data)}
+          </p>
+        </div>
+        <MenuDaHistoria
+          historia={historia}
+          aberto={menu}
+          aoMudar={setMenu}
+          aoRemover={() => void navegar('/')}
+        />
+      </header>
+
+      <section className={estilos.secao}>
+        <h2>{t.premissa}</h2>
+        <p className={estilos.premissa}>{historia.premissa.valor || t.semPremissa}</p>
+        <Link className={estilos.ligacao} to={paraOPlanejamento}>
+          {t.verEscolhas}
+        </Link>
+      </section>
+
+      <section className={estilos.secao}>
+        <h2>{t.capitulos}</h2>
+        <div className={estilos.capitulo}>
+          <span>{'1'}</span>
+          <strong>{info?.titulo || tituloDe(historia)}</strong>
+          {historia.progresso.palavras > 0 ? (
+            <span>{textos.biblioteca.palavras(historia.progresso.palavras)}</span>
+          ) : null}
+          <span>{situacao.texto}</span>
+          {temTexto ? (
+            <Link className={estilos.ligacao} to={paraOCapitulo}>
+              {t.ler}
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      <Link className={estilos.principal} to={destino}>
+        {rotulo}
+      </Link>
+    </div>
+  );
+}

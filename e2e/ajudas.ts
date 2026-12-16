@@ -54,3 +54,14 @@ export async function passoAtual(page: Page): Promise<string> {
   // Os dois primeiros textos são o número e o nome do passo
   return (await atual.locator('span').nth(1).innerText()).trim();
 }
+
+/** Fotos das telas nos dois temas, só quando peço (GC_FOTOS=pasta). */
+export async function foto(page: Page, nome: string): Promise<void> {
+  const pasta = process.env.GC_FOTOS;
+  if (!pasta) return;
+  for (const tema of ['escuro', 'claro']) {
+    await page.evaluate((t) => (document.documentElement.dataset.tema = t), tema);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${pasta}/${nome}-${tema}.png` });
+  }
+}

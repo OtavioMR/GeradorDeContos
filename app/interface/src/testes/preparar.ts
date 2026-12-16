@@ -41,3 +41,10 @@ class ObservadorFalso {
 }
 vi.stubGlobal('ResizeObserver', ObservadorFalso);
 window.HTMLElement.prototype.scrollIntoView = () => {};
+// O jsdom não abre <dialog>.
+window.HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+window.HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};

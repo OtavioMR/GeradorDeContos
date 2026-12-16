@@ -7,6 +7,7 @@ import { useEventos } from '../dados/eventos.tsx';
 import { textos } from '../textos/pt-BR.ts';
 import estilos from './AppLayout.module.css';
 import { AvisoDeSegundoPlano } from './AvisoDeSegundoPlano.tsx';
+import { BuscaRapida } from './BuscaRapida.tsx';
 import { MenuLateral } from './MenuLateral.tsx';
 
 /** A janela: menu lateral à esquerda e a tela à direita (05_interface.md, seção 3). */
@@ -50,6 +51,7 @@ export function AppLayout() {
         <AvisoDeSegundoPlano />
         <Outlet />
       </main>
+      <BuscaRapida />
     </div>
   );
 }

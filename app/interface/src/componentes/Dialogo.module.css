@@ -1,0 +1,21 @@
+.dialogo {
+  width: min(30rem, calc(100vw - 2 * var(--esp-4)));
+  max-height: calc(100vh - 2 * var(--esp-6));
+  padding: var(--esp-5);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: var(--sombra-flutuante);
+}
+
+.dialogo::backdrop {
+  background: var(--fundo);
+  opacity: 0.7;
+}
+
+.titulo {
+  margin: 0 0 var(--esp-4);
+  font-family: var(--f-titulo);
+  font-weight: 400;
+}

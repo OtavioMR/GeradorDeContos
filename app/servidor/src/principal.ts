@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto';
-import { promises as fs } from 'node:fs';
+import { appendFileSync, promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { VERSAO_DO_APP } from '@gc/compartilhado';
 import { ErroDePastaOcupada, ErroDePastaProtegida } from './armazem/erros.ts';
 import { prepararPasta, resolverPastaDeDados } from './armazem/pasta.ts';
 import { adquirirTrava } from './armazem/trava.ts';
 import { criarLog, limparLogsAntigos } from './registros/log.ts';
+import { copiaDiaria } from './backup/copias.ts';
+import { lerConfig } from './dominio/config.ts';
 import { msPorTrechoParecidoComOSonnet } from './ia/falso.ts';
 import { criarServidor } from './servidor.ts';
 
@@ -36,8 +38,8 @@ async function iniciar(): Promise<void> {
   await limparLogsAntigos(caminhos.registros);
   log.info({ pastaDeDados, primeiraExecucao, versao: VERSAO_DO_APP }, 'servidor iniciando');
 
-  // 3. (Marcos seguintes) migrações e cópia diária. Os trabalhos interrompidos e a detecção das IAs
-  //    acontecem logo depois que o servidor é criado, mais abaixo.
+  // 3. (Quando houver um formato novo) migrações. A cópia diária, os trabalhos interrompidos e a
+  //    detecção das IAs acontecem depois, mais abaixo.
 
   // 4. Chave desta execução. No desenvolvimento ela vem de fora, para o Vite poder usar a mesma.
   const chave = process.env.GC_CHAVE ?? randomBytes(24).toString('base64url');
@@ -114,6 +116,14 @@ async function iniciar(): Promise<void> {
 
   await fs.writeFile(arquivoDaPorta, JSON.stringify({ porta: portaAtual, pid: process.pid }));
   criado.desligamento.reavaliar();
+  // A cópia de segurança do dia, sem atrasar a abertura.
+  void lerConfig(caminhos)
+    .then(async (config) => {
+      if (!config.dados.backupDiario) return;
+      const nome = await copiaDiaria(caminhos, config.dados.manterBackups);
+      if (nome) log.info({ nome }, 'cópia de segurança criada');
+    })
+    .catch((erro: unknown) => log.warn({ erro: String(erro) }, 'não consegui fazer a cópia'));
   // Detecta o claude e o agy em segundo plano, sem atrasar a abertura.
   void criado.contexto.ia
     .detectar()
@@ -133,6 +143,10 @@ iniciar().catch((erro: unknown) => {
     console.error(erro.message);
   } else {
     console.error(erro);
+  }
+  // No app publicado não há terminal: o motivo fica num arquivo, ao lado do lançador.
+  if (process.env.NODE_ENV === 'production') {
+    appendFileSync('erro.log', `${new Date().toISOString()} ${String(erro)}\n`);
   }
   process.exit(1);
 });

@@ -108,9 +108,10 @@ export function BoasVindas() {
           <>
             <p className={estilos.abertura}>{t.fim.texto}</p>
             <div className={`${estilos.acoes} ${estilos.centro}`}>
-              <Botao variante="principal" onClick={() => void navegar('/')}>
-                {t.fim.irParaABiblioteca}
+              <Botao variante="principal" onClick={() => void navegar('/nova/conto')}>
+                {t.fim.comecar}
               </Botao>
+              <Botao onClick={() => void navegar('/')}>{t.fim.irParaABiblioteca}</Botao>
             </div>
           </>
         ) : (

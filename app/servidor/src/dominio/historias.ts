@@ -156,8 +156,9 @@ export function mudarHistoria(
   mudanca: MudancaDeHistoria,
 ): Promise<Historia> {
   return mudar(caminhos, id, (atual) => {
-    const { rascunhoDoPassoAPasso, ...resto } = mudanca;
+    const { rascunhoDoPassoAPasso, ultimaLeitura, ...resto } = mudanca;
     const nova: Historia = { ...atual, ...resto };
+    if (ultimaLeitura) nova.ultimaLeitura = { ...ultimaLeitura, em: new Date().toISOString() };
     if (rascunhoDoPassoAPasso === null) delete nova.rascunhoDoPassoAPasso;
     else if (rascunhoDoPassoAPasso !== undefined)
       nova.rascunhoDoPassoAPasso = rascunhoDoPassoAPasso;
@@ -178,5 +179,46 @@ export function mudarEscolhas(
       else escolhas[campo] = escolha;
     }
     return { ...atual, escolhas };
+  });
+}
+
+const nomeDaPasta = (titulo: string, id: string) => `${simplificarTitulo(titulo)}--${id}`;
+
+/**
+ * Muda o título e o nome da pasta. Com uma geração em andamento (`moverPasta: false`), ou se o
+ * Windows estiver segurando a pasta, fica o nome antigo: o app acha a história pelo id.
+ */
+export async function renomearHistoria(
+  caminhos: Caminhos,
+  id: string,
+  titulo: string,
+  moverPasta: boolean,
+): Promise<Historia> {
+  const historia = await mudar(caminhos, id, (atual) => ({ ...atual, titulo }));
+  const pasta = await pastaDaHistoria(caminhos, id);
+  if (moverPasta && pasta) {
+    await fs
+      .rename(pasta, join(caminhos.historias, nomeDaPasta(titulo, id)))
+      .catch(() => undefined);
+  }
+  return historia;
+}
+
+/** Copia a pasta inteira (texto, versões, plano) com um id novo. */
+export async function duplicarHistoria(caminhos: Caminhos, id: string): Promise<Historia> {
+  const original = await lerHistoria(caminhos, id);
+  const pasta = await pastaDaHistoria(caminhos, id);
+  if (!pasta) throw new ErroHistoriaNaoEncontrada(id);
+  const novoId = novoIdDeHistoria();
+  const agora = new Date().toISOString();
+  const titulo = `${original.titulo.trim() || 'Conto sem título'} (cópia)`.slice(0, 200);
+  const destino = join(caminhos.historias, nomeDaPasta(titulo, novoId));
+  await fs.cp(pasta, destino, { recursive: true, filter: (origem) => !origem.endsWith('.tmp') });
+  return gravarJson(arquivoDaHistoria(destino), Historia, {
+    ...original,
+    id: novoId,
+    titulo,
+    criadaEm: agora,
+    alteradaEm: agora,
   });
 }

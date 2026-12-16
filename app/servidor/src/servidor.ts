@@ -19,6 +19,7 @@ import { CanalDeEventos } from './eventos.ts';
 import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
+import { rotasDeDados } from './rotas/dados.ts';
 import { rotasDeGosto } from './rotas/gosto.ts';
 import { rotasDeHistorias } from './rotas/historias.ts';
 import { rotasDeIA } from './rotas/ia.ts';
@@ -49,6 +50,8 @@ export interface OpcoesDoServidor {
   falso?: OpcoesDoFalso;
   /** Para testes: provedores prontos no lugar dos programas de verdade. */
   provedores?: Partial<Record<'claude' | 'agy' | 'falso', ProvedorDeIA>>;
+  /** Para testes: no lugar do Explorador do Windows. */
+  abrirPasta?: (pasta: string) => void;
   /** Para testes da fila. */
   opcoesDaFila?: Partial<ConstructorParameters<typeof FilaDeTrabalhos>[0]>;
 }
@@ -59,6 +62,8 @@ export interface Contexto {
   versao: string;
   eventos: CanalDeEventos;
   primeiraExecucao: boolean;
+  /** É o app de uso diário (`npm run publicar`). */
+  publicado: boolean;
   /** Caminho do guia que veio com o app (pode não existir). */
   guiaInicial: string | undefined;
   /** Quantos trabalhos de IA estão rodando ou na fila. */
@@ -117,6 +122,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
     eventos,
     primeiraExecucao: opcoes.primeiraExecucao ?? false,
     guiaInicial: opcoes.guiaInicial,
+    publicado: !(opcoes.desenvolvimento ?? false) && opcoes.pastaDaInterface !== undefined,
     trabalhosAtivos: () => fila.ativos(),
     ia,
     fila,
@@ -148,6 +154,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeConfig(app, contexto);
   rotasDeBoasVindas(app, contexto);
   rotasDeGosto(app, contexto);
+  rotasDeDados(app, contexto, opcoes.abrirPasta);
   rotasDeHistorias(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeCapitulos(app, contexto);

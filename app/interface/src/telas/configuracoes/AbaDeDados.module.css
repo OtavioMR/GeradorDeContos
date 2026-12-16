@@ -1,0 +1,35 @@
+.caminho {
+  overflow-wrap: anywhere;
+}
+
+.legenda {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.lista {
+  margin: 0 0 var(--esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.lista li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.lista li > span:first-child {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.botoes {
+  display: flex;
+  justify-content: end;
+  gap: var(--esp-3);
+}

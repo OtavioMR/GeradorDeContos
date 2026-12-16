@@ -1,3 +1,5 @@
+import { DataHora } from './esquemas/comuns.ts';
+import { CorDeCapa } from './esquemas/comuns.ts';
 import { z } from 'zod';
 import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
@@ -35,7 +37,11 @@ export type ErroDaApi = z.infer<typeof ErroDaApi>;
 export const NOME_DO_APP = 'gerador-de-contos';
 
 /** `GET /api/saude`: sem chave; o lançador usa para saber se o servidor já está ligado. */
-export const RespostaDeSaude = z.object({ app: z.literal(NOME_DO_APP), versao: z.string() });
+export const RespostaDeSaude = z.object({
+  app: z.literal(NOME_DO_APP),
+  versao: z.string(),
+  publicado: z.boolean().optional(),
+});
 export type RespostaDeSaude = z.infer<typeof RespostaDeSaude>;
 
 /** `GET /api/config` */
@@ -165,6 +171,43 @@ export type PedidoDeNovaHistoria = z.infer<typeof PedidoDeNovaHistoria>;
 
 export const RespostaDeHistorias = z.array(Historia);
 
+/** `POST /api/historias/:id/renomear`: muda o título e, se der, o nome da pasta. */
+export const PedidoDeRenomear = z.object({ titulo: z.string().trim().min(1).max(200) });
+
+export const CopiaDeSeguranca = z.object({
+  nome: z.string(),
+  tamanho: z.number(),
+  criadaEm: DataHora,
+});
+export type CopiaDeSeguranca = z.infer<typeof CopiaDeSeguranca>;
+
+export const ItemDaLixeira = z.object({
+  id: z.string(),
+  tipo: z.enum(['historia', 'regra']),
+  titulo: z.string(),
+  excluidaEm: DataHora,
+});
+export type ItemDaLixeira = z.infer<typeof ItemDaLixeira>;
+
+/** O `origem.json` de cada história na lixeira. */
+export const OrigemNaLixeira = z.object({
+  tipo: z.literal('historia'),
+  pasta: z.string(),
+  titulo: z.string(),
+  excluidaEm: DataHora,
+});
+
+/** `GET /api/dados` */
+export const RespostaDeDados = z.object({
+  pasta: z.string(),
+  versao: z.string(),
+  copias: z.array(CopiaDeSeguranca),
+  lixeira: z.array(ItemDaLixeira),
+});
+
+/** `POST /api/historias/:id/lixeira` */
+export const RespostaDaLixeira = z.object({ id: z.string() });
+
 /**
  * `PATCH /api/historias/:id`: só o que mudou. `rascunhoDoPassoAPasso: null` encerra o
  * planejamento (a história deixa de ser um rascunho).
@@ -176,6 +219,8 @@ export const MudancaDeHistoria = z
     personagensSimples: z.array(z.object({ nome: z.string(), descricao: z.string() })),
     tamanho: Tamanho,
     ia: z.partialRecord(GrupoDeTarefa, IdDoModelo),
+    arquivada: z.boolean(),
+    capa: z.object({ cor: CorDeCapa }),
     /** "Continuar de onde parei": o capítulo e a posição de leitura (0 a 1). */
     ultimaLeitura: z.object({
       capitulo: z.number().int().positive(),

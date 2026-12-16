@@ -68,7 +68,9 @@ export const Historia = z.object({
   }),
   progresso: z.object({ capitulosEscritos: z.number().int(), palavras: z.number().int() }),
   /** Para "continuar de onde parei". */
-  ultimaLeitura: z.object({ capitulo: z.number().int(), posicao: z.number() }).optional(),
+  ultimaLeitura: z
+    .object({ capitulo: z.number().int(), posicao: z.number(), em: DataHora.optional() })
+    .optional(),
   /** Para voltar ao planejamento no ponto certo. */
   rascunhoDoPassoAPasso: z
     .object({
