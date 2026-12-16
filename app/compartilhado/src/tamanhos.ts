@@ -1,6 +1,6 @@
 import type { Tamanho, TamanhoPadrao } from './esquemas/comuns.ts';
 
-/** Tamanhos de capítulo (04_ia.md, seção 11.1). Os tempos e cotas são estimativas iniciais. */
+/** Tamanhos de capítulo (04_ia.md, seção 11.1). Tempos e cotas vêm das medições de 16/12/2026. */
 export interface InfoDoTamanho {
   rotulo: string;
   minimo: number;
@@ -30,8 +30,8 @@ export const TAMANHOS: Record<TamanhoPadrao, InfoDoTamanho> = {
     maximo: 4000,
     alvo: 3300,
     cenas: 3,
-    minutos: 2,
-    cotaPorCento: 3,
+    minutos: 3,
+    cotaPorCento: 4,
   },
   longo: {
     rotulo: 'Longo',
@@ -39,8 +39,8 @@ export const TAMANHOS: Record<TamanhoPadrao, InfoDoTamanho> = {
     maximo: 6000,
     alvo: 5500,
     cenas: 5,
-    minutos: 3,
-    cotaPorCento: 5,
+    minutos: 5,
+    cotaPorCento: 7,
   },
   gigante: {
     rotulo: 'Gigante',
@@ -48,8 +48,8 @@ export const TAMANHOS: Record<TamanhoPadrao, InfoDoTamanho> = {
     maximo: 10000,
     alvo: 9000,
     cenas: 8,
-    minutos: 5,
-    cotaPorCento: 8,
+    minutos: 8,
+    cotaPorCento: 12,
   },
 };
 

@@ -210,7 +210,7 @@ Feitos depois da renovação da cota, pelo servidor de desenvolvimento (`claude`
 | Normal, "O homem na janela" | 3 | 3.143 | 17.232 | 2 min 30 s | 2% → 6% (+4 pp) |
 | Gigante, "O registro da água" | 8 | 8.950 | 48.909 | 7 min 41 s | 6% → 18% (+12 pp) |
 
-Os dois terminaram na primeira tentativa, dentro da faixa do tamanho. O normal foi aberto na tela de leitura do app. O plano de cenas levou de 48 a 56 s; cada cena, de 27 a 71 s. O gigante gastou mais tempo e cota que a estimativa de [04_ia.md](04_ia.md) §11.1 (4 a 5 min, 7 a 8%).
+Os dois terminaram na primeira tentativa, dentro da faixa do tamanho. O normal foi aberto na tela de leitura do app. O plano de cenas levou de 48 a 56 s; cada cena, de 27 a 71 s. O gigante gastou mais tempo e cota que a estimativa da época (4 a 5 min, 7 a 8%), e a tabela de [04_ia.md](04_ia.md) §11.1 foi atualizada com estas medições (D47).
 
 ### Verificação 3 de 04_ia §16: esforço no Sonnet
 

@@ -121,14 +121,14 @@ describe('formato das respostas da IA', () => {
 
 describe('estimativas de escrita (04_ia.md, seção 11.1)', () => {
   it('os tamanhos padrão seguem a tabela', () => {
-    expect(estimarEscrita({ tipo: 'gigante' })).toEqual({ minutos: 5, cotaPorCento: 8 });
+    expect(estimarEscrita({ tipo: 'gigante' })).toEqual({ minutos: 8, cotaPorCento: 12 });
     expect(estimarEscrita({ tipo: 'curto' })).toEqual({ minutos: 1, cotaPorCento: 2 });
   });
 
   it('o personalizado é proporcional às palavras', () => {
     const grande = estimarEscrita({ tipo: 'personalizado', palavras: 18000 });
-    expect(grande.minutos).toBe(10);
-    expect(grande.cotaPorCento).toBe(16);
+    expect(grande.minutos).toBe(16);
+    expect(grande.cotaPorCento).toBe(24);
     expect(estimarEscrita({ tipo: 'personalizado', palavras: 100 })).toEqual({
       minutos: 1,
       cotaPorCento: 1,

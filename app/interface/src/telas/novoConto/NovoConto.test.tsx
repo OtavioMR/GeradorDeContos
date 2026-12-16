@@ -148,7 +148,7 @@ describe('Novo conto › Tamanho e IA', () => {
     renderizarApp(`/nova/conto/${ID}`);
     const estimativa = await screen.findByTestId('estimativa');
     await waitFor(() => expect(estimativa).toHaveTextContent('Você está em 34%.'));
-    expect(estimativa).toHaveTextContent('cerca de 8% da cota de 5 h (Claude Sonnet)');
+    expect(estimativa).toHaveTextContent('cerca de 12% da cota de 5 h (Claude Sonnet)');
     expect(screen.getByRole('radio', { name: /Gigante/ })).toBeChecked();
     expect(screen.queryByText(t.tamanho.naoCabe)).not.toBeInTheDocument();
   });

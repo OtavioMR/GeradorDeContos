@@ -371,9 +371,9 @@ Novo conto                                          [Decide o resto por mim]
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Tamanho                                                              │
 │ ( ) Curto          1.500 a 2.000 palavras       cerca de 1 min       │
-│ ( ) Normal         2.500 a 4.000 palavras       cerca de 2 min       │
-│ ( ) Longo          5.000 a 6.000 palavras       cerca de 3 min       │
-│ (•) Gigante        8.000 a 10.000 palavras      4 a 5 min            │
+│ ( ) Normal         2.500 a 4.000 palavras       cerca de 3 min       │
+│ ( ) Longo          5.000 a 6.000 palavras       cerca de 5 min       │
+│ (•) Gigante        8.000 a 10.000 palavras      cerca de 8 min       │
 │ ( ) Personalizado  [______] palavras                                 │
 │                                                                      │
 │ Quem escreve                                                         │

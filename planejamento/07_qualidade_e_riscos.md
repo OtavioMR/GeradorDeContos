@@ -86,6 +86,7 @@ Um marco só está **pronto** quando:
 | D44 | **O título do conto vem do plano de cenas quando está vazio** (`PlanoDeCenas.titulo`) | Deixar sem título ou fazer chamada extra só para título | A IA já gera o plano antes da escrita; aproveitar o título dali evita uma chamada extra de cota |
 | D45 | **"Acrescentar uma cena" usa uma cena sintética sem alterar o plano salvo** | Regenerar o plano de cenas inteiro | Mais rápido, gasta menos cota e preserva intacto o plano aprovado para o capítulo |
 | D46 | **O recálculo automático de tempo e cota pelo histórico de uso (D36) fica adiado** | Implementar já no marco 1.5 | Ainda não há histórico suficiente de uso real; a tabela inicial de `tamanhos.ts` atende bem até haver dados reais |
+| D47 | **A tabela de estimativas passa a usar as medições de 16/12/2026**: normal ~3 min e 4%, longo ~5 min e 7%, gigante ~8 min e 12% | Manter a tabela inicial | O gigante real levou 7 min 41 s e 12% da janela, bem acima do previsto; o longo foi interpolado e o curto continua sem medição |
 
 ---
 

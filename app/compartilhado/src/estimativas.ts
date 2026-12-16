@@ -14,9 +14,9 @@ const PALAVRAS_POR_MINUTO = TAMANHOS.gigante.alvo / TAMANHOS.gigante.minutos;
 const COTA_POR_PALAVRA = TAMANHOS.gigante.cotaPorCento / TAMANHOS.gigante.alvo;
 
 /**
- * Estimativa inicial de tempo e cota (04_ia.md, seção 11.1). Os tamanhos padrão usam a tabela;
- * o personalizado é proporcional ao número de palavras. A recalculada com o histórico de uso
- * (`registros/uso-*.jsonl`) chega com o marco 1.5, quando houver cenas escritas para medir (D36).
+ * Estimativa de tempo e cota (04_ia.md, seção 11.1). Os tamanhos padrão usam a tabela; o
+ * personalizado é proporcional ao número de palavras. O recálculo automático pelo histórico de
+ * uso (`registros/uso-*.jsonl`) está adiado (D46).
  */
 export function estimarEscrita(tamanho: Tamanho): EstimativaDeEscrita {
   if (tamanho.tipo !== 'personalizado') {
