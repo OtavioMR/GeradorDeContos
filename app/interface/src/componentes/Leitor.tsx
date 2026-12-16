@@ -21,10 +21,12 @@ const Bloco = memo(function Bloco({
   texto,
   primeiro,
   pena,
+  destacado,
 }: {
   texto: string;
   primeiro: boolean;
   pena: boolean;
+  destacado: boolean;
 }) {
   if (texto.trim() === '* * *') {
     return (
@@ -40,7 +42,13 @@ const Bloco = memo(function Bloco({
     );
   }
   return (
-    <p className={primeiro ? estilos.primeiro : undefined}>
+    <p
+      className={
+        [primeiro ? estilos.primeiro : '', destacado ? estilos.destacado : '']
+          .filter(Boolean)
+          .join(' ') || undefined
+      }
+    >
       <Inline texto={texto} />
       {pena ? <span className={estilos.pena} aria-hidden="true" /> : null}
     </p>
@@ -61,14 +69,26 @@ export function Leitor({
   titulo,
   texto,
   escrevendo = false,
+  destaque,
+  children,
 }: {
   numero: number;
   titulo: string;
   texto: string;
   escrevendo?: boolean;
+  /** As cenas (a primeira é 0) que estão sendo mudadas. */
+  destaque?: ReadonlySet<number>;
+  /** No modo de edição, o editor entra no lugar dos parágrafos. */
+  children?: ReactNode;
 }) {
   const config = useConfig().data?.aparencia;
   const blocos = blocosDoTexto(texto);
+  // Em que cena está cada bloco.
+  const cenaDoBloco: number[] = [];
+  blocos.reduce((cena, bloco) => {
+    cenaDoBloco.push(cena);
+    return bloco.trim() === '* * *' ? cena + 1 : cena;
+  }, 0);
   const estiloDaLeitura = {
     '--leitura-tamanho': `${(config?.tamanhoDaLetra ?? 19) / 16}rem`,
   } as CSSProperties;
@@ -96,12 +116,14 @@ export function Leitor({
         </svg>
       </header>
       <div className={estilos.texto}>
+        {children}
         {blocos.map((bloco, indice) => (
           <Bloco
             key={indice}
             texto={bloco}
             primeiro={indice === 0}
             pena={escrevendo && indice === blocos.length - 1}
+            destacado={destaque?.has(cenaDoBloco[indice] ?? 0) ?? false}
           />
         ))}
         {escrevendo && blocos.length === 0 ? (

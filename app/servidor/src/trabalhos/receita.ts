@@ -23,6 +23,8 @@ export interface PedidoDoPasso {
   sistema: string;
   mensagem: string;
   esquema?: object;
+  /** O passo não precisa de IA: este já é o resultado (uma cena que não muda). */
+  pronto?: string;
   /** Só a IA de teste usa. */
   palavrasAlvo?: number;
   /** Confere a resposta estruturada (zod). Se lançar, o passo falha com `FORMATO_INVALIDO`. */

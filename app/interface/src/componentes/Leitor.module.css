@@ -91,3 +91,10 @@
     opacity: 0;
   }
 }
+
+.destacado {
+  background: var(--superficie);
+  box-shadow:
+    -0.75rem 0 0 0 var(--superficie),
+    0.75rem 0 0 0 var(--superficie);
+}

@@ -11,6 +11,7 @@ import type { OpcoesDoFalso } from './ia/falso.ts';
 import type { ProvedorDeIA } from './ia/provedor.ts';
 import { FilaDeTrabalhos } from './trabalhos/fila.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
+import { receitaMudarAlgo } from './trabalhos/receitas/mudarAlgo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
 import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutomatico.ts';
 import { ErroHttp } from './erros.ts';
@@ -99,6 +100,9 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
       tarefa_rapida: receitaTarefaRapida(opcoes.caminhos),
       gerar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
       continuar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
+      refazer_capitulo: receitaGerarCapitulo(opcoes.caminhos),
+      mudar_algo: receitaMudarAlgo(opcoes.caminhos),
+      ajuste_rapido: receitaMudarAlgo(opcoes.caminhos),
     },
     emitir: (evento, dados) => eventos.emitir(evento, dados),
     log: {

@@ -24,6 +24,8 @@ export const VersaoInfo = z.object({
   palavras: z.number().int(),
   /** O trabalho que escreveu esta versão: saber se o texto salvo pertence a ela. */
   trabalho: Id.optional(),
+  /** Última edição à mão desta versão (para a versão de segurança a cada 30 minutos). */
+  editadaEm: DataHora.optional(),
 });
 export type VersaoInfo = z.infer<typeof VersaoInfo>;
 

@@ -16,3 +16,4 @@ export * from './modelos.ts';
 export * from './api.ts';
 export * from './pagina.ts';
 export * from './versao.ts';
+export * from './ajustes.ts';

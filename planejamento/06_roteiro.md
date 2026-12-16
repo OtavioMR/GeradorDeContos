@@ -14,7 +14,7 @@
 | 1.3 | Meu gosto e primeira execução | Pronto (15/12/2026) |
 | 1.4 | Novo conto: planejamento | Pronto (15/12/2026) |
 | 1.5 | Escrita e leitura | Pronto (16/12/2026) |
-| 1.6 | Ajustes e versões | A fazer |
+| 1.6 | Ajustes e versões | Pronto (16/12/2026) |
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | A fazer |
 | 2.1 | Galeria e ficha de personagens | A fazer |
 | 2.2 | Voz dos personagens | A fazer |
@@ -171,9 +171,15 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Lista de versões com **Usar esta versão**; avaliação (gostei, não gostei, comentário); **Copiar**; exportar em `.md` e `.txt`.
 
 **Pronto quando**
-- [ ] **Mudar algo** reescreve só as cenas afetadas (teste com o falso, conferindo que as outras ficaram idênticas, e uma vez com o Claude).
-- [ ] **Desfazer** depois de um ajuste volta exatamente ao texto anterior.
-- [ ] Edições à mão sobrevivem a fechar e abrir o app.
+- [x] **Mudar algo** reescreve só as cenas afetadas (teste com o falso, conferindo que as outras ficaram idênticas, e uma vez com o Claude).
+- [x] **Desfazer** depois de um ajuste volta exatamente ao texto anterior.
+- [x] Edições à mão sobrevivem a fechar e abrir o app.
+
+**Como ficou (marco 1.6):**
+- Entraram `localizar_mudanca`, `reescrever_cena`, as receitas `refazer_capitulo`, `mudar_algo` e `ajuste_rapido`, e as rotas `refazer`, `mudar`, `texto`, `versoes` e `avaliacao` do capítulo.
+- Tela: ações ao fim do capítulo, editor (TipTap, carregado só ao editar), `/historia/:id/capitulo/:n/versoes`, botões **Aa**, **Editar** (tecla `E`) e **Versões**. Copiar e exportar são feitos na própria janela, sem passar pelo servidor.
+- O **Índice** (gaveta com os capítulos) fica para o marco 3.3, quando houver mais de um capítulo. O menu `⋯` do capítulo ainda não existe.
+- Fluxo `e2e/ajustes.spec.ts`. Decisões D48 a D50 em [07](07_qualidade_e_riscos.md).
 
 ### 1.7 Biblioteca, dados e publicação (v0.1)
 

@@ -233,3 +233,9 @@ Os 4 fluxos de `e2e/escrita.spec.ts` passaram no Edge: escrever do Resumo até a
 ## 10. Ainda a verificar
 
 Faltam o item 2 (agente personalizado no `agy`) e o endurecimento do `agy` (seção 7). Os itens 1 (mensagem de cota esgotada do `claude`), 3 (esforço no Sonnet) e 5 (Gemini Neon × Carbon) foram feitos no marco 1.5 (seção 9); o item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16.
+
+---
+
+## Marco 1.6: "Mudar algo" com o Claude Sonnet (16/12/2026)
+
+Conto de teste com três cenas curtas, pedido "na cena do corredor, ela devia estar mais magoada". O trabalho terminou em cerca de 10 s: a cena 2 (a do corredor) foi reescrita e as cenas 1 e 3 ficaram idênticas, caractere por caractere.

@@ -1,5 +1,11 @@
 import {
+  CapituloInfo,
   PARAMETRO_DA_CHAVE,
+  RespostaDeVersao,
+  type PedidoDeAvaliacao,
+  type PedidoDeEdicao,
+  type PedidoDeMudanca,
+  type PedidoParaRefazer,
   PlanoDeCenas,
   RespostaDeCapitulo,
   RespostaDeTarefa,
@@ -34,6 +40,18 @@ export function useCapitulo(historiaId: string | undefined, numero: number) {
   });
 }
 
+export function useVersao(historiaId: string, numero: number, versao: number | undefined) {
+  return useQuery({
+    queryKey: [...chavesDeCapitulo.um(historiaId, numero), 'versao', versao],
+    queryFn: ({ signal }) =>
+      chamar(`/api/historias/${historiaId}/capitulos/${numero}/versoes/${versao}`, {
+        esquema: RespostaDeVersao,
+        sinal: signal,
+      }),
+    enabled: versao !== undefined,
+  });
+}
+
 /** Escrever, planejar, ajustar o plano e continuar. O trabalho aparece pelos eventos ao vivo. */
 export function useAcoesDoCapitulo(historiaId: string, numero: number) {
   const cliente = useQueryClient();
@@ -43,6 +61,30 @@ export function useAcoesDoCapitulo(historiaId: string, numero: number) {
     void cliente.invalidateQueries({ queryKey: chaves.trabalhos });
   };
   return {
+    refazer: useMutation({
+      mutationFn: (pedido: PedidoParaRefazer) =>
+        chamar(`${base}/refazer`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
+      onSettled: recarregar,
+    }),
+    mudar: useMutation({
+      mutationFn: (pedido: PedidoDeMudanca) =>
+        chamar(`${base}/mudar`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
+      onSettled: recarregar,
+    }),
+    editar: useMutation({
+      mutationFn: (pedido: PedidoDeEdicao) =>
+        chamar(`${base}/texto`, { metodo: 'PUT', corpo: pedido, esquema: CapituloInfo }),
+    }),
+    usarVersao: useMutation({
+      mutationFn: (versao: number) =>
+        chamar(`${base}/versoes/${versao}/usar`, { metodo: 'POST', esquema: CapituloInfo }),
+      onSettled: recarregar,
+    }),
+    avaliar: useMutation({
+      mutationFn: (pedido: PedidoDeAvaliacao) =>
+        chamar(`${base}/avaliacao`, { metodo: 'PUT', corpo: pedido, esquema: CapituloInfo }),
+      onSettled: recarregar,
+    }),
     escrever: useMutation({
       mutationFn: (pedido: PedidoDeEscrita) =>
         chamar(`${base}/escrever`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
@@ -82,6 +124,13 @@ export function montarTextoDoTrabalho(
 ): string {
   const partes: string[] = [];
   const inicial = trabalho.parametros.textoInicial;
+  // Mudar algo: cada cena é a original até a IA começar a reescrevê-la.
+  if (trabalho.passos.some((passo) => passo.tarefa === 'localizar_mudanca')) {
+    return (typeof inicial === 'string' ? inicial : '')
+      .split(SEPARADOR_DE_CENAS)
+      .map((cena, i) => textos[i + 2]?.trim() || cena)
+      .join(SEPARADOR_DE_CENAS);
+  }
   if (typeof inicial === 'string' && inicial.trim() !== '') partes.push(inicial.trim());
   for (const passo of trabalho.passos) {
     if (passo.tarefa === 'plano_de_cenas') continue;

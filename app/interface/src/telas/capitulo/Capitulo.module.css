@@ -188,3 +188,86 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.ferramentas {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.acoesDaLeitura,
+.painel,
+.painelDeMudanca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.acoesDaLeitura {
+  gap: var(--esp-5);
+  margin-top: var(--esp-5);
+  color: var(--tinta);
+}
+
+.painel p {
+  margin: 0;
+}
+
+.linhaDeAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.opcaoDoRefazer {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.faixaDaEdicao {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.editor [role='textbox'] {
+  white-space: pre-wrap;
+  outline: none;
+  caret-color: var(--tinta);
+}
+
+.editor hr {
+  width: 4rem;
+  margin: var(--esp-5) auto;
+  border: 0;
+  border-top: 1px solid var(--tinta-suave);
+}
+
+.listaDeVersoes {
+  padding: 0;
+  list-style: none;
+}
+
+.versao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.tela a {
+  color: var(--bordo-texto);
+}

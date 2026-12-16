@@ -89,10 +89,10 @@ describe('montarPedido', () => {
 
   it('tarefa sem modelo de pedido: erro claro', async () => {
     await expect(
-      montarPedido({ tarefa: 'localizar_mudanca', guia: '', regras: [] }),
+      montarPedido({ tarefa: 'testar_ia', guia: '', regras: [], pastaDosModelos: 'nao-existe' }),
     ).rejects.toBeInstanceOf(ErroDeTarefaIndisponivel);
     expect(tarefaTemModelo('testar_ia')).toBe(true);
-    expect(tarefaTemModelo('localizar_mudanca')).toBe(false);
+    expect(tarefaTemModelo('testar_ia', 'nao-existe')).toBe(false);
   });
 
   it('tarefa de prosa usa o formato do texto; tarefa estruturada, o formato da resposta', async () => {

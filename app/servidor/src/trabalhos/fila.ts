@@ -384,6 +384,20 @@ export class FilaDeTrabalhos {
       const config = await this.opcoes.config();
       const contexto: ContextoDoPasso = { trabalho, passo, anteriores, parcial };
       const pedido = await receita.pedido(contexto);
+      if (pedido.pronto !== undefined) {
+        this.guardarNaMemoria(trabalho.id, passo.numero, pedido.pronto);
+        await gravarTexto(this.caminhoDoTexto(trabalho.id, passo.numero), pedido.pronto);
+        passo.estado = 'concluido';
+        passo.fim = agoraIso(this.agora());
+        passo.palavras = contarPalavras(pedido.pronto);
+        await this.salvar(trabalho);
+        this.emitirNoTrabalho(trabalho.id, 'passo-concluido', {
+          numero: passo.numero,
+          palavras: passo.palavras,
+          texto: pedido.pronto,
+        });
+        return;
+      }
       // Uma execução interrompida volta pela tarefa `continuar` e a prosa já escrita fica como está.
       const retomando = parcial.trim() !== '' && pedido.tarefa === 'continuar';
       if (!retomando && parcial !== '') parcial = '';

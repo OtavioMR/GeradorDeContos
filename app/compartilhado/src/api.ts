@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
@@ -241,3 +242,36 @@ export type EdicaoDoPlano = z.infer<typeof EdicaoDoPlano>;
 /** `POST /api/historias/:id/capitulos/:n/continuar`: retoma um capítulo incompleto. */
 export const PedidoParaContinuar = z.object({ modelo: IdDoModelo.optional() });
 export type PedidoParaContinuar = z.infer<typeof PedidoParaContinuar>;
+
+/** `POST /api/historias/:id/capitulos/:n/refazer` */
+export const PedidoParaRefazer = z.object({
+  instrucao: z.string().trim().max(2000).optional(),
+  planoNovo: z.boolean().optional(),
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoParaRefazer = z.infer<typeof PedidoParaRefazer>;
+
+/** `POST /api/historias/:id/capitulos/:n/mudar`: um pedido livre ou um ajuste rápido. */
+export const PedidoDeMudanca = z
+  .object({
+    pedido: z.string().trim().min(1).max(2000).optional(),
+    ajuste: z.enum(IDS_DOS_AJUSTES).optional(),
+    modelo: IdDoModelo.optional(),
+  })
+  .refine((p) => (p.pedido === undefined) !== (p.ajuste === undefined), 'Um pedido ou um ajuste.');
+export type PedidoDeMudanca = z.infer<typeof PedidoDeMudanca>;
+
+/** `PUT /api/historias/:id/capitulos/:n/texto`: `anterior` é o texto que a tela leu por último. */
+export const PedidoDeEdicao = z.object({ texto: z.string().max(600_000), anterior: z.string() });
+export type PedidoDeEdicao = z.infer<typeof PedidoDeEdicao>;
+
+/** `GET /api/historias/:id/capitulos/:n/versoes/:v` */
+export const RespostaDeVersao = z.object({ titulo: z.string(), texto: z.string() });
+export type RespostaDeVersao = z.infer<typeof RespostaDeVersao>;
+
+/** `PUT /api/historias/:id/capitulos/:n/avaliacao`: `nota: null` tira a avaliação. */
+export const PedidoDeAvaliacao = z.object({
+  nota: z.enum(['gostei', 'nao_gostei']).nullable(),
+  comentario: z.string().trim().max(2000).optional(),
+});
+export type PedidoDeAvaliacao = z.infer<typeof PedidoDeAvaliacao>;

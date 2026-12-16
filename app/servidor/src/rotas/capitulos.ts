@@ -1,6 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import {
+  AJUSTES_RAPIDOS,
   EdicaoDoPlano,
+  PedidoDeAvaliacao,
+  PedidoDeEdicao,
+  PedidoDeMudanca,
+  PedidoParaRefazer,
   PedidoDeEscrita,
   PedidoDePlano,
   PedidoParaContinuar,
@@ -11,8 +16,12 @@ import {
 } from '@gc/compartilhado';
 import { cenasDoTamanho } from '@gc/compartilhado';
 import {
+  avaliarCapitulo,
   contarCenas,
   editarPlano,
+  editarTexto,
+  lerVersao,
+  salvarCapitulo,
   gravarPlano,
   lerInfoDoCapitulo,
   lerPlano,
@@ -22,9 +31,15 @@ import {
 import { ErroHistoriaNaoEncontrada, atualizarHistoria, lerHistoria } from '../dominio/historias.ts';
 import { ErroHttp } from '../erros.ts';
 import type { Contexto } from '../servidor.ts';
-import { ErroDeEstado } from '../trabalhos/fila.ts';
+import { ErroDeEstado, novoIdDeTrabalho } from '../trabalhos/fila.ts';
 
-const RECEITAS_DO_CAPITULO = new Set(['gerar_capitulo', 'continuar_capitulo']);
+const RECEITAS_DO_CAPITULO = new Set([
+  'gerar_capitulo',
+  'continuar_capitulo',
+  'refazer_capitulo',
+  'mudar_algo',
+  'ajuste_rapido',
+]);
 const ESTADOS_PARADOS = new Set([
   'pausado',
   'interrompido',
@@ -270,4 +285,134 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       return resp.status(201).send(resposta(trabalho.id));
     },
   );
+
+  /** O capítulo com texto e nada andando sobre ele: o ponto de partida de um ajuste. */
+  const prontoOuErro = async (bruto: { id: string; n: string }) => {
+    const historia = await historiaOuErro(bruto.id);
+    const numero = numeroOuErro(bruto.n);
+    exigirLivre(historia.id, numero);
+    const info = await lerInfoDoCapitulo(caminhos, historia.id, numero);
+    const texto = await lerTextoDoCapitulo(caminhos, historia.id, numero);
+    if (!info || !texto) {
+      throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Este capítulo ainda não tem texto.');
+    }
+    return { historia, numero, info, texto };
+  };
+
+  const guardarPalavras = async (historiaId: string, palavras: number) => {
+    await atualizarHistoria(caminhos, historiaId, (atual) => ({
+      ...atual,
+      progresso: { ...atual.progresso, palavras },
+    }));
+    avisar(historiaId);
+  };
+
+  type DoCapitulo = { Params: { id: string; n: string } };
+
+  app.post<DoCapitulo>('/api/historias/:id/capitulos/:n/refazer', async (requisicao, resp) => {
+    const pedido = PedidoParaRefazer.safeParse(requisicao.body ?? {});
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
+    const { historia, numero, info } = await prontoOuErro(requisicao.params);
+    const tamanho = info.tamanho ?? historia.tamanho;
+    const modelo = modeloOuErro(pedido.data.modelo, historia);
+    const plano = await lerPlano(caminhos, historia.id, numero);
+    const planoServe = plano !== undefined && plano.cenas.length === cenasDoTamanho(tamanho);
+    const trabalho = await fila.criar({
+      receita: 'refazer_capitulo',
+      faixa: 'longa',
+      historiaId: historia.id,
+      capitulo: numero,
+      parametros: {
+        tamanho,
+        refazer: true,
+        fazerPlano: pedido.data.planoNovo === true || !planoServe,
+        ...(pedido.data.instrucao ? { instrucao: pedido.data.instrucao } : {}),
+        ...(info.ultimoPedido ? { pedido: info.ultimoPedido } : {}),
+        ...(modelo ? { modelo } : {}),
+      },
+    });
+    return resp.status(201).send(resposta(trabalho.id));
+  });
+
+  app.post<DoCapitulo>('/api/historias/:id/capitulos/:n/mudar', async (requisicao, resp) => {
+    const pedido = PedidoDeMudanca.safeParse(requisicao.body ?? {});
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
+    const { historia, numero, info, texto } = await prontoOuErro(requisicao.params);
+    if (info.situacao === 'incompleto') {
+      throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Termine o capítulo antes de mudar algo.');
+    }
+    const { ajuste } = pedido.data;
+    const modelo = modeloOuErro(pedido.data.modelo, historia);
+    const trabalho = await fila.criar({
+      receita: ajuste ? 'ajuste_rapido' : 'mudar_algo',
+      faixa: 'longa',
+      historiaId: historia.id,
+      capitulo: numero,
+      parametros: {
+        textoInicial: texto.corpo,
+        instrucao: ajuste ? AJUSTES_RAPIDOS[ajuste].instrucao : pedido.data.pedido,
+        fator: ajuste ? AJUSTES_RAPIDOS[ajuste].fator : 1,
+        ...(modelo ? { modelo } : {}),
+      },
+    });
+    return resp.status(201).send(resposta(trabalho.id));
+  });
+
+  app.put<DoCapitulo>('/api/historias/:id/capitulos/:n/texto', async (requisicao) => {
+    const pedido = PedidoDeEdicao.safeParse(requisicao.body);
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O texto não é válido.');
+    const { historia, numero, texto } = await prontoOuErro(requisicao.params);
+    if (texto.corpo !== pedido.data.anterior.trim()) {
+      throw new ErroHttp(409, 'CONFLITO', 'Este capítulo mudou em outra janela.');
+    }
+    const info = await editarTexto(caminhos, historia.id, numero, pedido.data.texto);
+    if (!info) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');
+    await guardarPalavras(historia.id, info.palavras);
+    return info;
+  });
+
+  app.get<{ Params: { id: string; n: string; v: string } }>(
+    '/api/historias/:id/capitulos/:n/versoes/:v',
+    async (requisicao) => {
+      const { id, v } = requisicao.params;
+      await historiaOuErro(id);
+      const versao = await lerVersao(caminhos, id, numeroOuErro(requisicao.params.n), Number(v));
+      if (!versao) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Essa versão não existe.');
+      return { titulo: versao.titulo, texto: versao.corpo };
+    },
+  );
+
+  /** Restaurar cria uma versão nova com o texto daquela; nada é sobrescrito. */
+  app.post<{ Params: { id: string; n: string; v: string } }>(
+    '/api/historias/:id/capitulos/:n/versoes/:v/usar',
+    async (requisicao) => {
+      const { historia, numero, info } = await prontoOuErro(requisicao.params);
+      const escolhida = Number(requisicao.params.v);
+      const versao = await lerVersao(caminhos, historia.id, numero, escolhida);
+      if (!versao) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Essa versão não existe.');
+      if (escolhida === info.versaoAtual) return info;
+      const nova = await salvarCapitulo(caminhos, historia.id, numero, {
+        titulo: versao.titulo,
+        corpo: versao.corpo,
+        situacao: 'pronto',
+        trabalho: novoIdDeTrabalho(),
+        motivo: 'restaurado',
+        instrucao: `Versão ${escolhida}`,
+      });
+      await guardarPalavras(historia.id, nova.palavras);
+      return nova;
+    },
+  );
+
+  app.put<DoCapitulo>('/api/historias/:id/capitulos/:n/avaliacao', async (requisicao) => {
+    const pedido = PedidoDeAvaliacao.safeParse(requisicao.body);
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'A avaliação não é válida.');
+    const historia = await historiaOuErro(requisicao.params.id);
+    const numero = numeroOuErro(requisicao.params.n);
+    const { nota, comentario } = pedido.data;
+    const info = await avaliarCapitulo(caminhos, historia.id, numero, nota, comentario);
+    if (!info) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');
+    avisar(historia.id);
+    return info;
+  });
 }

@@ -110,3 +110,17 @@ export function esquemaDoPlano(cenas: number) {
   });
 }
 export type PlanoDaIA = z.infer<ReturnType<typeof esquemaDoPlano>>;
+
+/** `localizar_mudanca`: quais cenas mudam e o que muda em cada uma (04_ia.md, seção 11.5). */
+export function esquemaDeMudancas(cenas: number) {
+  return z.object({
+    mudancas: z
+      .array(
+        z.object({
+          cena: z.number().int().min(1).max(cenas).describe('O número da cena que precisa mudar'),
+          oQueMudar: Texto.describe('O que muda nesta cena, em uma ou duas frases'),
+        }),
+      )
+      .min(1),
+  });
+}

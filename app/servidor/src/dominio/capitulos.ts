@@ -25,6 +25,9 @@ async function pastaDosCapitulos(caminhos: Caminhos, historiaId: string): Promis
   return join(pasta, 'capitulos');
 }
 
+const arquivoDaVersao = (pastaDeVersoes: string, versao: number) =>
+  join(pastaDeVersoes, `v${String(versao).padStart(3, '0')}.md`);
+
 const arquivos = (pasta: string, numero: number) => ({
   texto: join(pasta, `${nn(numero)}.md`),
   info: join(pasta, `${nn(numero)}.json`),
@@ -174,10 +177,7 @@ export async function salvarCapitulo(
       const texto = await lerTextoOpcional(lugar.texto);
       if (texto !== undefined) {
         await fs.mkdir(lugar.versoes, { recursive: true });
-        await gravarTexto(
-          join(lugar.versoes, `v${String(anterior.versaoAtual).padStart(3, '0')}.md`),
-          texto,
-        );
+        await gravarTexto(arquivoDaVersao(lugar.versoes, anterior.versaoAtual), texto);
       }
       versaoAtual = anterior.versaoAtual + 1;
     }
@@ -213,4 +213,101 @@ export async function salvarCapitulo(
 
   await gravarTexto(lugar.texto, montarArquivo(info.titulo, entrada.corpo));
   return gravarJson(lugar.info, CapituloInfo, info);
+}
+
+/** Divide um texto nas cenas (as partes separadas por `* * *`). */
+export function separarCenas(corpo: string): string[] {
+  return corpo
+    .split(/^\* \* \*$/m)
+    .map((parte) => parte.trim())
+    .filter((parte) => parte !== '');
+}
+
+const MINUTOS_SEM_EDITAR = 30;
+
+/**
+ * Edição à mão: grava direto no texto atual. Antes da primeira edição depois de uma ação da IA (ou
+ * de 30 minutos sem editar), o texto como estava vira uma versão de segurança (03_dados.md, 5.3).
+ */
+export async function editarTexto(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  corpo: string,
+  agora: Date = new Date(),
+): Promise<CapituloInfo | undefined> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  const arquivo = await lerTextoOpcional(lugar.texto);
+  if (!info || arquivo === undefined) return undefined;
+  if (separarTitulo(arquivo).corpo === corpo.trim()) return info;
+
+  const versoes = [...info.versoes];
+  const atual = versoes.find((versao) => versao.numero === info.versaoAtual);
+  const palavras = contarPalavras(corpo);
+  const quando = agora.toISOString();
+  const recente =
+    atual?.motivo === 'editado' &&
+    agora.getTime() - Date.parse(atual.editadaEm ?? atual.criadaEm) < MINUTOS_SEM_EDITAR * 60_000;
+
+  let versaoAtual = info.versaoAtual;
+  if (recente) {
+    versoes[versoes.indexOf(atual)] = { ...atual, palavras, editadaEm: quando };
+  } else {
+    await fs.mkdir(lugar.versoes, { recursive: true });
+    await gravarTexto(arquivoDaVersao(lugar.versoes, info.versaoAtual), arquivo);
+    versaoAtual = info.versaoAtual + 1;
+    versoes.push({
+      numero: versaoAtual,
+      criadaEm: quando,
+      editadaEm: quando,
+      motivo: 'editado',
+      palavras,
+    });
+  }
+
+  await gravarTexto(lugar.texto, montarArquivo(info.titulo, corpo));
+  return gravarJson(lugar.info, CapituloInfo, {
+    ...info,
+    palavras,
+    caracteres: corpo.trim().length,
+    cenas: contarCenas(corpo),
+    versaoAtual,
+    versoes,
+  });
+}
+
+/** O texto de uma versão (a atual é o próprio arquivo do capítulo). */
+export async function lerVersao(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  versao: number,
+): Promise<{ titulo: string; corpo: string } | undefined> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  if (!info?.versoes.some((item) => item.numero === versao)) return undefined;
+  const arquivo = await lerTextoOpcional(
+    versao === info.versaoAtual ? lugar.texto : arquivoDaVersao(lugar.versoes, versao),
+  );
+  return arquivo === undefined ? undefined : separarTitulo(arquivo);
+}
+
+/** Grava (ou tira, com `nota: null`) a minha avaliação do capítulo. */
+export async function avaliarCapitulo(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  nota: 'gostei' | 'nao_gostei' | null,
+  comentario?: string,
+): Promise<CapituloInfo | undefined> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  if (!info) return undefined;
+  const nova: CapituloInfo = { ...info };
+  delete nova.avaliacao;
+  if (nota) {
+    nova.avaliacao = { nota, ...(comentario ? { comentario } : {}), em: new Date().toISOString() };
+  }
+  return gravarJson(lugar.info, CapituloInfo, nova);
 }

@@ -8,8 +8,8 @@ import {
   type RespostaDeCapitulo,
   type Trabalho,
 } from '@gc/compartilhado';
-import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
 import { Leitor } from '../../componentes/Leitor.tsx';
@@ -26,12 +26,18 @@ import { useHistoria } from '../../dados/historias.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import { formatarDia } from '../../utilidades/formatar.ts';
 import { NaoEncontrada } from '../naoEncontrada/NaoEncontrada.tsx';
+import { AjustesDeAparencia } from '../configuracoes/AjustesDeAparencia.tsx';
+import { AcoesDaLeitura } from './AcoesDaLeitura.tsx';
 import { AntesDeEscrever } from './AntesDeEscrever.tsx';
 import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
 import { useAvisoDeCapituloPronto } from './avisos.ts';
 import estilos from './Capitulo.module.css';
 
 const t = textos.capitulo;
+const ta = textos.ajustes;
+const Editor = lazy(() => import('./Editor.tsx'));
+const MUDANCAS = new Set(['mudar_algo', 'ajuste_rapido']);
+const COM_VERSAO_NOVA = new Set(['mudar_algo', 'ajuste_rapido', 'refeito']);
 const ATIVOS = new Set(['na_fila', 'rodando', 'aguardando_decisao']);
 const PARADOS = new Set(['pausado', 'interrompido', 'falhou', 'cancelado']);
 
@@ -104,6 +110,86 @@ function FaixaDeCapituloCurto({
   );
 }
 
+/** Depois de um ajuste: "Versão 3 criada", com a anterior à mão. */
+function FaixaDeVersaoNova({
+  historiaId,
+  numero,
+  info,
+}: {
+  historiaId: string;
+  numero: number;
+  info: CapituloInfo;
+}) {
+  const acoes = useAcoesDoCapitulo(historiaId, numero);
+  const navegar = useNavigate();
+  const chave = `gc:versao-vista:${historiaId}:${numero}:${info.versaoAtual}`;
+  const [fechada, setFechada] = useState<string | undefined>(undefined);
+  const motivo = info.versoes.find((v) => v.numero === info.versaoAtual)?.motivo;
+  if (!motivo || !COM_VERSAO_NOVA.has(motivo) || info.versaoAtual < 2) return null;
+  if (fechada === chave || localStorage.getItem(chave) === '1') return null;
+  const anterior = info.versaoAtual - 1;
+  return (
+    <Faixa titulo={ta.criada(info.versaoAtual)}>
+      <span className={estilos.acoesDaFaixa}>
+        <Botao
+          onClick={() =>
+            void navegar(`/historia/${historiaId}/capitulo/${numero}/versoes?v=${anterior}`)
+          }
+        >
+          {ta.verAnterior}
+        </Botao>
+        <Botao
+          ocupado={acoes.usarVersao.isPending}
+          onClick={() => acoes.usarVersao.mutate(anterior)}
+        >
+          {ta.desfazer}
+        </Botao>
+        <Botao
+          variante="discreto"
+          onClick={() => {
+            localStorage.setItem(chave, '1');
+            setFechada(chave);
+          }}
+        >
+          {ta.fechar}
+        </Botao>
+      </span>
+    </Faixa>
+  );
+}
+
+/** A barra de cima da leitura: aparência, editar e versões. */
+function FerramentasDaLeitura({
+  versoes,
+  aoEditar,
+}: {
+  versoes: string;
+  aoEditar: (() => void) | undefined;
+}) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <>
+      <div className={estilos.ferramentas}>
+        <Botao
+          variante="discreto"
+          aria-label={ta.aparenciaRotulo}
+          aria-expanded={aberta}
+          onClick={() => setAberta(!aberta)}
+        >
+          {ta.aparencia}
+        </Botao>
+        {aoEditar ? (
+          <Botao variante="discreto" onClick={aoEditar}>
+            {ta.editar}
+          </Botao>
+        ) : null}
+        <Link to={versoes}>{ta.versoes}</Link>
+      </div>
+      {aberta ? <AjustesDeAparencia /> : null}
+    </>
+  );
+}
+
 /** Guarda a posição de leitura enquanto rolo, e volta a ela ao abrir (para "continuar de onde parei"). */
 function usePosicaoDeLeitura(historia: Historia, numero: number, ligado: boolean): void {
   const restaurou = useRef(false);
@@ -155,6 +241,25 @@ function Corpo({
   const soPlano = trabalho?.parametros.soPlano === true;
   const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano);
   const info = dados.capitulo;
+  const [editando, setEditando] = useState(false);
+  const [descartada, setDescartada] = useState<string | undefined>(undefined);
+  const mudanca = trabalho !== undefined && MUDANCAS.has(trabalho.receita);
+  const podeEditar = info?.situacao === 'pronto' && !ativo;
+
+  // Tecla E: editar (os atalhos de uma letra só valem fora de campos de texto).
+  useEffect(() => {
+    if (!podeEditar || editando) return;
+    const aoTeclar = (evento: KeyboardEvent) => {
+      const alvo = evento.target as HTMLElement;
+      if (evento.key.toLowerCase() !== 'e' || evento.ctrlKey || evento.metaKey || evento.altKey)
+        return;
+      if (alvo.closest('input, textarea, select, [contenteditable="true"]')) return;
+      evento.preventDefault();
+      setEditando(true);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [podeEditar, editando]);
 
   // Quando o trabalho muda de estado, o capítulo salvo mudou junto.
   const estadoAnterior = useRef(trabalho?.estado);
@@ -187,6 +292,24 @@ function Corpo({
       <span className={estilos.capituloDoCaminho}>{textos.leitor.capitulo(numero)}</span>
     </h1>
   );
+
+  // ---- mudando algo: as cenas afetadas são reescritas ao vivo, destacadas
+  if (trabalho && ativo && mudanca) {
+    const destaque = new Set(
+      trabalho.passos.flatMap((passo) =>
+        passo.tarefa === 'reescrever_cena' && passo.modelo ? [passo.numero - 2] : [],
+      ),
+    );
+    return (
+      <>
+        {cabecalho}
+        <div className={estilos.presa}>
+          <BarraDeEscrita trabalho={trabalho} capitulo={numero} />
+        </div>
+        <Leitor numero={numero} titulo={titulo} texto={textoAoVivo} destaque={destaque} />
+      </>
+    );
+  }
 
   // ---- escrevendo (b)
   if (trabalho && ativo && !soPlano) {
@@ -255,8 +378,61 @@ function Corpo({
     return (
       <>
         {cabecalho}
-        <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />
-        <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+        {editando ? (
+          <Suspense fallback={<p className={estilos.dica}>{t.carregando}</p>}>
+            <Editor
+              historiaId={historia.id}
+              numero={numero}
+              titulo={titulo}
+              texto={dados.texto}
+              aoConcluir={() => {
+                void refetch().then(() => setEditando(false));
+              }}
+            />
+          </Suspense>
+        ) : (
+          <>
+            <FerramentasDaLeitura
+              versoes={`/historia/${historia.id}/capitulo/${numero}/versoes`}
+              aoEditar={() => setEditando(true)}
+            />
+            {trabalho &&
+            mudanca &&
+            PARADOS.has(trabalho.estado) &&
+            trabalho.estado !== 'cancelado' &&
+            descartada !== trabalho.id ? (
+              <Faixa tom="alerta" titulo={ta.mudancaParou(motivoDaParada(trabalho))}>
+                <span className={estilos.acoesDaFaixa}>
+                  <Botao
+                    variante="principal"
+                    ocupado={acaoDeTrabalho.isPending}
+                    onClick={() => acaoDeTrabalho.mutate({ acao: 'continuar', id: trabalho.id })}
+                  >
+                    {t.incompleto.continuar}
+                  </Botao>
+                  <Botao
+                    variante="discreto"
+                    onClick={() => {
+                      setDescartada(trabalho.id);
+                      if (trabalho.estado !== 'falhou') {
+                        acaoDeTrabalho.mutate({
+                          acao: 'cancelar',
+                          id: trabalho.id,
+                          guardarTexto: false,
+                        });
+                      }
+                    }}
+                  >
+                    {ta.descartar}
+                  </Botao>
+                </span>
+              </Faixa>
+            ) : null}
+            <FaixaDeVersaoNova historiaId={historia.id} numero={numero} info={info} />
+            <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />
+            <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+          </>
+        )}
         <footer className={estilos.rodapeDaLeitura}>
           <p>
             {t.lendo.resumo(info.palavras, info.cenas)}{' '}
@@ -266,6 +442,16 @@ function Corpo({
                 : t.lendo.escritoPorSemQuando(ia)
               : null}
           </p>
+          {editando ? null : (
+            <AcoesDaLeitura
+              key={info.versaoAtual}
+              historiaId={historia.id}
+              numero={numero}
+              titulo={titulo}
+              texto={dados.texto}
+              info={info}
+            />
+          )}
         </footer>
       </>
     );

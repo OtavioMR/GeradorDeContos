@@ -38,6 +38,9 @@ export const ParametrosDaEscrita = z.object({
   textoInicial: z.string().optional(),
   /** "Acrescentar uma cena": uma cena a mais no fim de um capítulo que ficou curto. */
   cenaExtra: z.boolean().optional(),
+  /** "Refazer": escreve de novo um capítulo pronto, com uma instrução opcional. */
+  refazer: z.boolean().optional(),
+  instrucao: z.string().optional(),
 });
 export type ParametrosDaEscrita = z.infer<typeof ParametrosDaEscrita>;
 
@@ -45,6 +48,12 @@ const SEPARADOR = `\n\n${MARCA_DE_CENA}\n\n`;
 
 const lerParametros = (trabalho: Trabalho): ParametrosDaEscrita =>
   ParametrosDaEscrita.parse(trabalho.parametros);
+
+/** O que vai como "pedido do leitor": o do capítulo e, no Refazer, a instrução. */
+const pedidoDoLeitor = (p: ParametrosDaEscrita): { pedidoPontual?: string } => {
+  const partes = [p.pedido, p.instrucao].filter(Boolean);
+  return partes.length > 0 ? { pedidoPontual: partes.join(' ') } : {};
+};
 
 /** Quantas cenas o plano tem: o tamanho decide (o curto tem 2 cenas, escritas numa chamada só). */
 export const cenasDoPlano = (tamanho: Tamanho): number => cenasDoTamanho(tamanho);
@@ -106,7 +115,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
             capitulo,
             cenas: total,
             palavras: meta,
-            ...(p.pedido ? { pedidoPontual: p.pedido } : {}),
+            ...pedidoDoLeitor(p),
           },
         });
         return {
@@ -127,7 +136,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
         capitulo,
         tipoDeFinal,
         descricaoDoFinal: plano.final.descricao,
-        ...(p.pedido ? { pedidoPontual: p.pedido } : {}),
+        ...pedidoDoLeitor(p),
       };
 
       if (passo.tarefa === 'escrever_capitulo_curto') {
@@ -286,7 +295,8 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
         corpo,
         situacao: terminou ? 'pronto' : 'incompleto',
         trabalho: trabalho.id,
-        motivo: p.textoInicial ? 'continuado' : 'gerado',
+        motivo: p.textoInicial ? 'continuado' : p.refazer ? 'refeito' : 'gerado',
+        ...(p.instrucao ? { instrucao: p.instrucao } : {}),
         ...(modelo ? { ia: { provedor: modelo.provedor, modelo: modelo.id } } : {}),
         tamanho: p.tamanho,
         ...(p.pedido ? { pedido: p.pedido } : {}),

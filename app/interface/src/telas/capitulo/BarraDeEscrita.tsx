@@ -14,7 +14,9 @@ const t = textos.escrevendo;
 
 /** Os passos que escrevem texto (o plano de cenas não conta como cena). */
 const passosDeEscrita = (trabalho: Trabalho) =>
-  trabalho.passos.filter((passo) => passo.tarefa !== 'plano_de_cenas');
+  trabalho.passos.filter(
+    (passo) => passo.tarefa !== 'plano_de_cenas' && passo.tarefa !== 'localizar_mudanca',
+  );
 
 export function nomeDaCota(idDoModelo: string | undefined): string {
   if (!idDoModelo) return t.cotas.claude;
@@ -53,15 +55,21 @@ export function BarraDeEscrita({ trabalho, capitulo }: { trabalho: Trabalho; cap
   const { atual, total, feitas } = cenaDoTrabalho(trabalho);
   const modelo = trabalho.passos.find((passo) => passo.modelo)?.modelo;
   const rodando = trabalho.estado === 'rodando';
+  const mudanca = trabalho.receita === 'mudar_algo' || trabalho.receita === 'ajuste_rapido';
+  const procurando =
+    trabalho.passos.find((passo) => passo.estado === 'rodando')?.tarefa === 'localizar_mudanca';
   const ocupado = acao.isPending;
 
-  const rotulo = planejando
-    ? t.planejando
-    : trabalho.parametros.cenaExtra === true
-      ? t.cenaExtra
-      : total > 1
-        ? t.cena(atual, total)
-        : t.escrevendoOCapitulo;
+  const titulo = mudanca ? textos.ajustes.mudando(capitulo) : t.titulo(capitulo);
+  const rotulo = procurando
+    ? textos.ajustes.procurando
+    : planejando
+      ? t.planejando
+      : trabalho.parametros.cenaExtra === true
+        ? t.cenaExtra
+        : total > 1
+          ? t.cena(atual, total)
+          : t.escrevendoOCapitulo;
 
   if (trabalho.estado === 'aguardando_decisao' && trabalho.decisao) {
     const hora = formatarHora(trabalho.decisao.ate);
@@ -103,9 +111,9 @@ export function BarraDeEscrita({ trabalho, capitulo }: { trabalho: Trabalho; cap
   }
 
   return (
-    <div className={estilos.barra} role="region" aria-label={t.titulo(capitulo)}>
+    <div className={estilos.barra} role="region" aria-label={titulo}>
       <div className={estilos.linhaDaBarra}>
-        <strong className={estilos.tituloDaBarra}>{t.titulo(capitulo)}</strong>
+        <strong className={estilos.tituloDaBarra}>{titulo}</strong>
         {total > 1 ? (
           <BarraDeCenas total={total} feitas={feitas} rodando={rodando && !planejando} />
         ) : null}
@@ -148,7 +156,15 @@ export function BarraDeEscrita({ trabalho, capitulo }: { trabalho: Trabalho; cap
             >
               {pausando ? t.pausando : t.pausar}
             </Botao>
-            <Botao variante="discreto" onClick={() => setPerguntando(true)}>
+            <Botao
+              variante="discreto"
+              onClick={() =>
+                // Uma mudança cancelada não deixa texto pela metade: nada a perguntar.
+                mudanca
+                  ? acao.mutate({ acao: 'cancelar', id: trabalho.id, guardarTexto: false })
+                  : setPerguntando(true)
+              }
+            >
               {t.cancelar}
             </Botao>
           </>

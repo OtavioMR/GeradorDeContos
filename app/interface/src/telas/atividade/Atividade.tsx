@@ -14,7 +14,7 @@ const t = textos.atividade;
 
 /** O nome do trabalho em palavras: o que ele faz. */
 export function nomeDoTrabalho(trabalho: Trabalho): string {
-  if (trabalho.receita === 'gerar_capitulo' || trabalho.receita === 'continuar_capitulo') {
+  if (trabalho.receita !== 'tarefa_rapida') {
     const capitulo = trabalho.capitulo ?? 1;
     if (trabalho.parametros.soPlano === true) return t.receitas.soPlano(capitulo);
     return t.receitas[trabalho.receita](capitulo);
