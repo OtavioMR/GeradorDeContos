@@ -6,6 +6,7 @@ import { useConfig } from '../dados/consultas.ts';
 import { useEventos } from '../dados/eventos.tsx';
 import { textos } from '../textos/pt-BR.ts';
 import estilos from './AppLayout.module.css';
+import { AvisoDeSegundoPlano } from './AvisoDeSegundoPlano.tsx';
 import { MenuLateral } from './MenuLateral.tsx';
 
 /** A janela: menu lateral à esquerda e a tela à direita (05_interface.md, seção 3). */
@@ -46,6 +47,7 @@ export function AppLayout() {
             {textos.conexao.ajuda}
           </Faixa>
         )}
+        <AvisoDeSegundoPlano />
         <Outlet />
       </main>
     </div>

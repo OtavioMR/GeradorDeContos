@@ -274,6 +274,7 @@ interface CapituloInfo {
   avaliacao?: { nota: 'gostei' | 'nao_gostei'; comentario?: string; em: DataHora };
   revisao?: { em: DataHora; avisos: AvisoDeRevisao[] };        // Etapa 3
   ultimoPedido?: string;                 // "Neste capítulo eu quero..."
+  tamanho?: Tamanho;                     // tamanho usado ao escrever (para detectar capítulo curto)
 }
 
 interface VersaoInfo {
@@ -284,6 +285,7 @@ interface VersaoInfo {
   instrucao?: string;                    // o pedido do "Mudar algo", por exemplo
   ia?: { provedor: Provedor; modelo: string };
   palavras: number;
+  trabalho?: Id;                         // trabalho que gerou esta versão
 }
 ```
 
@@ -298,6 +300,7 @@ Regras das versões:
 interface PlanoDeCenas {
   formato: 1;
   capitulo: number;
+  titulo?: string;                       // título sugerido para o capítulo/conto
   geradoEm: DataHora;
   aprovado: boolean;
   cenas: {

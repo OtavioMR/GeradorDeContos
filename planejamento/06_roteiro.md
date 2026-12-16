@@ -13,7 +13,7 @@
 | 1.2 | IA e fila de trabalhos | Pronto com ressalvas (15/12/2026): faltam as verificações 1 e 2 de 04_ia §16; ver 08 |
 | 1.3 | Meu gosto e primeira execução | Pronto (15/12/2026) |
 | 1.4 | Novo conto: planejamento | Pronto (15/12/2026) |
-| 1.5 | Escrita e leitura | A fazer |
+| 1.5 | Escrita e leitura | Pronto com ressalvas (15/12/2026): faltam o conto normal, o gigante e a verificação 3 no Claude Sonnet (cota de 5 h esgotada até 23h30); ver 08 |
 | 1.6 | Ajustes e versões | A fazer |
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | A fazer |
 | 2.1 | Galeria e ficha de personagens | A fazer |
@@ -152,9 +152,16 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 **Pronto quando**
 - [ ] Um conto **normal** escrito de verdade com o Claude Sonnet e lido no app.
 - [ ] Um conto **gigante** chega a pelo menos 8.000 palavras (o mínimo do tamanho).
-- [ ] Fechar a janela no meio da escrita e abrir de novo mostra o capítulo pronto e o aviso "Enquanto você estava fora".
-- [ ] O cartão da cota aparece e as quatro saídas funcionam (provedor falso com `#erro:cota`).
-- [ ] O pós-processamento tem testes com saídas reais e com as variações de travessão e de mudança de cena.
+- [x] Fechar a janela no meio da escrita e abrir de novo mostra o capítulo pronto e o aviso "Enquanto você estava fora".
+- [x] O cartão da cota aparece e as quatro saídas funcionam (provedor falso com `#erro:cota`).
+- [x] O pós-processamento tem testes com saídas reais e com as variações de travessão e de mudança de cena.
+
+**Como ficou (marco 1.5):**
+- Entraram `plano_de_cenas`, `escrever_cena`, `escrever_capitulo_curto`, a receita `gerar_capitulo` (servindo `gerar_capitulo` e `continuar_capitulo`, com `cenaExtra` para **Acrescentar uma cena**), as rotas de capítulos (`GET`, `plano`, `escrever`, `continuar`) e os ganchos `aoMudar` e evento `passo` na fila.
+- Interface: componentes `Leitor`, `TextoAoVivo` e `BarraDeCenas`; tela `/historia/:id/capitulo/:n` nos estados antes, escrevendo, lendo e incompleto; `AntesDeEscrever`, `BarraDeEscrita` (com pergunta de guardar ao cancelar e cartão de decisão da cota), `AvisoDeSegundoPlano` ("Enquanto você estava fora"), Configurações › Escrita, botões **Ver o plano de cenas antes** e **Escrever o conto** no Resumo e link **Ler** na Biblioteca.
+- Ficam para o marco 1.6: Refazer, Mudar algo, ajustes rápidos, editor, lista de versões, Copiar, Exportar, Índice e o botão "Aa" na barra do leitor (largura e fonte já valem pela configuração).
+- Na checagem visual nos dois temas foram ajustados: capitular (`Leitor.module.css`), máscara superior da barra sticky ao rolar (`Capitulo.module.css`), texto desatualizado do Resumo, estado `aguardando_decisao` (sem cursor/texto residual), aviso de cota na IA de teste e artigo "da IA de teste". Ficam observados para acompanhamento: pequena duplicação inicial no fluxo `#lento` ao clicar em Continuar após cancelar/guardar e status "Escrevendo agora" na Biblioteca após parar/descartar.
+- **Verificações com IA real:** Verificação 5 (Gemini Neon × Carbon) e o item 1 de `04_ia.md` §16 (mensagem real de cota esgotada do `claude`) registrados em [08](08_testes_realizados.md), seção 9. Ficam pendentes (ressalva) o conto normal, o gigante e a Verificação 3 no Claude Sonnet, porque a cota de 5 h do plano Pro renova às 23h30 BRT. Decisões D42 a D46 em [07](07_qualidade_e_riscos.md).
 
 ### 1.6 Ajustes e versões
 

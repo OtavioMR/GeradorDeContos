@@ -1,0 +1,190 @@
+.tela {
+  max-width: 62rem;
+  margin: 0 auto;
+}
+
+.caminho {
+  margin: 0 0 var(--esp-5);
+  font: 400 var(--texto-rotulo) / 1.3 var(--f-ui);
+  color: var(--tinta-suave);
+}
+
+.capituloDoCaminho {
+  color: var(--tinta);
+}
+
+.dica {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.presa {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 0 calc(-1 * var(--esp-2)) var(--esp-5);
+  padding: var(--esp-3) var(--esp-2) var(--esp-2);
+  background: var(--fundo);
+  box-shadow: 0 -2rem 0 0 var(--fundo);
+}
+
+.barra {
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.linhaDaBarra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.tituloDaBarra {
+  font-weight: 500;
+}
+
+.legenda {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.espaco {
+  flex: 1;
+}
+
+.pergunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.decisao {
+  margin-bottom: var(--esp-5);
+}
+
+.planejando {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-4);
+  color: var(--tinta-suave);
+  text-align: center;
+  justify-content: center;
+}
+
+.giro {
+  animation: giro 1.2s linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.acoesDaFaixa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.rodapeDaLeitura {
+  max-width: 66ch;
+  margin: var(--esp-6) auto 0;
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+  text-align: center;
+}
+
+/* Antes de escrever */
+.antes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 44rem;
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.cabecalhoDaSecao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  font-weight: 400;
+}
+
+.cenas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.semPlano {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-5);
+  align-items: flex-start;
+}
+
+.seletor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.rotuloDoSeletor {
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.caixa {
+  min-height: 36px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.estimativa {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.rodape {
+  display: flex;
+  justify-content: flex-end;
+}

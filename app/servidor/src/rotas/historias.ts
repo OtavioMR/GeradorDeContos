@@ -13,6 +13,7 @@ import {
   mudarEscolhas,
   mudarHistoria,
 } from '../dominio/historias.ts';
+import { lerConfig } from '../dominio/config.ts';
 import { ErroHttp } from '../erros.ts';
 import type { Contexto } from '../servidor.ts';
 
@@ -42,7 +43,12 @@ export function rotasDeHistorias(app: FastifyInstance, contexto: Contexto): void
   app.post('/api/historias', async (requisicao, resposta) => {
     const pedido = PedidoDeNovaHistoria.safeParse(requisicao.body ?? {});
     if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
-    const historia = await criarHistoria(caminhos, pedido.data);
+    // A história nasce com o tamanho padrão que escolhi em Configurações › Escrita.
+    const config = await lerConfig(caminhos).catch(() => undefined);
+    const historia = await criarHistoria(caminhos, {
+      ...pedido.data,
+      ...(config ? { tamanho: config.escrita.tamanhoPadrao } : {}),
+    });
     avisar();
     return resposta.status(201).send(historia);
   });

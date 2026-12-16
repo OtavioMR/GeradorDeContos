@@ -14,6 +14,11 @@ const t = textos.atividade;
 
 /** O nome do trabalho em palavras: o que ele faz. */
 export function nomeDoTrabalho(trabalho: Trabalho): string {
+  if (trabalho.receita === 'gerar_capitulo' || trabalho.receita === 'continuar_capitulo') {
+    const capitulo = trabalho.capitulo ?? 1;
+    if (trabalho.parametros.soPlano === true) return t.receitas.soPlano(capitulo);
+    return t.receitas[trabalho.receita](capitulo);
+  }
   const tarefa = trabalho.passos[0]?.tarefa;
   return tarefa ? t.tarefas[tarefa] : trabalho.receita;
 }
@@ -115,7 +120,7 @@ function LinhaDeTrabalho({ trabalho, agora }: { trabalho: Trabalho; agora: Date 
   );
 }
 
-function rotuloDaOpcao(opcao: string, ate: string | undefined): string {
+export function rotuloDaOpcao(opcao: string, ate: string | undefined): string {
   if (opcao === 'parar') return t.decisao.parar;
   if (opcao === 'esperar') {
     const hora = formatarHora(ate);

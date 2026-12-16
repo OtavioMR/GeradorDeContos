@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DataHora, Provedor } from './comuns.ts';
+import { DataHora, Id, Provedor, Tamanho } from './comuns.ts';
 
 export const MotivoDaVersao = z.enum([
   'gerado',
@@ -22,6 +22,8 @@ export const VersaoInfo = z.object({
   instrucao: z.string().optional(),
   ia: z.object({ provedor: Provedor, modelo: z.string() }).optional(),
   palavras: z.number().int(),
+  /** O trabalho que escreveu esta versão: saber se o texto salvo pertence a ela. */
+  trabalho: Id.optional(),
 });
 export type VersaoInfo = z.infer<typeof VersaoInfo>;
 
@@ -46,6 +48,8 @@ export const CapituloInfo = z.object({
     .optional(),
   /** "Neste capítulo eu quero..." */
   ultimoPedido: z.string().optional(),
+  /** O tamanho pedido para este capítulo (para avisar se ficou abaixo do mínimo). */
+  tamanho: Tamanho.optional(),
 });
 export type CapituloInfo = z.infer<typeof CapituloInfo>;
 
@@ -54,6 +58,8 @@ export const TipoDeFinal = z.enum(['gancho', 'decisao', 'calmo', 'revelacao']);
 export const PlanoDeCenas = z.object({
   formato: z.literal(1),
   capitulo: z.number().int().positive(),
+  /** O título do capítulo, escolhido no plano. */
+  titulo: z.string().optional(),
   geradoEm: DataHora,
   aprovado: z.boolean(),
   cenas: z.array(

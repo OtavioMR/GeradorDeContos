@@ -178,6 +178,42 @@ Versões: `claude` 2.1.348, `agy` 1.5.31. Servidor próprio com pasta de dados t
 
 ---
 
-## 9. Ainda a verificar
+## 9. Marco 1.5 (15/12/2026)
 
-Faltam os itens 1, 2, 3 e 5 e o endurecimento do `agy` (seção 7). O item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16. Os marcos 1.2, 1.4 e 1.5 do [roteiro](06_roteiro.md) dizem quais itens cada um faz, e o resultado entra aqui, com data.
+Dados em `.dados-dev`, com o guia de preferências real carregado (29.069 caracteres) e as 10 regras rápidas ativas.
+
+### Item 1 de 04_ia §16: mensagem de cota esgotada no `claude`
+
+Ao iniciar a Verificação 3 no Claude Sonnet, a cota de 5 horas do plano Pro acabou. Mensagem real recebida:
+
+> `You've hit your 5-hour limit · resets 11:30pm (America/Sao_Paulo)`
+
+O `LeitorDoClaude` classificou corretamente como `COTA_ESGOTADA`, com `renovaEm: "2026-12-16T02:30:00.000Z"` (23h30 BRT).
+
+### Verificação 5 de 04_ia §16: Gemini Neon × Carbon
+
+Mesma cena (cena 1 de 3, alvo 900 palavras, ~19 mil tokens de entrada com o guia), rodada pelo provedor `agy` com limpeza automática das conversas criadas (nenhum arquivo sobrou na pasta temporária).
+
+| Modelo real | Tempo | Palavras | Caracteres | Tokens (entrada / saída) | Observações |
+|---|---|---|---|---|---|
+| `gemini-4-neon-medium` | 43,0 s | 1.035 | 5.911 | 19.037 / 3.643 | Rápido e direto; prosa natural em PT-BR, manteve a meta de palavras |
+| `gemini-4-carbon-medium` | 280,5 s | 924 | 5.290 | 19.021 / 30.785 | 6,5× mais lento e 8,5× mais tokens de saída (raciocínio); boa prosa, mas bem pesado para cena a cena |
+
+Cota do `agy` (as duas chamadas juntas): `gemini_cinco_horas` passou de **18%** para **26%** (+8 pp) e `gemini_semana` passou de **33%** para **35%** (+2 pp).
+
+### Pendentes no Claude (ressalva do marco 1.5)
+
+Como a cota de 5 horas do Claude (plano Pro) renova às 23h30 BRT, ficaram pendentes para depois da renovação:
+- Conto **normal** escrito de verdade com o Claude Sonnet e lido no app.
+- Conto **gigante** com pelo menos 8.000 palavras no Claude Sonnet.
+- **Verificação 3** (`04_ia.md` §16): efeito do esforço (padrão, médio e alto) no Sonnet.
+
+### Fluxos automáticos (`npm run e2e`, IA de teste)
+
+Os 4 fluxos de `e2e/escrita.spec.ts` passaram no Edge: escrever do Resumo até a leitura com capítulo salvo e link **Ler** na Biblioteca; **Ver o plano de cenas antes** editando uma cena e aprovando; cartão de decisão da cota (`#erro:cota`) e **Parar aqui**; fechar a janela no meio e reabrir vendo o capítulo pronto e o aviso "Enquanto você estava fora".
+
+---
+
+## 10. Ainda a verificar
+
+Faltam os itens 2 (agente personalizado no `agy`) e 3 (esforço no Sonnet), o endurecimento do `agy` (seção 7) e os contos normal e gigante no Claude Sonnet (ressalva do marco 1.5, seção 9). O item 1 (mensagem de cota esgotada do `claude`) e o item 5 (Gemini Neon × Carbon) foram feitos no marco 1.5; o item 4 foi feito no marco 1.4 (seção 8). A lista está em [04_ia.md](04_ia.md), seção 16.

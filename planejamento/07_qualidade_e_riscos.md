@@ -81,6 +81,11 @@ Um marco só está **pronto** quando:
 | D39 | **O texto de um passo estruturado é o próprio JSON da resposta**, igual nos dois programas; a tela lê dali e confere com o zod | Ler o campo estruturado do programa | O `claude` e o `agy` devolvem a resposta de jeitos diferentes; guardar o JSON no passo dá um só caminho, e o texto fica salvo como os outros |
 | D40 | **Uma pergunta com menos de 3 opções (ex.: tempo verbal) recebe só as que existem** em **Sugerir** | Pedir 3 mesmo assim | A IA teria de repetir ou inventar uma opção fora do catálogo |
 | D41 | **`npm run e2e`: Playwright com o Edge do Windows** (`channel: msedge`, sem baixar navegador), servidor próprio com pasta de dados temporária e IA de teste; a pasta temporária é apagada ao fim ou na próxima execução | Chromium baixado pelo Playwright; usar os dados de desenvolvimento | O Edge já está no computador e é o que o app usa; pasta temporária garante que nenhum fluxo toque nas minhas histórias nem na `.dados-dev` |
+| D42 | **O conto tem um capítulo só** (pedidos para capítulo 2 ou maior devolvem 404) | Permitir criar capítulos extras num conto | Um conto é por definição de capítulo único; múltiplos capítulos ficam para as séries (Etapa 3) |
+| D43 | **Cancelar pergunta na própria barra se guarda o texto antes de chamar o servidor** (`guardarTexto: true/false`) | Cancelar direto ou abrir diálogo modal | Evita perda acidental e mantém a decisão no lugar onde o usuário clicou, sem interromper a leitura com modal |
+| D44 | **O título do conto vem do plano de cenas quando está vazio** (`PlanoDeCenas.titulo`) | Deixar sem título ou fazer chamada extra só para título | A IA já gera o plano antes da escrita; aproveitar o título dali evita uma chamada extra de cota |
+| D45 | **"Acrescentar uma cena" usa uma cena sintética sem alterar o plano salvo** | Regenerar o plano de cenas inteiro | Mais rápido, gasta menos cota e preserva intacto o plano aprovado para o capítulo |
+| D46 | **O recálculo automático de tempo e cota pelo histórico de uso (D36) fica adiado** | Implementar já no marco 1.5 | Ainda não há histórico suficiente de uso real; a tabela inicial de `tamanhos.ts` atende bem até haver dados reais |
 
 ---
 

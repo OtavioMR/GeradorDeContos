@@ -243,3 +243,42 @@ describe('Configurações › Aparência', () => {
     expect((previa as HTMLElement).style.fontFamily).toBe('var(--f-ui)');
   });
 });
+
+describe('Configurações › Escrita', () => {
+  it('trocar o tamanho padrão e escolher personalizado grava na hora', async () => {
+    let configAtual = {
+      ...configPadrao(),
+      boasVindasConcluidaEm: '2026-12-15T09:00:00.000Z',
+    };
+    const { pedidos } = simularServidor(configAtual, {
+      'GET /api/config': () => configAtual,
+      'PATCH /api/config': (pedido: { corpo: { escrita?: typeof configAtual.escrita } }) => {
+        configAtual = {
+          ...configAtual,
+          escrita: { ...configAtual.escrita, ...pedido.corpo.escrita },
+        };
+        return configAtual;
+      },
+    });
+    renderizarApp('/configuracoes/escrita');
+
+    await userEvent.click(await screen.findByRole('radio', { name: /^Gigante/ }));
+    await waitFor(() =>
+      expect(pedidos.filter((p) => p.metodo === 'PATCH').at(-1)?.corpo).toEqual({
+        escrita: { tamanhoPadrao: { tipo: 'gigante' } },
+      }),
+    );
+
+    const campo = screen.getByRole('spinbutton', { name: textos.escrita.palavrasRotulo });
+    expect(campo).toBeDisabled();
+    await userEvent.click(
+      screen.getByRole('radio', { name: new RegExp(textos.escrita.personalizado) }),
+    );
+    await waitFor(() =>
+      expect(pedidos.filter((p) => p.metodo === 'PATCH').at(-1)?.corpo).toEqual({
+        escrita: { tamanhoPadrao: { tipo: 'personalizado', palavras: 4000 } },
+      }),
+    );
+    await waitFor(() => expect(campo).toBeEnabled());
+  });
+});

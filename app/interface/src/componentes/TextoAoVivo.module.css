@@ -1,0 +1,7 @@
+.acompanhar {
+  position: sticky;
+  bottom: var(--esp-5);
+  display: flex;
+  justify-content: center;
+  margin-top: var(--esp-4);
+}

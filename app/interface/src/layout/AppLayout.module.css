@@ -31,3 +31,13 @@
     grid-template-rows: auto 1fr;
   }
 }
+
+.aviso {
+  max-width: 62rem;
+}
+
+.acoesDoAviso {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}

@@ -11,7 +11,7 @@ export interface ResultadoDoPosprocessamento {
 const MARCA_DE_CENA = '* * *';
 
 /** Linhas que só separam cenas: `***`, `* * *`, `---`, `⁂`, `___`, com ou sem espaços. */
-const SEPARADOR_DE_CENA = /^\s*(?:\*\s*\*\s*\*[\s*]*|-{3,}|_{3,}|⁂|\*{3,}|—{3,}|–{3,})\s*$/;
+const SEPARADOR_DE_CENA = /^\s*(?:\*\s*\*\s*\*[\s*]*|-(?:\s*-){2,}|_{3,}|⁂|\*{3,}|—{2,}|–{2,})\s*$/;
 
 /** Frases de abertura em que a IA se apresenta ("Aqui está a cena…"). */
 const ABERTURA_DA_IA =
@@ -154,6 +154,16 @@ export function posprocessar(
     compactadas.push(limpa);
   }
   while (compactadas.length > 0 && compactadas[compactadas.length - 1] === '') compactadas.pop();
+  // Uma cena não começa nem termina com a marca de mudança de cena: ela só existe entre duas cenas.
+  for (const ponta of ['inicio', 'fim'] as const) {
+    for (;;) {
+      const indice = ponta === 'inicio' ? 0 : compactadas.length - 1;
+      const linha = compactadas[indice];
+      if (linha === undefined || (linha !== MARCA_DE_CENA && linha !== '')) break;
+      if (linha === MARCA_DE_CENA) removidos.push(MARCA_DE_CENA);
+      compactadas.splice(indice, 1);
+    }
+  }
   let texto = compactadas.join('\n');
 
   // Marca de cena sempre com linhas em branco em volta (no começo ou fim do texto, não vale)

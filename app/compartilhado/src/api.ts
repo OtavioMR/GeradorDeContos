@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
+import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
 import { Historia, PassoDoNovoConto } from './esquemas/historia.ts';
 import { Cota, DiagnosticoDoProvedor } from './esquemas/ia.ts';
 import { RegraRapida } from './esquemas/regras.ts';
@@ -174,6 +175,11 @@ export const MudancaDeHistoria = z
     personagensSimples: z.array(z.object({ nome: z.string(), descricao: z.string() })),
     tamanho: Tamanho,
     ia: z.partialRecord(GrupoDeTarefa, IdDoModelo),
+    /** "Continuar de onde parei": o capítulo e a posição de leitura (0 a 1). */
+    ultimaLeitura: z.object({
+      capitulo: z.number().int().positive(),
+      posicao: z.number().min(0).max(1),
+    }),
     rascunhoDoPassoAPasso: z
       .object({ passo: PassoDoNovoConto, iaCriaPersonagens: z.boolean().optional() })
       .nullable(),
@@ -184,3 +190,54 @@ export type MudancaDeHistoria = z.infer<typeof MudancaDeHistoria>;
 /** `PATCH /api/historias/:id/escolhas`: por campo; `null` volta o campo ao começo ("A IA decide"). */
 export const MudancaDeEscolhas = z.record(z.string(), Escolha.nullable());
 export type MudancaDeEscolhas = z.infer<typeof MudancaDeEscolhas>;
+
+/** `GET /api/historias/:id/capitulos` */
+export const RespostaDeCapitulos = z.array(CapituloInfo);
+
+/**
+ * `GET /api/historias/:id/capitulos/:n`: o que a tela de escrita e leitura precisa. `capitulo` é
+ * vazio antes de qualquer texto; `trabalhoId` é o último trabalho que escreveu (ou planejou) este
+ * capítulo, se ainda estiver na lista.
+ */
+export const RespostaDeCapitulo = z.object({
+  capitulo: CapituloInfo.nullable(),
+  texto: z.string(),
+  plano: PlanoDeCenas.nullable(),
+  trabalhoId: Id.nullable(),
+});
+export type RespostaDeCapitulo = z.infer<typeof RespostaDeCapitulo>;
+
+/** `POST /api/historias/:id/capitulos/:n/escrever` */
+export const PedidoDeEscrita = z.object({
+  /** "Neste capítulo eu quero..." */
+  pedido: z.string().trim().max(2000).optional(),
+  tamanho: Tamanho.optional(),
+  /** A IA escolhida para escrever (senão, a padrão da história ou da configuração). */
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeEscrita = z.infer<typeof PedidoDeEscrita>;
+
+/** `POST /api/historias/:id/capitulos/:n/plano`: só o plano de cenas, sem escrever. */
+export const PedidoDePlano = z.object({
+  tamanho: Tamanho.optional(),
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDePlano = z.infer<typeof PedidoDePlano>;
+
+/** `PUT /api/historias/:id/capitulos/:n/plano`: o texto das cenas que eu mudei. */
+export const EdicaoDoPlano = z.object({
+  cenas: z.array(
+    z.object({
+      numero: z.number().int().positive(),
+      objetivo: z.string().trim().min(1).max(1000).optional(),
+      local: z.string().trim().min(1).max(300).optional(),
+      momento: z.string().trim().min(1).max(300).optional(),
+      avancoEmocional: z.string().trim().min(1).max(600).optional(),
+    }),
+  ),
+});
+export type EdicaoDoPlano = z.infer<typeof EdicaoDoPlano>;
+
+/** `POST /api/historias/:id/capitulos/:n/continuar`: retoma um capítulo incompleto. */
+export const PedidoParaContinuar = z.object({ modelo: IdDoModelo.optional() });
+export type PedidoParaContinuar = z.infer<typeof PedidoParaContinuar>;

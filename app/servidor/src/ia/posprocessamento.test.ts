@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   contarPalavras,
@@ -100,5 +102,65 @@ describe('contarPalavras', () => {
   });
   it('travessão, marca de cena e pontuação não contam', () => {
     expect(contarPalavras('— \n\n* * *\n\n...')).toBe(0);
+  });
+});
+
+/** Textos reais das IAs (planejamento/amostras/textos): o pós-processamento não pode estragar prosa boa. */
+const AMOSTRAS = join(import.meta.dirname, '../../../../planejamento/amostras/textos');
+const lerAmostra = (nome: string) =>
+  readFileSync(join(AMOSTRAS, nome), 'utf8')
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .filter((linha) => !linha.startsWith('#') && !linha.startsWith('>'))
+    .join('\n')
+    .trim();
+
+describe('posprocessar com textos reais', () => {
+  it.each([
+    'claude_sonnet_capitulo_gigante.md',
+    'claude_sonnet_abertura.md',
+    'gemini_carbon_abertura.md',
+  ])('não muda nem uma palavra de %s (só ajusta espaços e marcas de cena)', (nome) => {
+    const original = lerAmostra(nome);
+    const { texto, removidos } = posprocessar(original);
+    expect(removidos).toEqual([]);
+    expect(contarPalavras(texto)).toBe(contarPalavras(original));
+    // Depois de limpo, não há três quebras de linha seguidas nem espaço no fim das linhas
+    expect(texto).not.toMatch(/\n{3,}/);
+    expect(texto).not.toMatch(/[ \t]\n/);
+  });
+
+  it('com a fala da IA em volta e travessões trocados por hífen, volta ao texto original', () => {
+    const original = lerAmostra('claude_sonnet_abertura.md');
+    const estragado = `Claro! Aqui está a abertura que você pediu:\n\n---\n\n${original
+      .replace(/^— /gm, '- ')
+      .replace(
+        /\n\n/g,
+        '\n\n\n',
+      )}\n\n---\n\nEspero que tenha gostado! Posso ajustar o tom se quiser.`;
+    expect(posprocessar(estragado).texto).toBe(posprocessar(original).texto);
+  });
+});
+
+describe('posprocessar: variações de mudança de cena em prosa real', () => {
+  const cena1 = lerAmostra('claude_sonnet_abertura.md').split('\n\n').slice(0, 3).join('\n\n');
+  const cena2 = lerAmostra('gemini_carbon_abertura.md').split('\n\n').slice(0, 3).join('\n\n');
+
+  it.each(['***', '* * *', '* * * *', '---', '- - -', '⁂', '___', '  ***  ', '——'])(
+    'a marca "%s" entre duas cenas vira * * *',
+    (marca) => {
+      const { texto } = posprocessar(`${cena1}\n\n${marca}\n\n${cena2}`);
+      expect(texto).toBe(`${cena1}\n\n* * *\n\n${cena2}`);
+    },
+  );
+
+  it('a marca colada no texto (sem linha em branco) também é acertada', () => {
+    expect(posprocessar(`${cena1}\n***\n${cena2}`).texto).toBe(`${cena1}\n\n* * *\n\n${cena2}`);
+  });
+
+  it('uma cena que a IA começa com a marca de cena não fica com a marca solta no começo', () => {
+    const { texto } = posprocessar(`* * *\n\n${cena2}`);
+    expect(texto.startsWith('* * *')).toBe(false);
   });
 });

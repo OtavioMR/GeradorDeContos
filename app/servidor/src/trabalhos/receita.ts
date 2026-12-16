@@ -29,6 +29,8 @@ export interface PedidoDoPasso {
   validar?: (valor: unknown) => void;
   /** Este passo é prosa e passa pelo pós-processamento. */
   prosa: boolean;
+  /** O texto que vem logo antes (a cena anterior): se a IA o repetir no começo, o app corta. */
+  sobreposicaoCom?: string;
 }
 
 /** Uma receita: a sequência de passos de um tipo de trabalho (02_arquitetura.md, seção 8.1). */
@@ -37,4 +39,10 @@ export interface DefinicaoDeReceita {
   pedido(contexto: ContextoDoPasso): Promise<PedidoDoPasso>;
   /** Uma frase para o aviso de "pronto" (notificação e Atividade). */
   resumo?(trabalho: Trabalho, textos: ReadonlyMap<number, string>): string;
+  /**
+   * Chamado depois de cada passo que termina e sempre que o trabalho muda de estado (pausa,
+   * cancelamento, falha, fim). É onde a receita guarda o que o trabalho produziu até aqui, para
+   * nada ficar só na pasta de trabalhos.
+   */
+  aoMudar?(trabalho: Trabalho, textos: ReadonlyMap<number, string>): Promise<void>;
 }

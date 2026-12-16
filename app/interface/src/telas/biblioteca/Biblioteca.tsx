@@ -23,7 +23,12 @@ function Linha({ historia }: { historia: Historia }) {
           <p className={estilos.situacao}>
             {pronto ? t.planejamentoPronto : t.planejando(numero, PASSOS_DO_NOVO_CONTO.length)}
           </p>
-        ) : null}
+        ) : (
+          <p className={estilos.situacao}>
+            {historia.progresso.palavras > 0 ? `${t.palavras(historia.progresso.palavras)}. ` : ''}
+            {historia.situacao === 'escrevendo' ? t.escrevendo : ''}
+          </p>
+        )}
       </div>
       {passo ? (
         <Link className={estilos.continuar} to={`/nova/conto/${historia.id}`}>
@@ -32,7 +37,14 @@ function Linha({ historia }: { historia: Historia }) {
             {textos.geral.doisPontos(historia.titulo.trim() || t.semTitulo)}
           </span>
         </Link>
-      ) : null}
+      ) : (
+        <Link className={estilos.continuar} to={`/historia/${historia.id}`}>
+          {historia.progresso.capitulosEscritos > 0 ? t.ler : t.continuarLendo}
+          <span className="soParaLeitorDeTela">
+            {textos.geral.doisPontos(historia.titulo.trim() || t.semTitulo)}
+          </span>
+        </Link>
+      )}
     </li>
   );
 }

@@ -8,6 +8,7 @@ import {
   type Escolha,
   type MudancaDeEscolhas,
   type MudancaDeHistoria,
+  type Tamanho,
 } from '@gc/compartilhado';
 import { atualizarJson, gravarJson, lerJson, type OpcoesDoArmazem } from '../armazem/json.ts';
 import type { Caminhos } from '../armazem/pasta.ts';
@@ -91,7 +92,7 @@ export async function listarHistorias(
 /** Começa um conto em planejamento: tudo "A IA decide", tamanho normal, no passo da premissa. */
 export async function criarHistoria(
   caminhos: Caminhos,
-  entrada: { titulo?: string } = {},
+  entrada: { titulo?: string; tamanho?: Tamanho } = {},
 ): Promise<Historia> {
   const id = novoIdDeHistoria();
   const agora = new Date().toISOString();
@@ -111,7 +112,7 @@ export async function criarHistoria(
     personagensSimples: [],
     elenco: [],
     acontecimentos: [],
-    tamanho: TAMANHO_PADRAO,
+    tamanho: entrada.tamanho ?? TAMANHO_PADRAO,
     biblia: { existe: false, aprovada: false },
     progresso: { capitulosEscritos: 0, palavras: 0 },
     rascunhoDoPassoAPasso: { passo: 'premissa' },
@@ -137,6 +138,15 @@ async function mudar(
     (atual) => ({ ...transformar(atual), alteradaEm: new Date().toISOString() }),
     opcoesDeLeitura(),
   );
+}
+
+/** Mudança feita pelo servidor (a escrita atualiza situação e progresso). */
+export function atualizarHistoria(
+  caminhos: Caminhos,
+  id: string,
+  transformar: (atual: Historia) => Historia,
+): Promise<Historia> {
+  return mudar(caminhos, id, transformar);
 }
 
 /** Aplica só o que veio. `rascunhoDoPassoAPasso: null` encerra o planejamento. */

@@ -317,6 +317,8 @@ export class FilaDeTrabalhos {
       if (passo.estado === 'rodando') passo.estado = estado === 'falhou' ? 'falhou' : 'pendente';
     }
     await this.salvar(proximo);
+    // O resultado (o capítulo) é guardado antes de o estado final aparecer para quem pergunta.
+    await this.guardarResultado(proximo);
 
     trabalho.estado = proximo.estado;
     if (proximo.terminadoEm) trabalho.terminadoEm = proximo.terminadoEm;
@@ -328,6 +330,24 @@ export class FilaDeTrabalhos {
     if (erro) this.emitirNoTrabalho(trabalho.id, 'erro', erro);
     if (estado === 'cancelado' || estado === 'pausado' || estado === 'falhou') {
       this.emitirNoTrabalho(trabalho.id, 'fim', { estado });
+    }
+  }
+
+  /** Deixa a receita guardar o que o trabalho já produziu (o capítulo, por exemplo). */
+  private async guardarResultado(trabalho: Trabalho): Promise<void> {
+    const receita = this.opcoes.receitas[trabalho.receita];
+    if (!receita?.aoMudar) return;
+    const textos = new Map<number, string>();
+    for (const passo of trabalho.passos) {
+      textos.set(passo.numero, await this.textoDoPasso(trabalho.id, passo.numero));
+    }
+    try {
+      await receita.aoMudar(trabalho, textos);
+    } catch (erro) {
+      this.opcoes.log?.warn(
+        { trabalho: trabalho.id, erro: String(erro) },
+        'não consegui guardar o resultado do trabalho',
+      );
     }
   }
 
@@ -356,8 +376,6 @@ export class FilaDeTrabalhos {
     delete passo.fim;
     await this.salvar(trabalho);
     this.avisar(trabalho);
-    this.emitirNoTrabalho(trabalho.id, 'passo', { numero: passo.numero, rotulo: passo.rotulo });
-
     let sobrecargas = 0;
     let vaziasOuInvalidas = 0;
     let cortes = 0;
@@ -369,6 +387,13 @@ export class FilaDeTrabalhos {
       // Uma execução interrompida volta pela tarefa `continuar` e a prosa já escrita fica como está.
       const retomando = parcial.trim() !== '' && pedido.tarefa === 'continuar';
       if (!retomando && parcial !== '') parcial = '';
+
+      // A tela começa (ou recomeça) este passo do texto que já vale: o que foi retomado, ou nada.
+      this.emitirNoTrabalho(trabalho.id, 'passo', {
+        numero: passo.numero,
+        rotulo: passo.rotulo,
+        texto: retomando ? ultimaFraseCompleta(parcial) : '',
+      });
 
       const idDoModelo = this.modeloDoPasso(trabalho, passo.tarefa, config);
       const modelo = modeloPorId(idDoModelo);
@@ -611,7 +636,10 @@ export class FilaDeTrabalhos {
     let texto =
       resposta.estruturado !== undefined ? JSON.stringify(resposta.estruturado) : resposta.texto;
     if (pedido.prosa) {
-      const { texto: limpo, removidos } = posprocessar(texto, base ? { anterior: base } : {});
+      const { texto: limpo, removidos } = posprocessar(
+        texto,
+        base || pedido.sobreposicaoCom ? { anterior: base || pedido.sobreposicaoCom } : {},
+      );
       if (removidos.length > 0) {
         this.opcoes.log?.info(
           { trabalho: trabalho.id, passo: passo.numero, removidos },
@@ -664,9 +692,11 @@ export class FilaDeTrabalhos {
         : {}),
     }).catch(() => undefined);
 
+    await this.guardarResultado(trabalho);
     this.emitirNoTrabalho(trabalho.id, 'passo-concluido', {
       numero: passo.numero,
       palavras: passo.palavras,
+      ...(resposta.estruturado === undefined ? { texto: completo } : {}),
       tokens: resposta.tokens,
       segundos: resposta.segundos,
     });

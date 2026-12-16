@@ -14,6 +14,7 @@ import type { Contexto } from '../servidor.ts';
 import { ErroDeEstado } from '../trabalhos/fila.ts';
 import {
   ErroDePedidoDeTarefa,
+  TAREFAS_DO_PLANEJAMENTO,
   prepararTarefaEstruturada,
 } from '../trabalhos/receitas/tarefasEstruturadas.ts';
 
@@ -42,7 +43,8 @@ export function rotasDeTrabalhos(app: FastifyInstance, contexto: Contexto): void
     const { tarefa, historiaId, capitulo, parametros } = pedido.data;
 
     // Cada tarefa chega com o marco dela; antes disso não há modelo de pedido.
-    if (!tarefaTemModelo(tarefa) || tarefa === 'continuar') {
+    const dePedidoDireto = tarefa === 'testar_ia' || TAREFAS_DO_PLANEJAMENTO.includes(tarefa);
+    if (!tarefaTemModelo(tarefa) || !dePedidoDireto) {
       throw new ErroHttp(400, 'TAREFA_INDISPONIVEL', 'Essa tarefa ainda não está disponível.');
     }
     const modelo = parametros.modelo;

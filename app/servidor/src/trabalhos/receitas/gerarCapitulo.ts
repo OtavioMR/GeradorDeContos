@@ -1,0 +1,310 @@
+import { z } from 'zod';
+import {
+  TAMANHOS,
+  Tamanho,
+  cenasDoTamanho,
+  esquemaDoPlano,
+  modeloPorId,
+  palavrasAlvoDoTamanho,
+  type PlanoDeCenas,
+  type Trabalho,
+} from '@gc/compartilhado';
+import type { Caminhos } from '../../armazem/pasta.ts';
+import {
+  MARCA_DE_CENA,
+  contarCenas,
+  gravarPlano,
+  lerPlano,
+  salvarCapitulo,
+} from '../../dominio/capitulos.ts';
+import { atualizarHistoria, lerHistoria } from '../../dominio/historias.ts';
+import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
+import { esquemaParaIA } from '../../ia/esquemas.ts';
+import { contarPalavras, ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
+import { alvoDaCena, formatarPlano, nomeDoFinal } from '../../pedidos/capitulo.ts';
+import { formatarHistoria } from '../../pedidos/historia.ts';
+import { montarPedido } from '../../pedidos/montador.ts';
+import type { DefinicaoDeReceita, PassoPlanejado } from '../receita.ts';
+
+/** O que a rota guarda nos parâmetros do trabalho que escreve um capítulo. */
+export const ParametrosDaEscrita = z.object({
+  tamanho: Tamanho,
+  pedido: z.string().optional(),
+  /** Só o plano de cenas, sem escrever (o botão "Ver o plano de cenas antes"). */
+  soPlano: z.boolean().optional(),
+  /** Gera o plano primeiro (não havia um que servisse). */
+  fazerPlano: z.boolean().optional(),
+  /** O texto que o capítulo já tinha, quando o trabalho continua um capítulo incompleto. */
+  textoInicial: z.string().optional(),
+  /** "Acrescentar uma cena": uma cena a mais no fim de um capítulo que ficou curto. */
+  cenaExtra: z.boolean().optional(),
+});
+export type ParametrosDaEscrita = z.infer<typeof ParametrosDaEscrita>;
+
+const SEPARADOR = `\n\n${MARCA_DE_CENA}\n\n`;
+
+const lerParametros = (trabalho: Trabalho): ParametrosDaEscrita =>
+  ParametrosDaEscrita.parse(trabalho.parametros);
+
+/** Quantas cenas o plano tem: o tamanho decide (o curto tem 2 cenas, escritas numa chamada só). */
+export const cenasDoPlano = (tamanho: Tamanho): number => cenasDoTamanho(tamanho);
+
+const ehCurto = (tamanho: Tamanho) => tamanho.tipo === 'curto';
+
+function cenasEscritasNoTexto(texto: string | undefined): number {
+  return texto ? contarCenas(texto) : 0;
+}
+
+/** Os passos de escrita das cenas que faltam. */
+function passosDeEscrita(p: ParametrosDaEscrita): PassoPlanejado[] {
+  if (p.cenaExtra) return [{ rotulo: 'Cena extra', tarefa: 'escrever_cena' }];
+  if (ehCurto(p.tamanho)) {
+    return [{ rotulo: 'Escrevendo o capítulo', tarefa: 'escrever_capitulo_curto' }];
+  }
+  const total = cenasDoPlano(p.tamanho);
+  const prontas = Math.min(cenasEscritasNoTexto(p.textoInicial), total - 1);
+  const passos: PassoPlanejado[] = [];
+  for (let cena = prontas + 1; cena <= total; cena++) {
+    passos.push({ rotulo: `Cena ${cena} de ${total}`, tarefa: 'escrever_cena' });
+  }
+  return passos;
+}
+
+/** `gerar_capitulo` e `continuar_capitulo` (04_ia.md, seções 8 e 11.2). */
+export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
+  return {
+    passos(trabalho) {
+      const p = lerParametros(trabalho);
+      const passos: PassoPlanejado[] = [];
+      if (p.fazerPlano || p.soPlano) {
+        passos.push({ rotulo: 'Planejando as cenas', tarefa: 'plano_de_cenas' });
+      }
+      if (!p.soPlano) passos.push(...passosDeEscrita(p));
+      return passos;
+    },
+
+    async pedido({ trabalho, passo, anteriores, parcial }) {
+      const p = lerParametros(trabalho);
+      const capitulo = trabalho.capitulo ?? 1;
+      const historiaId = trabalho.historiaId ?? '';
+      const [guia, regras, historia, plano] = await Promise.all([
+        lerGuia(caminhos),
+        lerRegras(caminhos),
+        lerHistoria(caminhos, historiaId),
+        lerPlano(caminhos, historiaId, capitulo),
+      ]);
+      const meta = palavrasAlvoDoTamanho(p.tamanho);
+      const total = cenasDoPlano(p.tamanho);
+      const base = { guia, regras, historia: formatarHistoria(historia) };
+
+      if (passo.tarefa === 'plano_de_cenas') {
+        const esquema = esquemaDoPlano(total);
+        const pedido = await montarPedido({
+          ...base,
+          tarefa: 'plano_de_cenas',
+          dados: {
+            capitulo,
+            cenas: total,
+            palavras: meta,
+            ...(p.pedido ? { pedidoPontual: p.pedido } : {}),
+          },
+        });
+        return {
+          tarefa: 'plano_de_cenas',
+          sistema: pedido.sistema,
+          mensagem: pedido.mensagem,
+          prosa: false,
+          esquema: esquemaParaIA(esquema),
+          validar: (valor) => {
+            esquema.parse(valor);
+          },
+        };
+      }
+
+      if (!plano) throw new Error('O capítulo não tem plano de cenas.');
+      const tipoDeFinal = nomeDoFinal(plano.final.tipo);
+      const dadosComuns = {
+        capitulo,
+        tipoDeFinal,
+        descricaoDoFinal: plano.final.descricao,
+        ...(p.pedido ? { pedidoPontual: p.pedido } : {}),
+      };
+
+      if (passo.tarefa === 'escrever_capitulo_curto') {
+        const pedido = await montarPedido({
+          ...base,
+          tarefa: 'escrever_capitulo_curto',
+          plano: formatarPlano(plano),
+          dados: {
+            ...dadosComuns,
+            palavras: meta,
+            minimo: TAMANHOS.curto.minimo,
+            maximo: TAMANHOS.curto.maximo,
+          },
+        });
+        return {
+          tarefa: 'escrever_capitulo_curto',
+          sistema: pedido.sistema,
+          mensagem: pedido.mensagem,
+          prosa: true,
+          palavrasAlvo: meta,
+        };
+      }
+
+      // Uma cena: o que as cenas anteriores já escreveram vai em <texto_ja_escrito>.
+      const cenasDesteTrabalho = trabalho.passos.filter((item) => item.tarefa === 'escrever_cena');
+      const prontasAntes = p.cenaExtra
+        ? total
+        : Math.min(cenasEscritasNoTexto(p.textoInicial), total - 1);
+      const numero =
+        prontasAntes + cenasDesteTrabalho.findIndex((item) => item.numero === passo.numero) + 1;
+      const cena = p.cenaExtra
+        ? {
+            objetivo:
+              'Acrescente uma cena que aprofunde o que acabou de acontecer, com ação, diálogo e detalhes que importam, e leve o capítulo ao seu final',
+            local: 'o mesmo lugar ou um próximo',
+            momento: 'logo depois da cena anterior',
+            personagens: plano.cenas.at(-1)?.personagens ?? [],
+            avancoEmocional: 'o que as cenas anteriores deixaram em aberto',
+          }
+        : (plano.cenas.find((item) => item.numero === numero) ?? plano.cenas[numero - 1]);
+      if (!cena) throw new Error(`O plano não tem a cena ${numero}.`);
+      const totalDeCenas = p.cenaExtra ? total + 1 : total;
+
+      const escritas: string[] = [];
+      if (p.textoInicial?.trim()) escritas.push(p.textoInicial.trim());
+      for (const anterior of cenasDesteTrabalho) {
+        if (anterior.numero >= passo.numero) break;
+        const texto = anteriores.get(anterior.numero)?.trim();
+        if (texto) escritas.push(texto);
+      }
+      const jaEscrito = escritas.join(SEPARADOR);
+      const retomando = parcial.trim() !== '';
+      const alvo = alvoDaCena(meta, contarPalavras(jaEscrito), totalDeCenas - numero + 1);
+      const faltam = retomando ? Math.max(300, alvo - contarPalavras(parcial)) : alvo;
+
+      const pedido = await montarPedido({
+        ...base,
+        tarefa: retomando ? 'continuar' : 'escrever_cena',
+        plano: formatarPlano(plano, numero),
+        textoJaEscrito: retomando
+          ? `${jaEscrito ? `${jaEscrito}${SEPARADOR}` : ''}${ultimaFraseCompleta(parcial)}`
+          : jaEscrito,
+        dados: {
+          ...dadosComuns,
+          cena: numero,
+          total: totalDeCenas,
+          proxima: numero + 1,
+          ultima: numero === totalDeCenas,
+          objetivo: cena.objetivo,
+          local: cena.local,
+          momento: cena.momento,
+          personagens: cena.personagens.join(', ') || 'a definir',
+          avancoEmocional: cena.avancoEmocional,
+          palavras: retomando ? faltam : alvo,
+          minimo: Math.round(alvo * 0.85),
+          maximo: Math.round(alvo * 1.15),
+          temTextoAnterior: jaEscrito !== '',
+        },
+      });
+      return {
+        tarefa: retomando ? 'continuar' : 'escrever_cena',
+        sistema: pedido.sistema,
+        mensagem: pedido.mensagem,
+        prosa: true,
+        palavrasAlvo: faltam,
+        ...(jaEscrito && !retomando ? { sobreposicaoCom: jaEscrito } : {}),
+      };
+    },
+
+    resumo(trabalho, textos) {
+      const p = lerParametros(trabalho);
+      const capitulo = trabalho.capitulo ?? 1;
+      if (p.soPlano) return `O plano do capítulo ${capitulo} ficou pronto`;
+      let palavras = 0;
+      for (const passo of trabalho.passos) {
+        if (passo.tarefa !== 'plano_de_cenas')
+          palavras += contarPalavras(textos.get(passo.numero) ?? '');
+      }
+      return `O capítulo ${capitulo} ficou pronto (${palavras.toLocaleString('pt-BR')} palavras)`;
+    },
+
+    async aoMudar(trabalho, textos) {
+      const p = lerParametros(trabalho);
+      const capitulo = trabalho.capitulo ?? 1;
+      const historiaId = trabalho.historiaId;
+      if (!historiaId) return;
+      const total = cenasDoPlano(p.tamanho);
+
+      // 1. O plano de cenas, assim que o passo termina.
+      const passoDoPlano = trabalho.passos.find((passo) => passo.tarefa === 'plano_de_cenas');
+      if (passoDoPlano?.estado === 'concluido' && passoDoPlano.fim) {
+        const existente = await lerPlano(caminhos, historiaId, capitulo);
+        if (existente?.geradoEm !== passoDoPlano.fim) {
+          const bruto: unknown = JSON.parse(textos.get(passoDoPlano.numero) ?? 'null');
+          const lido = esquemaDoPlano(total).parse(bruto);
+          const alvo = Math.round(palavrasAlvoDoTamanho(p.tamanho) / total);
+          const plano: PlanoDeCenas = {
+            formato: 1,
+            capitulo,
+            titulo: lido.titulo,
+            geradoEm: passoDoPlano.fim,
+            aprovado: false,
+            cenas: lido.cenas.map((cena, indice) => ({
+              ...cena,
+              numero: indice + 1,
+              palavrasAlvo: alvo,
+            })),
+            final: lido.final,
+          };
+          await gravarPlano(caminhos, historiaId, plano);
+        }
+      }
+      if (p.soPlano) return;
+
+      // 2. O texto do capítulo: as cenas prontas e a que está pela metade.
+      const partes: string[] = [];
+      if (p.textoInicial?.trim()) partes.push(p.textoInicial.trim());
+      let cenasDoTrabalho = 0;
+      for (const passo of trabalho.passos) {
+        if (passo.tarefa === 'plano_de_cenas') continue;
+        const texto = (textos.get(passo.numero) ?? '').trim();
+        if (texto === '') continue;
+        partes.push(texto);
+        cenasDoTrabalho += passo.tarefa === 'escrever_capitulo_curto' ? total : 1;
+      }
+      if (partes.length === 0) return;
+      const corpo = partes.join(SEPARADOR);
+
+      const plano = await lerPlano(caminhos, historiaId, capitulo);
+      const historia = await lerHistoria(caminhos, historiaId);
+      const terminou = trabalho.estado === 'concluido';
+      const passoDeEscrita = [...trabalho.passos].reverse().find((passo) => passo.modelo);
+      const modelo = passoDeEscrita?.modelo ? modeloPorId(passoDeEscrita.modelo) : undefined;
+      const info = await salvarCapitulo(caminhos, historiaId, capitulo, {
+        titulo: plano?.titulo ?? historia.titulo,
+        corpo,
+        situacao: terminou ? 'pronto' : 'incompleto',
+        trabalho: trabalho.id,
+        motivo: p.textoInicial ? 'continuado' : 'gerado',
+        ...(modelo ? { ia: { provedor: modelo.provedor, modelo: modelo.id } } : {}),
+        tamanho: p.tamanho,
+        ...(p.pedido ? { pedido: p.pedido } : {}),
+        cenas: (p.textoInicial ? cenasEscritasNoTexto(p.textoInicial) : 0) + cenasDoTrabalho,
+      });
+
+      // 3. A história: o progresso e, se ainda não tinha, o título do capítulo.
+      await atualizarHistoria(caminhos, historiaId, (atual) => ({
+        ...atual,
+        ...(atual.titulo.trim() === '' && plano?.titulo ? { titulo: plano.titulo } : {}),
+        situacao: terminou && atual.tipo === 'conto' ? 'concluida' : 'escrevendo',
+        progresso: {
+          capitulosEscritos: terminou
+            ? Math.max(atual.progresso.capitulosEscritos, capitulo)
+            : atual.progresso.capitulosEscritos,
+          palavras: info.palavras,
+        },
+      }));
+    },
+  };
+}

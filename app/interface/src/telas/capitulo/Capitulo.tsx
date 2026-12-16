@@ -1,0 +1,342 @@
+import {
+  TAMANHOS,
+  cenasDoTamanho,
+  modeloPorId,
+  palavrasAlvoDoTamanho,
+  type CapituloInfo,
+  type Historia,
+  type RespostaDeCapitulo,
+  type Trabalho,
+} from '@gc/compartilhado';
+import { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router';
+import { Botao } from '../../componentes/Botao.tsx';
+import { Faixa } from '../../componentes/Faixa.tsx';
+import { Leitor } from '../../componentes/Leitor.tsx';
+import { TextoAoVivo } from '../../componentes/TextoAoVivo.tsx';
+import {
+  guardarPosicaoDeLeitura,
+  montarTextoDoTrabalho,
+  useAcoesDoCapitulo,
+  useCapitulo,
+  useTextosDoTrabalho,
+} from '../../dados/capitulos.ts';
+import { useAcaoDeTrabalho, useTrabalhos } from '../../dados/consultas.ts';
+import { useHistoria } from '../../dados/historias.ts';
+import { textos } from '../../textos/pt-BR.ts';
+import { formatarDia } from '../../utilidades/formatar.ts';
+import { NaoEncontrada } from '../naoEncontrada/NaoEncontrada.tsx';
+import { AntesDeEscrever } from './AntesDeEscrever.tsx';
+import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
+import { useAvisoDeCapituloPronto } from './avisos.ts';
+import estilos from './Capitulo.module.css';
+
+const t = textos.capitulo;
+const ATIVOS = new Set(['na_fila', 'rodando', 'aguardando_decisao']);
+const PARADOS = new Set(['pausado', 'interrompido', 'falhou', 'cancelado']);
+
+/** Por que o capítulo parou, em palavras (05_interface.md, seção 9.4). */
+function motivoDaParada(trabalho: Trabalho | undefined): string {
+  const m = t.incompleto.motivos;
+  if (!trabalho) return m.generico;
+  if (trabalho.estado === 'falhou') {
+    const codigo = trabalho.erro?.codigo;
+    const mensagens = textos.erros.ia as Record<string, string>;
+    return (codigo && mensagens[codigo]) || m.falhou;
+  }
+  const porEstado: Record<string, string> = {
+    cancelado: m.cancelado,
+    pausado: m.pausado,
+    interrompido: m.interrompido,
+  };
+  return porEstado[trabalho.estado] ?? m.generico;
+}
+
+function nomeDaIa(info: CapituloInfo): string | undefined {
+  const modelo = info.versoes.find((versao) => versao.numero === info.versaoAtual)?.ia?.modelo;
+  return modelo ? (modeloPorId(modelo)?.nome ?? modelo) : undefined;
+}
+
+const chaveDeDeixarAssim = (historia: string, numero: number, versao: number) =>
+  `gc:deixou-assim:${historia}:${numero}:${versao}`;
+
+/** O capítulo abaixo do mínimo do tamanho (85%, 04_ia.md seção 11.2): pergunta se acrescenta uma cena. */
+function FaixaDeCapituloCurto({
+  historia,
+  info,
+  numero,
+}: {
+  historia: Historia;
+  info: CapituloInfo;
+  numero: number;
+}) {
+  const acoes = useAcoesDoCapitulo(historia.id, numero);
+  const chave = chaveDeDeixarAssim(historia.id, numero, info.versaoAtual);
+  const [dispensada, setDispensada] = useState(() => localStorage.getItem(chave) === '1');
+  const tamanho = info.tamanho ?? historia.tamanho;
+  if (dispensada || info.situacao !== 'pronto' || tamanho.tipo === 'curto') return null;
+  const minimo =
+    tamanho.tipo === 'personalizado'
+      ? palavrasAlvoDoTamanho(tamanho)
+      : TAMANHOS[tamanho.tipo].minimo;
+  if (info.palavras >= minimo * 0.85) return null;
+  const nome =
+    tamanho.tipo === 'personalizado'
+      ? textos.novoConto.tamanho.personalizado
+      : TAMANHOS[tamanho.tipo].rotulo;
+  return (
+    <Faixa titulo={t.lendo.curtoTitulo(info.palavras, nome.toLocaleLowerCase('pt-BR'))}>
+      <span className={estilos.acoesDaFaixa}>
+        <Botao ocupado={acoes.continuar.isPending} onClick={() => acoes.continuar.mutate({})}>
+          {acoes.continuar.isPending ? t.lendo.acrescentando : t.lendo.acrescentar}
+        </Botao>
+        <Botao
+          variante="discreto"
+          onClick={() => {
+            localStorage.setItem(chave, '1');
+            setDispensada(true);
+          }}
+        >
+          {t.lendo.deixarAssim}
+        </Botao>
+      </span>
+    </Faixa>
+  );
+}
+
+/** Guarda a posição de leitura enquanto rolo, e volta a ela ao abrir (para "continuar de onde parei"). */
+function usePosicaoDeLeitura(historia: Historia, numero: number, ligado: boolean): void {
+  const restaurou = useRef(false);
+  useEffect(() => {
+    if (!ligado) return;
+    const guardada = historia.ultimaLeitura;
+    if (!restaurou.current && guardada?.capitulo === numero && guardada.posicao > 0) {
+      const alvo = guardada.posicao * (document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: alvo });
+    }
+    restaurou.current = true;
+
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const guardar = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      if (total <= 0) return;
+      void guardarPosicaoDeLeitura(historia.id, numero, window.scrollY / total).catch(
+        () => undefined,
+      );
+    };
+    const aoRolar = () => {
+      clearTimeout(espera);
+      espera = setTimeout(guardar, 800);
+    };
+    window.addEventListener('scroll', aoRolar, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', aoRolar);
+      clearTimeout(espera);
+    };
+    // Só a história e o capítulo decidem; a posição guardada é lida uma vez, ao abrir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [historia.id, numero, ligado]);
+}
+
+function Corpo({
+  historia,
+  numero,
+  dados,
+}: {
+  historia: Historia;
+  numero: number;
+  dados: RespostaDeCapitulo;
+}) {
+  const trabalhos = useTrabalhos();
+  const acaoDeTrabalho = useAcaoDeTrabalho();
+  const acoes = useAcoesDoCapitulo(historia.id, numero);
+  const trabalho = trabalhos.data?.find((item) => item.id === dados.trabalhoId);
+  const ativo = trabalho !== undefined && ATIVOS.has(trabalho.estado);
+  const soPlano = trabalho?.parametros.soPlano === true;
+  const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano);
+  const info = dados.capitulo;
+
+  // Quando o trabalho muda de estado, o capítulo salvo mudou junto.
+  const estadoAnterior = useRef(trabalho?.estado);
+  const { refetch } = useCapitulo(historia.id, numero);
+  useEffect(() => {
+    if (estadoAnterior.current !== trabalho?.estado) {
+      estadoAnterior.current = trabalho?.estado;
+      void refetch();
+    }
+  }, [trabalho?.estado, refetch]);
+
+  const textoAoVivo =
+    trabalho && ativo && !soPlano ? montarTextoDoTrabalho(trabalho, aoVivo.textos) : '';
+  useAvisoDeCapituloPronto(
+    trabalho && !soPlano ? trabalho : undefined,
+    historia.titulo.trim() || t.semTitulo,
+    info?.palavras ?? 0,
+  );
+
+  const lendo = info?.situacao === 'pronto' && !ativo;
+  usePosicaoDeLeitura(historia, numero, lendo);
+
+  const titulo = dados.plano?.titulo ?? info?.titulo ?? historia.titulo;
+  const nomeDaHistoria = historia.titulo.trim() || t.semTitulo;
+
+  // O cabeçalho é o único h1 da tela.
+  const cabecalho = (
+    <h1 className={estilos.caminho} tabIndex={-1}>
+      {nomeDaHistoria} <span aria-hidden="true">›</span>{' '}
+      <span className={estilos.capituloDoCaminho}>{textos.leitor.capitulo(numero)}</span>
+    </h1>
+  );
+
+  // ---- escrevendo (b)
+  if (trabalho && ativo && !soPlano) {
+    const esperandoDecisao = trabalho.estado === 'aguardando_decisao';
+    const { atual, total } = cenaDoTrabalho(trabalho);
+    const planejando =
+      trabalho.passos.find((p) => p.estado === 'rodando')?.tarefa === 'plano_de_cenas';
+    const anuncio = planejando
+      ? textos.escrevendo.planejando
+      : textos.escrevendo.anuncioDaCena(atual, total);
+    return (
+      <>
+        {cabecalho}
+        <div className={estilos.presa}>
+          <BarraDeEscrita trabalho={trabalho} capitulo={numero} />
+        </div>
+        {esperandoDecisao ? null : (
+          <>
+            {textoAoVivo === '' ? (
+              <p className={estilos.planejando} role="status">
+                {planejando ? textos.escrevendo.planejando : textos.escrevendo.planejandoACena}
+              </p>
+            ) : null}
+            <TextoAoVivo numero={numero} titulo={titulo} texto={textoAoVivo} anuncio={anuncio} />
+          </>
+        )}
+        {esperandoDecisao && textoAoVivo !== '' ? (
+          <Leitor numero={numero} titulo={titulo} texto={textoAoVivo} />
+        ) : null}
+      </>
+    );
+  }
+
+  // ---- incompleto (e): parou no meio, com texto guardado
+  if (info && info.situacao === 'incompleto') {
+    const total = dados.plano?.cenas.length ?? cenasDoTamanho(info.tamanho ?? historia.tamanho);
+    const resumo =
+      info.cenas > 0
+        ? t.incompleto.titulo(Math.min(info.cenas, total), total)
+        : t.incompleto.tituloSemCena;
+    const parado = trabalho && PARADOS.has(trabalho.estado) ? trabalho : undefined;
+    return (
+      <>
+        {cabecalho}
+        <Faixa titulo={`${resumo}: ${motivoDaParada(parado)}.`}>
+          <span className={estilos.acoesDaFaixa}>
+            <span>{t.incompleto.salvo}</span>
+            <Botao
+              variante="principal"
+              ocupado={acoes.continuar.isPending}
+              onClick={() => acoes.continuar.mutate({})}
+            >
+              {acoes.continuar.isPending ? t.incompleto.continuando : t.incompleto.continuar}
+            </Botao>
+          </span>
+        </Faixa>
+        <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+      </>
+    );
+  }
+
+  // ---- lendo (c)
+  if (info && info.situacao !== 'incompleto') {
+    const ia = nomeDaIa(info);
+    const quando = formatarDia(info.versoes.find((v) => v.numero === info.versaoAtual)?.criadaEm);
+    return (
+      <>
+        {cabecalho}
+        <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />
+        <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+        <footer className={estilos.rodapeDaLeitura}>
+          <p>
+            {t.lendo.resumo(info.palavras, info.cenas)}{' '}
+            {ia
+              ? quando
+                ? t.lendo.escritoPor(ia, quando)
+                : t.lendo.escritoPorSemQuando(ia)
+              : null}
+          </p>
+        </footer>
+      </>
+    );
+  }
+
+  // ---- antes de escrever (a): sem texto
+  const parouSemTexto = trabalho && PARADOS.has(trabalho.estado) && !soPlano ? trabalho : undefined;
+  const falhaDoPlano =
+    trabalho && soPlano && trabalho.estado === 'falhou' ? motivoDaParada(trabalho) : undefined;
+  return (
+    <>
+      {cabecalho}
+      {parouSemTexto ? (
+        <Faixa
+          tom="alerta"
+          titulo={`${t.incompleto.tituloSemCena}: ${motivoDaParada(parouSemTexto)}.`}
+        >
+          <span className={estilos.acoesDaFaixa}>
+            <span>{t.incompleto.semTexto}</span>
+            {parouSemTexto.estado !== 'cancelado' ? (
+              <Botao
+                variante="principal"
+                ocupado={acaoDeTrabalho.isPending}
+                onClick={() => acaoDeTrabalho.mutate({ acao: 'continuar', id: parouSemTexto.id })}
+              >
+                {t.incompleto.continuar}
+              </Botao>
+            ) : null}
+          </span>
+        </Faixa>
+      ) : null}
+      <AntesDeEscrever
+        historia={historia}
+        numero={numero}
+        plano={dados.plano}
+        planejando={trabalho !== undefined && ativo && soPlano}
+        falhaDoPlano={falhaDoPlano}
+        aoEscrever={() => undefined}
+      />
+    </>
+  );
+}
+
+/** A tela de escrita e leitura de um capítulo (05_interface.md, seção 6.5). */
+export function Capitulo() {
+  const { id, n } = useParams();
+  const numero = Number(n);
+  const historia = useHistoria(id);
+  const capitulo = useCapitulo(id, numero);
+
+  if (!Number.isInteger(numero) || numero < 1) return <NaoEncontrada />;
+  if (historia.isError || capitulo.isError) {
+    const naoAchou = [historia.error, capitulo.error].some(
+      (erro) => (erro as { status?: number } | null)?.status === 404,
+    );
+    return (
+      <div className={estilos.tela}>
+        <Faixa tom="erro" titulo={naoAchou ? t.naoEncontrado : t.erroAoCarregar} />
+      </div>
+    );
+  }
+  if (!historia.data || !capitulo.data) {
+    return (
+      <div className={estilos.tela} aria-busy="true">
+        <p className={estilos.dica}>{t.carregando}</p>
+      </div>
+    );
+  }
+  return (
+    <div className={estilos.tela}>
+      <Corpo historia={historia.data} numero={numero} dados={capitulo.data} />
+    </div>
+  );
+}

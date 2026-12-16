@@ -10,10 +10,12 @@ import { RegistroDeIAs } from './ia/registro.ts';
 import type { OpcoesDoFalso } from './ia/falso.ts';
 import type { ProvedorDeIA } from './ia/provedor.ts';
 import { FilaDeTrabalhos } from './trabalhos/fila.ts';
+import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
 import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutomatico.ts';
 import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
+import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
 import { rotasDeGosto } from './rotas/gosto.ts';
@@ -93,7 +95,11 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
     caminhos: opcoes.caminhos,
     registro: ia,
     config,
-    receitas: { tarefa_rapida: receitaTarefaRapida(opcoes.caminhos) },
+    receitas: {
+      tarefa_rapida: receitaTarefaRapida(opcoes.caminhos),
+      gerar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
+      continuar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
+    },
     emitir: (evento, dados) => eventos.emitir(evento, dados),
     log: {
       info: (dados, mensagem) => app.log.info(dados, mensagem),
@@ -140,6 +146,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeGosto(app, contexto);
   rotasDeHistorias(app, contexto);
   rotasDeIA(app, contexto);
+  rotasDeCapitulos(app, contexto);
   rotasDeTrabalhos(app, contexto);
 
   if (opcoes.pastaDaInterface) {

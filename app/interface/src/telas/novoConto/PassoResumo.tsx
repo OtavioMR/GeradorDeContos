@@ -8,11 +8,12 @@ import {
   type Campo,
 } from '@gc/compartilhado';
 import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
+import { chamar } from '../../dados/cliente.ts';
 import { useConfig } from '../../dados/consultas.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import estilos from './NovoConto.module.css';
@@ -68,6 +69,28 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
     setTimeout(() => {
       document.getElementById(`campo-${campo.id}`)?.scrollIntoView({ block: 'center' });
     }, 0);
+  };
+
+  const [iniciando, setIniciando] = useState<'plano' | 'escrever' | undefined>(undefined);
+  const [erroAoIniciar, setErroAoIniciar] = useState(false);
+
+  /** Escreve já, ou só faz o plano de cenas para eu ver antes; nos dois casos vai para o capítulo. */
+  const comecar = async (modo: 'plano' | 'escrever') => {
+    setIniciando(modo);
+    setErroAoIniciar(false);
+    try {
+      const id = await controle.garantirSalvo();
+      const base = `/api/historias/${id}/capitulos/1`;
+      const corpo = { tamanho: rascunho.tamanho, modelo: ia };
+      await chamar(modo === 'plano' ? `${base}/plano` : `${base}/escrever`, {
+        metodo: 'POST',
+        corpo,
+      });
+      void navegar(`/historia/${id}/capitulo/1`);
+    } catch {
+      setErroAoIniciar(true);
+      setIniciando(undefined);
+    }
   };
 
   const guardar = async () => {
@@ -156,16 +179,33 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
 
       <p className={estilos.dica}>{t.aviso}</p>
 
+      {erroAoIniciar ? <Faixa tom="erro" titulo={t.erroAoEscrever} /> : null}
+
       <div className={estilos.rodape}>
         <Botao onClick={() => controle.mudar({ passo: 'tamanho' }, true)}>
           {textos.novoConto.voltar}
         </Botao>
         <Botao
-          variante="principal"
-          disabled={decisao.estado === 'decidindo'}
+          variante="discreto"
+          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
           onClick={() => void guardar()}
         >
           {t.guardar}
+        </Botao>
+        <Botao
+          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
+          ocupado={iniciando === 'plano'}
+          onClick={() => void comecar('plano')}
+        >
+          {iniciando === 'plano' ? t.iniciando : t.verOPlano}
+        </Botao>
+        <Botao
+          variante="principal"
+          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
+          ocupado={iniciando === 'escrever'}
+          onClick={() => void comecar('escrever')}
+        >
+          {iniciando === 'escrever' ? t.iniciando : t.escrever}
         </Botao>
       </div>
     </div>

@@ -1,0 +1,26 @@
+.barra {
+  display: flex;
+  gap: 3px;
+}
+
+.barra i {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--superficie-2);
+}
+
+.feita {
+  background: var(--tinta-suave) !important;
+}
+
+.agora {
+  background: var(--bordo-texto) !important;
+  animation: pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.35;
+  }
+}

@@ -206,3 +206,58 @@ describe('Biblioteca › planejamentos', () => {
     expect(await screen.findByRole('heading', { level: 1, name: t.titulo })).toBeInTheDocument();
   });
 });
+
+describe('Novo conto › Resumo (escrita)', () => {
+  const historiaNoResumo = () =>
+    historia({
+      premissa: { valor: 'Uma carta atrasada.', origem: 'eu' },
+      escolhas: {
+        genero: { valor: 'Drama', origem: 'eu' },
+        atmosfera: { valor: 'Tensa', origem: 'eu' },
+        onde_e_quando: { valor: 'Porto', origem: 'eu' },
+        ponto_de_vista: { valor: 'Terceira pessoa', origem: 'eu' },
+        tempo_verbal: { valor: 'Passado', origem: 'eu' },
+        ritmo_romance: { valor: 'Complicado', origem: 'eu' },
+        ciume: { valor: 'Contido', origem: 'eu' },
+        conflito: { valor: 'Segredo', origem: 'eu' },
+        final: { origem: 'aberto' },
+      },
+      rascunhoDoPassoAPasso: { passo: 'resumo' },
+    });
+
+  it('"Ver o plano de cenas antes" chama POST /plano e abre o capítulo', async () => {
+    const { pedidos } = simularServidor(configPadrao(), {
+      [`GET /api/historias/${ID}`]: historiaNoResumo(),
+      [`PATCH /api/historias/${ID}`]: historiaNoResumo(),
+      [`POST /api/historias/${ID}/capitulos/1/plano`]: { trabalhoId: 'trab0001' },
+      [`GET /api/historias/${ID}/capitulos/1`]: { capitulo: null, texto: '', plano: null },
+    });
+    const { roteador } = renderizarApp(`/nova/conto/${ID}`);
+    await userEvent.click(await screen.findByRole('button', { name: t.resumo.verOPlano }));
+    await waitFor(() =>
+      expect(pedidosDe(pedidos, 'POST', `/api/historias/${ID}/capitulos/1/plano`)).toHaveLength(1),
+    );
+    await waitFor(() =>
+      expect(roteador.state.location.pathname).toBe(`/historia/${ID}/capitulo/1`),
+    );
+  });
+
+  it('"Escrever o conto" chama POST /escrever e abre o capítulo', async () => {
+    const { pedidos } = simularServidor(configPadrao(), {
+      [`GET /api/historias/${ID}`]: historiaNoResumo(),
+      [`PATCH /api/historias/${ID}`]: historiaNoResumo(),
+      [`POST /api/historias/${ID}/capitulos/1/escrever`]: { trabalhoId: 'trab0002' },
+      [`GET /api/historias/${ID}/capitulos/1`]: { capitulo: null, texto: '', plano: null },
+    });
+    const { roteador } = renderizarApp(`/nova/conto/${ID}`);
+    await userEvent.click(await screen.findByRole('button', { name: t.resumo.escrever }));
+    await waitFor(() =>
+      expect(pedidosDe(pedidos, 'POST', `/api/historias/${ID}/capitulos/1/escrever`)).toHaveLength(
+        1,
+      ),
+    );
+    await waitFor(() =>
+      expect(roteador.state.location.pathname).toBe(`/historia/${ID}/capitulo/1`),
+    );
+  });
+});

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { opcoesValidas, type Campo } from '../campos.ts';
+import { TipoDeFinal } from './capitulo.ts';
 
 /**
  * O formato JSON de cada tarefa estruturada (04_ia.md, seção 8). O mesmo esquema vira o
@@ -83,3 +84,29 @@ export function esquemaDeDecisoes(campos: readonly Campo[]) {
 export function valorDaDecisao(bruto: unknown): string {
   return Array.isArray(bruto) ? bruto.join(', ') : String(bruto);
 }
+
+/**
+ * O plano de cenas de um capítulo (03_dados.md, seção 5.3), com tantas cenas quanto o tamanho pede.
+ * Os alvos de palavras não vêm da IA: o app calcula e recalcula cena a cena (04_ia.md, 11.2).
+ */
+export function esquemaDoPlano(cenas: number) {
+  return z.object({
+    titulo: Texto.describe('O título do capítulo, curto e sem aspas'),
+    cenas: z
+      .array(
+        z.object({
+          objetivo: Texto.describe('O que tem que acontecer nesta cena, em uma ou duas frases'),
+          local: Texto.describe('Onde a cena se passa'),
+          momento: Texto.describe('Quando: dia, hora, clima'),
+          personagens: z.array(Texto).describe('Quem aparece na cena'),
+          avancoEmocional: Texto.describe('O que muda entre os personagens nesta cena'),
+        }),
+      )
+      .length(cenas),
+    final: z.object({
+      tipo: TipoDeFinal.describe('Como o capítulo termina'),
+      descricao: Texto.describe('O que acontece no último momento do capítulo'),
+    }),
+  });
+}
+export type PlanoDaIA = z.infer<ReturnType<typeof esquemaDoPlano>>;
