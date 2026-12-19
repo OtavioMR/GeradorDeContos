@@ -331,7 +331,8 @@ interface Personagem {
   inspiradoEmMim: boolean;                     // a IA nunca inventa nada sobre ele (D59)
   jeitoDeCriar: 'eu_preencho' | 'com_ajuda' | 'ia_cria';
   ideia?: string;                              // a ideia do "Com ajuda da IA"
-  resumo?: string;                             // uma linha (marco 2.2)
+  resumo?: string;                             // uma linha, minha ou da IA (marco 2.2, D65)
+  exemplosDeFala?: { id: Id; situacao: string; texto: string }[];  // até 8 (marco 2.2, D63)
   criadoEm: DataHora;
   alteradoEm: DataHora;
   copia?: { historiaId: Id; copiadoEm: DataHora };          // só na cópia
@@ -341,7 +342,7 @@ interface Personagem {
 }
 ```
 
-Catálogo da ficha (01_produto, 4.3), por parte: **Básico** (nome, apelidos, idade, gênero, de onde é, onde mora, ocupação, papel), **Aparência** (descrição física, jeito de se vestir, estilo ou estética, detalhes marcantes), **Personalidade** (traços, cinco escalas, contradições, defeitos, qualidades, manias), **Voz** (jeito de falar, sotaque, expressões típicas), **Interior** (passado, desejos, medos, inseguranças, segredos, objetivos próprios), **Gostos e rotina** (música, hobbies, lugares, hábitos) e **Afeto** (carinho, ciúme, briga, pazes). Relações ficam à parte. Os exemplos de fala entram no marco 2.2.
+Catálogo da ficha (01_produto, 4.3), por parte: **Básico** (nome, apelidos, idade, gênero, de onde é, onde mora, ocupação, papel), **Aparência** (descrição física, jeito de se vestir, estilo ou estética, detalhes marcantes), **Personalidade** (traços, cinco escalas, contradições, defeitos, qualidades, manias), **Voz** (jeito de falar, sotaque, expressões típicas), **Interior** (passado, desejos, medos, inseguranças, segredos, objetivos próprios), **Gostos e rotina** (música, hobbies, lugares, hábitos) e **Afeto** (carinho, ciúme, briga, pazes). Relações ficam à parte, e os exemplos de fala também (`exemplosDeFala`, D63).
 
 ---
 

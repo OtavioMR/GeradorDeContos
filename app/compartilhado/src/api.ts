@@ -6,7 +6,14 @@ import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
 import { Historia, PassoDoNovoConto } from './esquemas/historia.ts';
-import { JeitoDeCriar, NestaHistoria, Personagem, Relacao } from './esquemas/personagem.ts';
+import {
+  ExemploDeFala,
+  JeitoDeCriar,
+  MAX_EXEMPLOS_DE_FALA,
+  NestaHistoria,
+  Personagem,
+  Relacao,
+} from './esquemas/personagem.ts';
 import { Cota, DiagnosticoDoProvedor } from './esquemas/ia.ts';
 import { RegraRapida } from './esquemas/regras.ts';
 import { EstadoDoTrabalho, TarefaDeIA, Trabalho } from './esquemas/trabalho.ts';
@@ -353,6 +360,8 @@ export const PedidoDeNovoPersonagem = z.object({
   inspiradoEmMim: z.boolean().default(false),
   ideia: z.string().trim().max(2000).optional(),
   campos: z.record(z.string(), Escolha).default({}),
+  /** O resumo de uma linha que veio com a ficha da IA (`criar_personagem`). */
+  resumo: z.string().trim().max(300).optional(),
 });
 export type PedidoDeNovoPersonagem = z.infer<typeof PedidoDeNovoPersonagem>;
 
@@ -366,6 +375,10 @@ export const MudancaDePersonagem = z
     relacoes: z.array(Relacao),
     inspiradoEmMim: z.boolean(),
     nestaHistoria: NestaHistoria,
+    /** "" apaga o resumo. */
+    resumo: z.string().trim().max(300),
+    /** A lista inteira, já na ordem da ficha. */
+    exemplosDeFala: z.array(ExemploDeFala).max(MAX_EXEMPLOS_DE_FALA),
   })
   .partial();
 export type MudancaDePersonagem = z.infer<typeof MudancaDePersonagem>;

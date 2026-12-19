@@ -17,7 +17,7 @@
 | 1.6 | Ajustes e versões | Pronto (16/12/2026) |
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | Publicado em 16/12/2026; faltam as verificações à mão |
 | 2.1 | Galeria e ficha de personagens | Pronto (19/12/2026) |
-| 2.2 | Voz dos personagens | A fazer |
+| 2.2 | Voz dos personagens | Pronto (19/12/2026) |
 | 2.3 | Planejamento completo por rodadas | A fazer |
 | 2.4 | Bíblia | A fazer |
 | 2.5 | Mini bíblia no conto (**v0.2**) | A fazer |
@@ -226,6 +226,15 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Ficam para depois: o elenco nos pedidos de escrita, o resumo de uma linha e os exemplos de fala (marco 2.2); escolher da galeria dentro do passo a passo do conto (2.3); destaque da parte atual no índice da ficha; voltar uma escala para vazio depois de escolhida.
 - Pendência à mão: a checagem de design da seção 14 de 05_interface com zoom de 200%, "reduzir movimento", só teclado e o Narrador do Windows nas telas novas. Telas vistas no app nos dois temas.
 - Decisões D55 a D62 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
+
+**Como ficou (marco 2.2):**
+- **Pronto quando:** [x] as três falas aparecem (IA de teste no fluxo `e2e/voz.spec.ts` e o Claude Sonnet de verdade na tela, ver [08](08_testes_realizados.md)); [x] os exemplos guardados vão no pedido (teste do montador em `servidor/src/pedidos/fichaResumida.test.ts`: o pedido de `escrever_cena` leva os exemplos de fala do elenco dentro de `<historia>`).
+- Dados: `Personagem.resumo` e `Personagem.exemplosDeFala` (até 8, situação + texto, D63), que a cópia de uma história leva junto ([03_dados.md](03_dados.md), seção 5.4).
+- IA: tarefas `testar_voz` (três falas num JSON fixo, D64) e `resumir_personagem`; `criar_personagem` já devolve o resumo (D65). As duas novas são recusadas para o personagem inspirado em mim. **Fichas resumidas** (D66): `formatarFichaResumida` e `camadaDaHistoria` em `servidor/src/pedidos/`; o elenco entra na camada 4 da escrita, do plano, do "Mudar algo" e das tarefas rápidas de uma história; a ficha completa (`formatarFicha`) ganhou resumo, exemplos, **Nesta história** e o aviso do inspirado em mim.
+- Interface: na ficha, **Resumo de uma linha** com **Resumir com a IA**; na parte Voz, **Exemplos de fala** (escrever, editar, tirar) e **Testar a voz**, com o painel das três falas, **Guardar como exemplo de fala**, **Testar de novo** e **Fechar** (`telas/personagens/Voz.tsx`). A galeria mostra o resumo.
+- Ficam para depois: resumo automático ao salvar (descartado por gastar cota, D65); escolher da galeria no passo a passo do conto (2.3); "A IA cria" sem ideia levar os resumos dos personagens existentes para variar o perfil (ver 08, marco 2.1).
+- Pendência à mão: a checagem de design da seção 14 de 05_interface (zoom de 200%, "reduzir movimento", só teclado, Narrador) no bloco de voz e no resumo. Telas vistas no app nos dois temas.
+- Decisões D63 a D66 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
 
 ---
 

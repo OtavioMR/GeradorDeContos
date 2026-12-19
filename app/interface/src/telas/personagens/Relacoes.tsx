@@ -9,16 +9,10 @@ import { useId } from 'react';
 import { Botao } from '../../componentes/Botao.tsx';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto.tsx';
 import { textos } from '../../textos/pt-BR.ts';
+import { novoId } from '../../utilidades/novoId.ts';
 import estilos from './Personagens.module.css';
 
 const t = textos.personagens.ficha;
-const LETRAS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-
-/** Um id de 8 caracteres (letras minúsculas e números), como os do resto do app. */
-function novoId(): string {
-  const sorteio = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(sorteio, (valor) => LETRAS[valor % LETRAS.length]).join('');
-}
 
 const semAcento = (texto: string) =>
   texto

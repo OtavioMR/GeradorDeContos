@@ -1,5 +1,6 @@
 import type {
   Escolha,
+  ExemploDeFala,
   MudancaDePersonagem,
   NestaHistoria,
   Personagem,
@@ -13,6 +14,9 @@ export type EstadoDoSalvamento = 'salvo' | 'pendente' | 'salvando' | 'erro';
 export interface DadosDaFicha {
   campos: Record<string, Escolha>;
   relacoes: Relacao[];
+  /** Uma linha sobre quem é (vazia quando não tem). */
+  resumo: string;
+  exemplosDeFala: ExemploDeFala[];
   inspiradoEmMim: boolean;
   /** Só na cópia de uma história. */
   nestaHistoria: NestaHistoria | undefined;
@@ -35,6 +39,8 @@ export class ControladorDaFicha {
   private retrato: Retrato;
   private camposSujos = new Set<string>();
   private relacoesSujas = false;
+  private resumoSujo = false;
+  private exemplosSujos = false;
   private inspiradoSujo = false;
   private nestaSuja = false;
   private cadeia: Promise<void> = Promise.resolve();
@@ -50,6 +56,8 @@ export class ControladorDaFicha {
       dados: {
         campos: inicial.campos,
         relacoes: inicial.relacoes,
+        resumo: inicial.resumo ?? '',
+        exemplosDeFala: inicial.exemplosDeFala ?? [],
         inspiradoEmMim: inicial.inspiradoEmMim,
         nestaHistoria: inicial.nestaHistoria,
       },
@@ -98,6 +106,16 @@ export class ControladorDaFicha {
     this.mudarDados({ relacoes }, naHora);
   };
 
+  mudarResumo = (resumo: string, naHora: boolean): void => {
+    this.resumoSujo = true;
+    this.mudarDados({ resumo }, naHora);
+  };
+
+  mudarExemplosDeFala = (exemplosDeFala: ExemploDeFala[], naHora: boolean): void => {
+    this.exemplosSujos = true;
+    this.mudarDados({ exemplosDeFala }, naHora);
+  };
+
   mudarInspiradoEmMim = (inspiradoEmMim: boolean): void => {
     this.inspiradoSujo = true;
     this.mudarDados({ inspiradoEmMim }, true);
@@ -129,15 +147,22 @@ export class ControladorDaFicha {
 
   private async enviar(): Promise<void> {
     const nada =
-      this.camposSujos.size === 0 && !this.relacoesSujas && !this.inspiradoSujo && !this.nestaSuja;
+      this.camposSujos.size === 0 &&
+      !this.relacoesSujas &&
+      !this.resumoSujo &&
+      !this.exemplosSujos &&
+      !this.inspiradoSujo &&
+      !this.nestaSuja;
     if (this.abandonado || nada) {
       if (this.retrato.estado !== 'erro' || this.abandonado) this.publicar({ estado: 'salvo' });
       return;
     }
     const campos = this.camposSujos;
-    const { relacoesSujas, inspiradoSujo, nestaSuja } = this;
+    const { relacoesSujas, resumoSujo, exemplosSujos, inspiradoSujo, nestaSuja } = this;
     this.camposSujos = new Set();
     this.relacoesSujas = false;
+    this.resumoSujo = false;
+    this.exemplosSujos = false;
     this.inspiradoSujo = false;
     this.nestaSuja = false;
     this.publicar({ estado: 'salvando' });
@@ -147,17 +172,26 @@ export class ControladorDaFicha {
       mudanca.campos = Object.fromEntries([...campos].map((id) => [id, dados.campos[id] ?? null]));
     }
     if (relacoesSujas) mudanca.relacoes = dados.relacoes;
+    if (resumoSujo) mudanca.resumo = dados.resumo;
+    if (exemplosSujos) mudanca.exemplosDeFala = dados.exemplosDeFala;
     if (inspiradoSujo) mudanca.inspiradoEmMim = dados.inspiradoEmMim;
     if (nestaSuja && dados.nestaHistoria) mudanca.nestaHistoria = dados.nestaHistoria;
     try {
       await this.gravar(mudanca);
       const pendente =
-        this.camposSujos.size > 0 || this.relacoesSujas || this.inspiradoSujo || this.nestaSuja;
+        this.camposSujos.size > 0 ||
+        this.relacoesSujas ||
+        this.resumoSujo ||
+        this.exemplosSujos ||
+        this.inspiradoSujo ||
+        this.nestaSuja;
       this.publicar({ estado: pendente ? 'pendente' : 'salvo' });
     } catch {
       // Devolve o que não foi gravado e tenta de novo daqui a pouco.
       for (const id of campos) this.camposSujos.add(id);
       this.relacoesSujas ||= relacoesSujas;
+      this.resumoSujo ||= resumoSujo;
+      this.exemplosSujos ||= exemplosSujos;
       this.inspiradoSujo ||= inspiradoSujo;
       this.nestaSuja ||= nestaSuja;
       this.publicar({ estado: 'erro' });

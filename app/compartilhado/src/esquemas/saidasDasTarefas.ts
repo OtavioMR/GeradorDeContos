@@ -143,8 +143,30 @@ export function esquemaDaFicha() {
       forma[campo.id] = Texto.describe(campo.dica);
     }
   }
-  return z.object({ ficha: z.object(forma) });
+  return z.object({
+    ficha: z.object(forma),
+    resumo: Texto.max(300).describe(
+      'Quem é o personagem numa linha só (até 20 palavras), com o que ele tem de mais específico',
+    ),
+  });
 }
+
+/**
+ * `testar_voz` (01_produto.md, seção 4.3): três falas curtas do personagem, uma em cada situação
+ * de `SITUACOES_DA_VOZ`.
+ */
+export const FalasDeTeste = z.object({
+  irritado: Texto.max(1000).describe('Uma fala curta do personagem irritado, com travessão'),
+  carinho: Texto.max(1000).describe('Uma fala curta do personagem com carinho, com travessão'),
+  ciume: Texto.max(1000).describe('Uma fala curta do personagem com ciúme, com travessão'),
+});
+export type FalasDeTeste = z.infer<typeof FalasDeTeste>;
+
+/** `resumir_personagem`: quem é o personagem, numa linha. */
+export const ResumoDoPersonagem = z.object({
+  resumo: Texto.max(300).describe('Quem é o personagem numa linha só (até 20 palavras)'),
+});
+export type ResumoDoPersonagem = z.infer<typeof ResumoDoPersonagem>;
 
 /** A ficha devolvida pela IA, campo a campo, com a marca "A IA decidiu" (até eu revisar). */
 export function escolhasDaFicha(ficha: Record<string, unknown>): Record<string, Escolha> {

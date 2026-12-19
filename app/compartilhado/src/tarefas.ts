@@ -24,4 +24,6 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   reescrever_cena: { grupo: 'escrita', faixa: 'longa', estruturada: false },
   testar_ia: { grupo: 'leves', faixa: 'rapida', estruturada: false },
   criar_personagem: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
+  testar_voz: { grupo: 'escrita', faixa: 'rapida', estruturada: true },
+  resumir_personagem: { grupo: 'leves', faixa: 'rapida', estruturada: true },
 };

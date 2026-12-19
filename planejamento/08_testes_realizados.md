@@ -256,3 +256,16 @@ Cota do Claude depois das três chamadas: 25% na janela de 5 h e 32% na semana (
 
 **Para acompanhar:** "A IA cria" sem ideia tende a repetir o perfil do guia. Se incomodar no uso, mandar no pedido um resumo curto dos personagens já existentes (não só os nomes) e pedir variedade.
 
+## Marco 2.2: voz com o Claude de verdade (19/12/2026)
+
+Pelo servidor de desenvolvimento (`npm run dev`, dados de teste, guia carregado), clicando na própria tela, na ficha da Sabina (gótica, nordestina, irônica, com a ficha quase toda preenchida pela IA no marco 2.1). IAs padrão do grupo: Sonnet em `testar_voz` (Escrita), Haiku em `resumir_personagem` (Leves).
+
+| Chamada | IA | Tempo | Tokens (entrada / saída / cache lido) | Resultado |
+|---|---|---|---|---|
+| `testar_voz` (Testar a voz) | Claude Sonnet | 5,1 s | 14.467 / 330 / 0 | As três falas aparecem no painel, cada uma com travessão e na voz da ficha (ironia, sebo, "café horrível da esquina", ciúme disfarçado de "só tô comentando"). Usou o nome de outro personagem da galeria que está nas relações dela. **Guardar como exemplo de fala** gravou a fala "Com carinho" na ficha |
+| `resumir_personagem` (Resumir com a IA) | Claude Haiku | 2,3 s | 14.210 / 116 / 0 | Uma linha específica e fiel à ficha, mas com 26 palavras (o pedido diz até 20). Aparece na galeria |
+
+Cota do Claude depois das duas chamadas: 49% na janela de 5 h e 35% na semana (inclui o meu uso anterior do dia).
+
+**Para acompanhar:** o resumo passou um pouco das 20 palavras; se ficar comprido demais no cartão da galeria, apertar o pedido ou cortar na tela. A tela aceita até 300 caracteres.
+

@@ -77,6 +77,7 @@ export function NovoPersonagem({ aoFechar }: { aoFechar: () => void }) {
       inspiradoEmMim: false,
       ...(pedidoDaIdeia ? { ideia: pedidoDaIdeia } : {}),
       campos: escolhasDaFicha(resposta.ficha),
+      ...(resposta.resumo.trim() ? { resumo: resposta.resumo.trim() } : {}),
     });
   };
 

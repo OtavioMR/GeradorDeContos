@@ -15,6 +15,8 @@ export const TarefaDeIA = z.enum([
   'reescrever_cena',
   'testar_ia',
   'criar_personagem',
+  'testar_voz',
+  'resumir_personagem',
 ]);
 export type TarefaDeIA = z.infer<typeof TarefaDeIA>;
 

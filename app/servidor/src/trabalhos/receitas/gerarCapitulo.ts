@@ -22,7 +22,7 @@ import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras, ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
 import { alvoDaCena, formatarPlano, nomeDoFinal } from '../../pedidos/capitulo.ts';
-import { formatarHistoria } from '../../pedidos/historia.ts';
+import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita, PassoPlanejado } from '../receita.ts';
 
@@ -104,7 +104,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       ]);
       const meta = palavrasAlvoDoTamanho(p.tamanho);
       const total = cenasDoPlano(p.tamanho);
-      const base = { guia, regras, historia: formatarHistoria(historia) };
+      const base = { guia, regras, historia: await camadaDaHistoria(caminhos, historia) };
 
       if (passo.tarefa === 'plano_de_cenas') {
         const esquema = esquemaDoPlano(total);

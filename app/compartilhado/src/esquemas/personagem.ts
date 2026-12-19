@@ -30,6 +30,21 @@ export const NestaHistoria = z.object({
 });
 export type NestaHistoria = z.infer<typeof NestaHistoria>;
 
+/** Quantos exemplos de fala cabem numa ficha (decisão D63). */
+export const MAX_EXEMPLOS_DE_FALA = 8;
+
+/**
+ * Um exemplo de fala guardado na ficha (01_produto.md, seção 4.3, Voz): vem do **Testar a voz**
+ * ou é escrito à mão. Vai nos pedidos para a IA manter a voz do personagem.
+ */
+export const ExemploDeFala = z.object({
+  id: Id,
+  /** A situação da fala ("Irritado", "Com carinho", "Com ciúme" ou outra, escrita à mão). */
+  situacao: z.string().max(80),
+  texto: z.string().max(1000),
+});
+export type ExemploDeFala = z.infer<typeof ExemploDeFala>;
+
 /** Os três jeitos de criar (01_produto.md, seção 4.2). */
 export const JeitoDeCriar = z.enum(['eu_preencho', 'com_ajuda', 'ia_cria']);
 export type JeitoDeCriar = z.infer<typeof JeitoDeCriar>;
@@ -45,8 +60,10 @@ export const Personagem = z.object({
   jeitoDeCriar: JeitoDeCriar,
   /** A ideia que dei no "Com ajuda da IA". */
   ideia: z.string().optional(),
-  /** Resumo de uma linha (marco 2.2, `resumir_personagem`). */
-  resumo: z.string().optional(),
+  /** Resumo de uma linha (marco 2.2): escrito por mim ou pela IA (`resumir_personagem`). */
+  resumo: z.string().max(300).optional(),
+  /** Exemplos de fala (marco 2.2). Ausente = nenhum. */
+  exemplosDeFala: z.array(ExemploDeFala).max(MAX_EXEMPLOS_DE_FALA).optional(),
   criadoEm: DataHora,
   alteradoEm: DataHora,
   /** Só na cópia de uma história. */

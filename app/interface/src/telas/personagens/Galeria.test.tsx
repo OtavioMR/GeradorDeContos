@@ -163,6 +163,7 @@ describe('Novo personagem', () => {
       'POST /api/tarefas': { trabalhoId: ID_DO_TRABALHO },
       [`GET /api/trabalhos/${ID_DO_TRABALHO}`]: retratoDoTrabalho('concluido', {
         ficha: fichaDaIA({ nome: 'Isadora Lins', tracos: ['Irônico', 'Leal'] }),
+        resumo: 'Bibliotecária irônica e apegada.',
       }),
       'POST /api/personagens': personagem(),
     });
@@ -185,9 +186,11 @@ describe('Novo personagem', () => {
       jeitoDeCriar: string;
       ideia: string;
       campos: Record<string, Escolha>;
+      resumo?: string;
     };
     expect(corpo.jeitoDeCriar).toBe('com_ajuda');
     expect(corpo.ideia).toBe('gótica, nordestina e irônica');
+    expect(corpo.resumo).toBe('Bibliotecária irônica e apegada.');
     expect(corpo.campos.nome).toEqual({ valor: 'Isadora Lins', origem: 'ia' });
     expect(corpo.campos.tracos).toEqual({ valor: 'Irônico, Leal', origem: 'ia' });
     expect(nomeDoPersonagem({ campos: corpo.campos })).toBe('Isadora Lins');
@@ -198,6 +201,7 @@ describe('Novo personagem', () => {
       'POST /api/tarefas': { trabalhoId: ID_DO_TRABALHO },
       [`GET /api/trabalhos/${ID_DO_TRABALHO}`]: retratoDoTrabalho('concluido', {
         ficha: fichaDaIA(),
+        resumo: 'Uma rival calada.',
       }),
       'POST /api/personagens': personagem(),
     });

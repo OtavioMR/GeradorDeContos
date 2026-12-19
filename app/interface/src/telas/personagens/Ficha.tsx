@@ -5,6 +5,8 @@ import {
   camposParaRevisar,
   esquemaDeDecisoes,
   esquemaDeSugestoes,
+  MAX_EXEMPLOS_DE_FALA,
+  ResumoDoPersonagem,
   iniciaisDoPersonagem,
   modeloPorId,
   nomeDoPersonagem,
@@ -19,7 +21,7 @@ import { Alternador } from '../../componentes/Alternador.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { CampoDaFicha } from '../../componentes/CampoDaFicha.tsx';
 import type { DecisaoDeCampo } from '../../componentes/CampoDaHistoria.tsx';
-import { AreaDeTexto } from '../../componentes/CampoDeTexto.tsx';
+import { AreaDeTexto, CampoDeTexto } from '../../componentes/CampoDeTexto.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
 import { Menu } from '../../componentes/Menu.tsx';
 import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
@@ -40,7 +42,9 @@ import estilos from './Personagens.module.css';
 import { Relacoes } from './Relacoes.tsx';
 import { Selo } from './Selo.tsx';
 import { useFicha } from './useFicha.ts';
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { ExemplosDeFala, TestarAVoz } from './Voz.tsx';
+import { novoId } from '../../utilidades/novoId.ts';
 
 const t = textos.personagens.ficha;
 
@@ -104,6 +108,9 @@ function FichaAberta({
   const acoes = useAcoesDePersonagem();
   const [menuAberto, setMenuAberto] = useState(false);
   const [usarAberto, setUsarAberto] = useState(false);
+  const [resumindo, setResumindo] = useState(false);
+  const resumoEmCurso = useRef<AbortController | undefined>(undefined);
+  useEffect(() => () => resumoEmCurso.current?.abort(), []);
 
   const { id } = inicial;
   const historiaId = historia?.id;
@@ -119,6 +126,27 @@ function FichaAberta({
   const primeiraCor =
     historia?.capa.cor ?? galeria.data?.find((p) => p.id === id)?.historias[0]?.cor;
   const falhou = () => avisar({ texto: textos.personagens.erro });
+
+  const resumirComIa = async () => {
+    const meu = new AbortController();
+    resumoEmCurso.current = meu;
+    setResumindo(true);
+    try {
+      await controlador.salvarAgora();
+      const resposta = await executarTarefa(
+        { tarefa: 'resumir_personagem', historiaId, parametros: { personagemId: id } },
+        ResumoDoPersonagem,
+        meu.signal,
+      );
+      if (!meu.signal.aborted) controlador.mudarResumo(resposta.resumo, true);
+    } catch (falha) {
+      if (!meu.signal.aborted) {
+        avisar({ texto: falha instanceof Error ? falha.message : textos.personagens.erro });
+      }
+    } finally {
+      if (!meu.signal.aborted) setResumindo(false);
+    }
+  };
 
   const sugerir = async (campo: CampoDoCatalogo, evitar: string[]) => {
     // O servidor lê a ficha do disco: o que ainda está pendente precisa ir antes.
@@ -290,6 +318,22 @@ function FichaAberta({
         </div>
       ) : null}
 
+      <div className={estilos.resumoDaFicha}>
+        <CampoDeTexto
+          rotulo={t.resumo}
+          dica={t.resumoDica}
+          maxLength={300}
+          value={dados.resumo}
+          onChange={(evento) => controlador.mudarResumo(evento.target.value, false)}
+          onBlur={() => void controlador.salvarAgora()}
+        />
+        {dados.inspiradoEmMim ? null : (
+          <Botao ocupado={resumindo} onClick={() => void resumirComIa()}>
+            {resumindo ? t.resumindo : t.resumirComIa}
+          </Botao>
+        )}
+      </div>
+
       <div className={estilos.corpoDaFicha}>
         <nav className={estilos.indice} aria-label={t.indice}>
           <ul>
@@ -336,6 +380,28 @@ function FichaAberta({
                       })}
                 />
               ))}
+              {parte === 'voz' ? (
+                <>
+                  <ExemplosDeFala
+                    exemplos={dados.exemplosDeFala}
+                    aoMudar={controlador.mudarExemplosDeFala}
+                    aoSair={() => void controlador.salvarAgora()}
+                  />
+                  <TestarAVoz
+                    personagemId={id}
+                    historiaId={historiaId}
+                    inspiradoEmMim={dados.inspiradoEmMim}
+                    cheia={dados.exemplosDeFala.length >= MAX_EXEMPLOS_DE_FALA}
+                    salvarAntes={controlador.salvarAgora}
+                    aoGuardar={(situacao, texto) =>
+                      controlador.mudarExemplosDeFala(
+                        [...dados.exemplosDeFala, { id: novoId(), situacao, texto }],
+                        true,
+                      )
+                    }
+                  />
+                </>
+              ) : null}
             </section>
           ))}
 

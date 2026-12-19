@@ -439,3 +439,161 @@ describe('Busca rápida e menu', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Voz: resumo, exemplos de fala e Testar a voz', () => {
+  const FALAS = {
+    irritado: '— Some daqui.',
+    carinho: '— Vem cá, fica mais um pouco.',
+    ciume: '— Quem era ela, hein?',
+  };
+  const url = `/api/personagens/${ID_DO_PERSONAGEM}`;
+  const ultimoPatch = (pedidos: PedidoFeito[]) => pedidosDe(pedidos, 'PATCH', url).at(-1)?.corpo;
+
+  /** As duas tarefas respondem pelo mesmo trabalho: o que sai depende da última tarefa pedida. */
+  const comTarefas = (principal: Personagem = personagem()) => {
+    const feito: { pedidos: PedidoFeito[] } = { pedidos: [] };
+    const resposta = servidor(principal, {
+      'POST /api/tarefas': { trabalhoId: ID_DO_TRABALHO },
+      [`GET /api/trabalhos/${ID_DO_TRABALHO}`]: () => {
+        const tarefa = (
+          pedidosDe(feito.pedidos, 'POST', '/api/tarefas').at(-1)?.corpo as { tarefa: string }
+        ).tarefa;
+        return retratoDoTrabalho(
+          'concluido',
+          tarefa === 'testar_voz' ? FALAS : { resumo: 'Bibliotecária irônica.' },
+        );
+      },
+    });
+    feito.pedidos = resposta.pedidos;
+    return resposta;
+  };
+
+  it('Testar a voz mostra as três falas, cada uma com a sua situação', async () => {
+    const { pedidos } = comTarefas();
+    renderizarApp(CAMINHO);
+    await userEvent.click(await screen.findByRole('button', { name: t.testarAVoz }));
+    const painel = await screen.findByRole('region', { name: t.testarAVoz });
+    expect(await within(painel).findByText(FALAS.irritado)).toBeInTheDocument();
+    expect(within(painel).getByText(FALAS.carinho)).toBeInTheDocument();
+    expect(within(painel).getByText(FALAS.ciume)).toBeInTheDocument();
+    expect(within(painel).getByText('Irritado')).toBeInTheDocument();
+    expect(within(painel).getByText('Com carinho')).toBeInTheDocument();
+    expect(within(painel).getByText('Com ciúme')).toBeInTheDocument();
+    expect(pedidosDe(pedidos, 'POST', '/api/tarefas')[0]?.corpo).toEqual({
+      tarefa: 'testar_voz',
+      parametros: { personagemId: ID_DO_PERSONAGEM, evitar: [] },
+    });
+    await waitFor(() => expect(painel).toHaveAttribute('aria-busy', 'false'));
+    expect(within(painel).getByRole('heading', { name: t.testarAVoz })).toHaveFocus();
+
+    // Testar de novo manda as falas já vistas em "evitar"
+    await userEvent.click(within(painel).getByRole('button', { name: t.testarDeNovo }));
+    await waitFor(() => expect(pedidosDe(pedidos, 'POST', '/api/tarefas')).toHaveLength(2));
+    expect(pedidosDe(pedidos, 'POST', '/api/tarefas')[1]?.corpo).toEqual({
+      tarefa: 'testar_voz',
+      parametros: {
+        personagemId: ID_DO_PERSONAGEM,
+        evitar: [FALAS.irritado, FALAS.carinho, FALAS.ciume],
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: t.fecharTeste }));
+    expect(screen.queryByRole('region', { name: t.testarAVoz })).not.toBeInTheDocument();
+  });
+
+  it('Guardar como exemplo de fala grava o exemplo e vira "Guardado"', async () => {
+    const { pedidos } = comTarefas();
+    renderizarApp(CAMINHO);
+    await userEvent.click(await screen.findByRole('button', { name: t.testarAVoz }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: t.guardarFala('Com carinho') }),
+    );
+    await waitFor(() => expect(ultimoPatch(pedidos)).toBeDefined());
+    const corpo = ultimoPatch(pedidos) as { exemplosDeFala: Record<string, string>[] };
+    expect(corpo.exemplosDeFala).toEqual([
+      {
+        id: expect.stringMatching(/^[a-z0-9]{8}$/) as string,
+        situacao: 'Com carinho',
+        texto: FALAS.carinho,
+      },
+    ]);
+    expect(await screen.findByRole('button', { name: t.guardado })).toBeDisabled();
+    // O exemplo aparece na lista editável
+    const grupo = screen.getByRole('group', { name: t.exemplo(1) });
+    expect(within(grupo).getByRole('textbox', { name: t.textoDoExemplo })).toHaveValue(
+      FALAS.carinho,
+    );
+  });
+
+  it('Escrever um exemplo acrescenta uma linha vazia; Tirar apaga e para em 8', async () => {
+    const { pedidos } = comTarefas();
+    renderizarApp(CAMINHO);
+    const escrever = await screen.findByRole('button', { name: t.escreverExemplo });
+    await userEvent.click(escrever);
+    const grupo = screen.getByRole('group', { name: t.exemplo(1) });
+    await userEvent.type(
+      within(grupo).getByRole('textbox', { name: t.situacaoDoExemplo }),
+      'Bravo',
+    );
+    await userEvent.type(within(grupo).getByRole('textbox', { name: t.textoDoExemplo }), 'Chega.');
+    await userEvent.tab();
+    await waitFor(() =>
+      expect((ultimoPatch(pedidos) as { exemplosDeFala: unknown[] }).exemplosDeFala).toEqual([
+        expect.objectContaining({ situacao: 'Bravo', texto: 'Chega.' }) as unknown,
+      ]),
+    );
+    await userEvent.click(screen.getByRole('button', { name: t.tirarExemplo(1) }));
+    expect(screen.queryByRole('group', { name: t.exemplo(1) })).not.toBeInTheDocument();
+    await waitFor(() => expect(ultimoPatch(pedidos)).toEqual({ exemplosDeFala: [] }));
+
+    for (let i = 0; i < 8; i += 1) await userEvent.click(escrever);
+    expect(escrever).toBeDisabled();
+    expect(screen.getByText(t.fichaCheiaDeExemplos(8))).toBeInTheDocument();
+  });
+
+  it('Resumir com a IA grava o resumo; o campo salva sozinho', async () => {
+    const { pedidos } = comTarefas();
+    renderizarApp(CAMINHO);
+    await userEvent.click(await screen.findByRole('button', { name: t.resumirComIa }));
+    expect(pedidosDe(pedidos, 'POST', '/api/tarefas')[0]?.corpo).toEqual({
+      tarefa: 'resumir_personagem',
+      parametros: { personagemId: ID_DO_PERSONAGEM },
+    });
+    const campo = screen.getByRole('textbox', { name: t.resumo });
+    await waitFor(() => expect(campo).toHaveValue('Bibliotecária irônica.'));
+    await waitFor(() => expect(ultimoPatch(pedidos)).toEqual({ resumo: 'Bibliotecária irônica.' }));
+
+    await userEvent.clear(campo);
+    await userEvent.type(campo, 'Outro');
+    await userEvent.tab();
+    await waitFor(() => expect(ultimoPatch(pedidos)).toEqual({ resumo: 'Outro' }));
+  });
+
+  it('inspirado em mim: sem Testar a voz nem Resumir com a IA, mas os exemplos continuam', async () => {
+    comTarefas(personagem({ inspiradoEmMim: true }));
+    renderizarApp(CAMINHO);
+    await screen.findByRole('textbox', { name: t.resumo });
+    expect(screen.queryByRole('button', { name: t.testarAVoz })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: t.resumirComIa })).not.toBeInTheDocument();
+    expect(screen.getByText(t.testarAVozInspirado)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t.escreverExemplo })).toBeEnabled();
+  });
+
+  it('erro da IA aparece no painel, com botão para tentar de novo', async () => {
+    servidor(personagem(), {
+      'POST /api/tarefas': { trabalhoId: ID_DO_TRABALHO },
+      [`GET /api/trabalhos/${ID_DO_TRABALHO}`]: {
+        ...retratoDoTrabalho('rodando'),
+        trabalho: {
+          ...retratoDoTrabalho('rodando').trabalho,
+          estado: 'falhou',
+          erro: { codigo: 'COTA_ESGOTADA', mensagem: 'x' },
+        },
+      },
+    });
+    renderizarApp(CAMINHO);
+    await userEvent.click(await screen.findByRole('button', { name: t.testarAVoz }));
+    const painel = await screen.findByRole('region', { name: t.testarAVoz });
+    expect(await within(painel).findByRole('alert')).toBeInTheDocument();
+    expect(within(painel).getByRole('button', { name: t.tentarDeNovo })).toBeEnabled();
+  });
+});

@@ -11,7 +11,7 @@ import { atualizarHistoria, lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras } from '../../ia/posprocessamento.ts';
-import { formatarHistoria } from '../../pedidos/historia.ts';
+import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
 
@@ -57,7 +57,7 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
         lerRegras(caminhos),
         lerHistoria(caminhos, trabalho.historiaId ?? ''),
       ]);
-      const base = { guia, regras, historia: formatarHistoria(historia) };
+      const base = { guia, regras, historia: await camadaDaHistoria(caminhos, historia) };
       const esquema = esquemaDeMudancas(cenas.length);
 
       if (passo.tarefa === 'localizar_mudanca') {

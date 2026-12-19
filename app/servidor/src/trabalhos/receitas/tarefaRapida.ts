@@ -5,7 +5,7 @@ import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { nomesDaGaleria, personagemDaTarefa } from '../../dominio/personagens.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
-import { formatarHistoria } from '../../pedidos/historia.ts';
+import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { formatarFicha } from '../../pedidos/personagem.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
@@ -50,12 +50,13 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
       });
       const dados = { ...trabalho.parametros, ...preparo?.dados };
       // A ficha atual vai na camada "historia"; na cópia, depois da história.
+      const daHistoria = historia
+        ? await camadaDaHistoria(caminhos, historia, { semOPersonagem: personagem?.id })
+        : '';
       const camadaHistoria = personagem
-        ? [historia ? formatarHistoria(historia) : '', formatarFicha(personagem)]
-            .filter((parte) => parte !== '')
-            .join('\n\n')
+        ? [daHistoria, formatarFicha(personagem)].filter((parte) => parte !== '').join('\n\n')
         : historia
-          ? formatarHistoria(historia)
+          ? daHistoria
           : undefined;
 
       const retomando = !info.estruturada && parcial.trim() !== '';

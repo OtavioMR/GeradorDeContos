@@ -1,8 +1,10 @@
 import type { z } from 'zod';
 import {
   CAMPOS_DA_FICHA,
+  FalasDeTeste,
   IdeiasDePremissa,
   PAPEIS,
+  ResumoDoPersonagem,
   TitulosSugeridos,
   camposQueAIaDecide,
   campoDaFichaPorId,
@@ -42,6 +44,8 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'decidir_por_mim',
   'sugerir_titulos',
   'criar_personagem',
+  'testar_voz',
+  'resumir_personagem',
 ];
 
 /** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
@@ -115,7 +119,13 @@ export function prepararTarefaEstruturada(
   const { personagem } = contexto;
   const quer = typeof parametros.personagemId === 'string';
   if (quer && !personagem) throw new ErroDePedidoDeTarefa('Não achei esse personagem.');
-  if (personagem?.inspiradoEmMim && (tarefa === 'sugerir_opcoes' || tarefa === 'decidir_por_mim')) {
+  const sobreOPersonagem = tarefa === 'testar_voz' || tarefa === 'resumir_personagem';
+  if (sobreOPersonagem && !quer)
+    throw new ErroDePedidoDeTarefa('Essa tarefa precisa de um personagem.');
+  if (
+    personagem?.inspiradoEmMim &&
+    (tarefa === 'sugerir_opcoes' || tarefa === 'decidir_por_mim' || sobreOPersonagem)
+  ) {
     throw new ErroDePedidoDeTarefa(MENSAGEM_INSPIRADO_EM_MIM);
   }
   const exigirHistoria = (): Historia => {
@@ -185,6 +195,12 @@ export function prepararTarefaEstruturada(
       }
       return { esquema: TitulosSugeridos, dados: { evitar: listaDeTextos(parametros.evitar) } };
     }
+
+    case 'testar_voz':
+      return { esquema: FalasDeTeste, dados: { evitar: listaDeTextos(parametros.evitar) } };
+
+    case 'resumir_personagem':
+      return { esquema: ResumoDoPersonagem, dados: {} };
 
     default:
       return undefined;

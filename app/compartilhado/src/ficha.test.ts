@@ -83,7 +83,7 @@ describe('catálogo da ficha', () => {
       ficha[item.id] =
         item.tipo === 'multipla' ? [opcoes[0]] : opcoes.length > 0 ? opcoes[0] : `Texto ${item.id}`;
     }
-    expect(esquemaDaFicha().safeParse({ ficha }).success).toBe(true);
+    expect(esquemaDaFicha().safeParse({ ficha, resumo: 'Uma linha.' }).success).toBe(true);
     const escolhas = escolhasDaFicha(ficha);
     expect(Object.keys(escolhas)).toHaveLength(CAMPOS_DA_FICHA.length);
     expect(escolhas.nome).toEqual({ valor: 'Texto nome', origem: 'ia' });

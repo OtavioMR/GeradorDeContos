@@ -201,6 +201,40 @@ export function camposDaParte(parte: ParteDaFicha): CampoDaFicha[] {
   return CAMPOS_DA_FICHA.filter((campo) => campo.parte === parte);
 }
 
+/** As três situações do **Testar a voz**, na ordem do painel (chaves de `FalasDeTeste`). */
+export const SITUACOES_DA_VOZ = [
+  { id: 'irritado', rotulo: 'Irritado' },
+  { id: 'carinho', rotulo: 'Com carinho' },
+  { id: 'ciume', rotulo: 'Com ciúme' },
+] as const;
+export type SituacaoDaVoz = (typeof SITUACOES_DA_VOZ)[number]['id'];
+
+/**
+ * Os campos essenciais da ficha resumida que vai nos pedidos de uma história (04_ia.md, seção 10:
+ * "fichas resumidas: campos essenciais + exemplos de fala"). A ficha inteira só vai quando a
+ * tarefa é sobre o próprio personagem.
+ */
+export const CAMPOS_DA_FICHA_RESUMIDA: readonly string[] = [
+  'apelidos',
+  'idade',
+  'genero',
+  'ocupacao',
+  'papel',
+  'descricao_fisica',
+  'detalhes_marcantes',
+  'tracos',
+  'contradicoes',
+  'jeito_de_falar',
+  'sotaque',
+  'expressoes',
+  'desejos',
+  'medos',
+  'segredos',
+  'carinho',
+  'ciume',
+  'briga',
+];
+
 /** Os tipos de relação entre dois personagens (a parte Relações da ficha). */
 export const TIPOS_DE_RELACAO = [
   'Romance',

@@ -12,6 +12,7 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 **15/12/2026: marco 1.4 (Novo conto: planejamento) pronto.** O passo a passo de 5 passos planeja um conto com as IAs rápidas (ideias, sugestões, títulos, "Decide por mim"), salva sozinho e retoma no mesmo passo. Os fluxos completos rodam com `npm run e2e` (no Edge, com a IA de teste).
 **16/12/2026: marcos 1.5, 1.6 e 1.7 (v0.1) e a v0.1 publicada.** Faltam os atalhos (`npm run atalhos`, no seu terminal) e as verificações à mão do [roteiro](planejamento/06_roteiro.md), seção 1.7.
 **19/12/2026: marco 2.1 (Galeria e ficha de personagens) pronto.** Menu **Personagens**: criar personagens de três jeitos (eu preencho, com ajuda da IA, a IA cria), ficha completa com **Sugerir** e **Decide por mim** em cada campo, protagonista inspirado em mim e cópia do personagem para cada história. Ainda não está na versão publicada.
+**19/12/2026: marco 2.2 (Voz dos personagens) pronto.** Na ficha: **Testar a voz** (três falas: irritado, com carinho, com ciúme), **Guardar como exemplo de fala**, resumo de uma linha com **Resumir com a IA**. Os personagens de uma história agora vão nos pedidos de escrita, em fichas resumidas com os exemplos de fala. Ainda não está na versão publicada.
 
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.
 

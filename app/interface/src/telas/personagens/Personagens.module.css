@@ -497,3 +497,114 @@
     transition: none;
   }
 }
+
+/* ---------- Resumo, exemplos de fala e Testar a voz ---------- */
+
+.resumoDaFicha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  max-width: 40rem;
+  margin-bottom: var(--esp-5);
+}
+
+.resumoDaFicha > :first-child {
+  flex: 1 1 18rem;
+}
+
+.exemplos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 40rem;
+  margin-top: var(--esp-5);
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--linha);
+}
+
+.tituloDosExemplos {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-secao);
+  font-weight: 400;
+}
+
+.listaDeExemplos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exemplo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.acoesDaVoz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.painelDaVoz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--dourado);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.tituloDoPainel {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-secao);
+  font-weight: 400;
+}
+
+.falas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fala {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+}
+
+.situacaoDaFala {
+  color: var(--dourado-texto);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.textoDaFala {
+  margin: 0;
+  font-family: var(--f-leitura);
+  white-space: pre-wrap;
+}
+
+.testarAVoz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  max-width: 40rem;
+  margin-top: var(--esp-3);
+}

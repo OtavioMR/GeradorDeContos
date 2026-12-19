@@ -94,6 +94,12 @@ function aplicarMudanca(atual: Personagem, mudanca: MudancaDePersonagem): Person
   const novo: Personagem = { ...atual, campos, alteradoEm: new Date().toISOString() };
   if (mudanca.relacoes !== undefined) novo.relacoes = mudanca.relacoes;
   if (mudanca.inspiradoEmMim !== undefined) novo.inspiradoEmMim = mudanca.inspiradoEmMim;
+  if (mudanca.resumo !== undefined) {
+    const resumo = mudanca.resumo.trim();
+    if (resumo === '') delete novo.resumo;
+    else novo.resumo = resumo;
+  }
+  if (mudanca.exemplosDeFala !== undefined) novo.exemplosDeFala = mudanca.exemplosDeFala;
   if (mudanca.nestaHistoria !== undefined && atual.copia) {
     novo.nestaHistoria = mudanca.nestaHistoria;
   }
@@ -167,6 +173,8 @@ export interface EntradaDeNovoPersonagem {
   jeitoDeCriar: JeitoDeCriar;
   inspiradoEmMim: boolean;
   ideia?: string | undefined;
+  /** O resumo de uma linha que veio com a ficha da IA. */
+  resumo?: string | undefined;
   campos: Record<string, Escolha>;
 }
 
@@ -179,6 +187,7 @@ export async function criarPersonagem(
   const id = novoIdDePersonagem();
   const agora = new Date().toISOString();
   const ideia = entrada.ideia?.trim();
+  const resumo = entrada.resumo?.trim();
   return gravarJson(arquivoDoPersonagem(caminhos, id), Personagem, {
     formato: 1,
     id,
@@ -187,6 +196,7 @@ export async function criarPersonagem(
     inspiradoEmMim: entrada.inspiradoEmMim,
     jeitoDeCriar: entrada.jeitoDeCriar,
     ...(ideia ? { ideia } : {}),
+    ...(resumo ? { resumo } : {}),
     criadoEm: agora,
     alteradoEm: agora,
   });
