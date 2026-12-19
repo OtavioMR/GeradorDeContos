@@ -1,6 +1,8 @@
 import { z } from 'zod';
-import { opcoesValidas, type Campo } from '../campos.ts';
+import { opcoesValidas, temOpcoesFechadas, type CampoBase } from '../campos.ts';
+import { CAMPOS_DA_FICHA } from '../ficha.ts';
 import { TipoDeFinal } from './capitulo.ts';
+import type { Escolha } from './comuns.ts';
 
 /**
  * O formato JSON de cada tarefa estruturada (04_ia.md, seção 8). O mesmo esquema vira o
@@ -37,7 +39,7 @@ export interface DecisaoDaIA {
 export type DecisoesDaIA = Record<string, DecisaoDaIA>;
 
 /** Quantas sugestões cabem num campo: três, ou menos se o campo só tem duas opções. */
-export function quantasSugestoes(campo: Campo): number {
+export function quantasSugestoes(campo: CampoBase): number {
   const fechado = campo.tipo !== 'texto' && opcoesValidas(campo).length > 0;
   return fechado ? Math.min(3, opcoesValidas(campo).length) : 3;
 }
@@ -46,7 +48,7 @@ export function quantasSugestoes(campo: Campo): number {
  * O esquema das sugestões de um campo. Nos campos de lista fechada o valor só pode ser uma das
  * opções (inclusive "Misto", quando o campo permite).
  */
-export function esquemaDeSugestoes(campo: Campo) {
+export function esquemaDeSugestoes(campo: CampoBase) {
   const opcoes = opcoesValidas(campo);
   const valor = campo.tipo !== 'texto' && opcoes.length > 0 ? z.enum(opcoes as [string]) : Texto;
   return z.object({
@@ -60,14 +62,14 @@ export function esquemaDeSugestoes(campo: Campo) {
  * O esquema de "Decide por mim": uma decisão para cada campo pedido, com o valor e uma frase de
  * motivo. Na escolha múltipla o valor é uma lista de opções (junta-se com vírgula depois).
  */
-export function esquemaDeDecisoes(campos: readonly Campo[]) {
+export function esquemaDeDecisoes(campos: readonly CampoBase[]) {
   const forma: Record<string, z.ZodType> = {};
   for (const campo of campos) {
     const opcoes = opcoesValidas(campo);
     let valor: z.ZodType;
     if (campo.tipo === 'multipla' && opcoes.length > 0) {
       valor = z.array(z.enum(opcoes as [string])).min(1);
-    } else if (campo.tipo === 'opcoes' && opcoes.length > 0) {
+    } else if (temOpcoesFechadas(campo) && opcoes.length > 0) {
       valor = z.enum(opcoes as [string]);
     } else {
       valor = Texto;
@@ -123,4 +125,35 @@ export function esquemaDeMudancas(cenas: number) {
       )
       .min(1),
   });
+}
+
+/**
+ * `criar_personagem`: a ficha inteira (01_produto.md, seção 4.2), montada a partir do catálogo
+ * da ficha. Nos campos de lista fechada a IA só pode usar as opções do catálogo.
+ */
+export function esquemaDaFicha() {
+  const forma: Record<string, z.ZodType> = {};
+  for (const campo of CAMPOS_DA_FICHA) {
+    const opcoes = opcoesValidas(campo);
+    if (campo.tipo === 'multipla' && opcoes.length > 0) {
+      forma[campo.id] = z.array(z.enum(opcoes as [string])).min(1);
+    } else if (temOpcoesFechadas(campo) && opcoes.length > 0) {
+      forma[campo.id] = z.enum(opcoes as [string]);
+    } else {
+      forma[campo.id] = Texto.describe(campo.dica);
+    }
+  }
+  return z.object({ ficha: z.object(forma) });
+}
+
+/** A ficha devolvida pela IA, campo a campo, com a marca "A IA decidiu" (até eu revisar). */
+export function escolhasDaFicha(ficha: Record<string, unknown>): Record<string, Escolha> {
+  const escolhas: Record<string, Escolha> = {};
+  for (const campo of CAMPOS_DA_FICHA) {
+    const bruto = ficha[campo.id];
+    if (bruto === undefined || bruto === null) continue;
+    const valor = valorDaDecisao(bruto).trim();
+    if (valor !== '') escolhas[campo.id] = { valor, origem: 'ia' };
+  }
+  return escolhas;
 }

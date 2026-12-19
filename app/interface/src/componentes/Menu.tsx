@@ -1,9 +1,13 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import estilos from './Menu.module.css';
 
 export interface ItemDeAcao {
   rotulo: string;
   aoEscolher: () => void;
+  /** Aparece, mas não dá para escolher (continua no alcance das setas, com `aria-disabled`). */
+  desabilitado?: boolean;
+  /** Uma observação ao lado do rótulo ("já tem a cópia"). */
+  nota?: string;
 }
 
 /** A lista de ações do botão `⋯`: setas para andar, `Esc` ou clique fora para fechar. */
@@ -12,11 +16,14 @@ export function Menu({
   aberto,
   aoMudar,
   itens,
+  gatilho,
 }: {
   rotulo: string;
   aberto: boolean;
   aoMudar: (aberto: boolean) => void;
   itens: ItemDeAcao[];
+  /** Um botão com texto no lugar do `⋯` (por exemplo, "Usar numa história"). */
+  gatilho?: ReactNode;
 }) {
   const caixa = useRef<HTMLDivElement>(null);
   const botao = useRef<HTMLButtonElement>(null);
@@ -50,13 +57,13 @@ export function Menu({
       <button
         ref={botao}
         type="button"
-        className={estilos.botao}
-        aria-label={rotulo}
+        className={`${estilos.botao} ${gatilho ? estilos.comTexto : ''}`}
+        aria-label={gatilho ? undefined : rotulo}
         aria-haspopup="menu"
         aria-expanded={aberto}
         onClick={() => aoMudar(!aberto)}
       >
-        {'⋯'}
+        {gatilho ?? '⋯'}
       </button>
       {aberto ? (
         <div
@@ -66,20 +73,23 @@ export function Menu({
           className={estilos.lista}
           onKeyDown={aoTeclar}
         >
-          {itens.map((item) => (
+          {itens.map((item, indice) => (
             <button
-              key={item.rotulo}
+              key={`${indice}-${item.rotulo}`}
               type="button"
               role="menuitem"
               tabIndex={-1}
               className={estilos.item}
+              aria-disabled={item.desabilitado || undefined}
               onClick={() => {
+                if (item.desabilitado) return;
                 aoMudar(false);
                 botao.current?.focus();
                 item.aoEscolher();
               }}
             >
               {item.rotulo}
+              {item.nota ? <span className={estilos.nota}>{item.nota}</span> : null}
             </button>
           ))}
         </div>

@@ -43,6 +43,7 @@ export function rotasDeDados(
       throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse item não está mais na lixeira.');
     }
     contexto.eventos.emitir('dados-alterados', { tipo: 'historias' });
+    contexto.eventos.emitir('dados-alterados', { tipo: 'personagens' });
     contexto.eventos.emitir('dados-alterados', { tipo: 'gosto' });
     return {};
   });

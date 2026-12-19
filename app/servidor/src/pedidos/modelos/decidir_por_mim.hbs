@@ -1,9 +1,14 @@
 <tarefa>
+{{#if personagem}}
+O leitor deixou estes campos da ficha de um personagem para você decidir. Para cada um, escolha o que combina com o que a ficha já diz (e com a história, se houver) e com o gosto descrito no guia, sem contradizer nada do que ele definiu, e explique a escolha em uma frase.
+Prefira o específico e o contraditório ao genérico: decida pelo que este personagem pede.
+{{else}}
 O leitor deixou estas perguntas do planejamento para você decidir. Para cada uma, escolha o que melhor serve à premissa, combina com o que ele já definiu e com o gosto descrito no guia, e explique a escolha em uma frase.
 Não repita escolhas iguais só por preguiça: decida pelo que a história pede.
+{{/if}}
 {{#each campos}}
 
-Pergunta "{{id}}": {{rotulo}}
+{{#if ../personagem}}Campo{{else}}Pergunta{{/if}} "{{id}}": {{rotulo}}
 {{dica}}
 {{#if opcoes}}
 {{#if multipla}}Pode combinar mais de uma, só entre estas opções:{{else}}Escolha uma, exatamente como está escrita:{{/if}}

@@ -9,6 +9,11 @@ import {
 } from '@gc/compartilhado';
 import { ErroHttp } from '../erros.ts';
 import { ErroHistoriaNaoEncontrada, lerHistoria } from '../dominio/historias.ts';
+import {
+  ErroPersonagemNaoEncontrado,
+  nomesDaGaleria,
+  personagemDaTarefa,
+} from '../dominio/personagens.ts';
 import { tarefaTemModelo } from '../pedidos/montador.ts';
 import type { Contexto } from '../servidor.ts';
 import { ErroDeEstado } from '../trabalhos/fila.ts';
@@ -64,8 +69,18 @@ export function rotasDeTrabalhos(app: FastifyInstance, contexto: Contexto): void
           throw erro;
         })
       : undefined;
+    const personagem = await personagemDaTarefa(contexto.caminhos, parametros, historiaId).catch(
+      (erro: unknown) => {
+        if (erro instanceof ErroPersonagemNaoEncontrado) {
+          throw new ErroHttp(404, 'NAO_ENCONTRADO', erro.message);
+        }
+        throw erro;
+      },
+    );
+    const nomesExistentes =
+      tarefa === 'criar_personagem' ? await nomesDaGaleria(contexto.caminhos) : [];
     try {
-      prepararTarefaEstruturada(tarefa, parametros, historia);
+      prepararTarefaEstruturada(tarefa, parametros, historia, { personagem, nomesExistentes });
     } catch (erro) {
       if (erro instanceof ErroDePedidoDeTarefa) {
         throw new ErroHttp(400, 'PEDIDO_INVALIDO', erro.message);

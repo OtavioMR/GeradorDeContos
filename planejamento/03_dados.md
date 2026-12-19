@@ -32,13 +32,13 @@ Histórias - Gerador de Contos/
 ├─ gosto/
 │  ├─ guia.md                           o guia de preferências (editável no app)
 │  └─ regras.json                       regras rápidas
-├─ personagens/                         galeria (Etapa 2)
+├─ personagens/                         galeria (Etapa 2; seção 5.4)
 │  └─ <id>.json
 ├─ historias/
 │  └─ o-lado-esquerdo--k7f3q/           nome legível + id
 │     ├─ historia.json                  dados gerais e escolhas do planejamento
 │     ├─ elenco/                        cópias dos personagens para esta história
-│     │  └─ <id>.json
+│     │  └─ <id>.json                   (o mesmo id do personagem da galeria)
 │     ├─ biblia.json                    bíblia estruturada (Etapa 2)
 │     ├─ biblia.md                      versão de leitura, gerada automaticamente
 │     ├─ biblia.versoes/v001.json ...
@@ -315,6 +315,33 @@ interface PlanoDeCenas {
   final: { tipo: 'gancho' | 'decisao' | 'calmo' | 'revelacao'; descricao: string };
 }
 ```
+
+### 5.4 Personagens (Etapa 2)
+
+A galeria guarda `personagens/<id>.json`. Usar um personagem numa história grava uma **cópia** em `historias/<pasta>/elenco/<id>.json`, com o **mesmo id** (D55), e põe o id em `historia.elenco`. Cada cópia muda sozinha: o que o personagem vive numa história não altera a galeria nem as outras histórias.
+
+A ficha é guardada campo a campo, pelos ids do catálogo da ficha (`compartilhado/src/ficha.ts`), cada campo uma `Escolha`. Campo sem escolha = vazio. As escalas guardam uma das 5 posições escritas ("Mais reservado", D58).
+
+```ts
+interface Personagem {
+  formato: 1;
+  id: Id;
+  campos: Record<IdDoCampoDaFicha, Escolha>;   // origem 'eu' (Eu defini) ou 'ia' (A IA decidiu, até eu revisar)
+  relacoes: { id: Id; personagemId?: Id; nome: string; tipo: string; frase: string }[];
+  inspiradoEmMim: boolean;                     // a IA nunca inventa nada sobre ele (D59)
+  jeitoDeCriar: 'eu_preencho' | 'com_ajuda' | 'ia_cria';
+  ideia?: string;                              // a ideia do "Com ajuda da IA"
+  resumo?: string;                             // uma linha (marco 2.2)
+  criadoEm: DataHora;
+  alteradoEm: DataHora;
+  copia?: { historiaId: Id; copiadoEm: DataHora };          // só na cópia
+  nestaHistoria?: {                                          // só na cópia (01_produto, 4.5)
+    estadoEmocional: string; oQueSabe: string; oQueEsconde: string; oQueMudou: string;
+  };
+}
+```
+
+Catálogo da ficha (01_produto, 4.3), por parte: **Básico** (nome, apelidos, idade, gênero, de onde é, onde mora, ocupação, papel), **Aparência** (descrição física, jeito de se vestir, estilo ou estética, detalhes marcantes), **Personalidade** (traços, cinco escalas, contradições, defeitos, qualidades, manias), **Voz** (jeito de falar, sotaque, expressões típicas), **Interior** (passado, desejos, medos, inseguranças, segredos, objetivos próprios), **Gostos e rotina** (música, hobbies, lugares, hábitos) e **Afeto** (carinho, ciúme, briga, pazes). Relações ficam à parte. Os exemplos de fala entram no marco 2.2.
 
 ---
 

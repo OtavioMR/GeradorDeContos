@@ -39,8 +39,8 @@ describe('Biblioteca vazia', () => {
       within(menu)
         .getAllByRole('link')
         .map((link) => link.textContent),
-    ).toEqual(['Biblioteca', 'Meu gosto', 'Atividade', 'Configurações']);
-    for (const futuro of ['Personagens', 'Série']) {
+    ).toEqual(['Biblioteca', 'Personagens', 'Meu gosto', 'Atividade', 'Configurações']);
+    for (const futuro of ['Série', 'Bíblia']) {
       expect(within(menu).queryByText(futuro)).not.toBeInTheDocument();
     }
   });
@@ -58,7 +58,7 @@ describe('Biblioteca vazia', () => {
 
   it('um endereço que não existe mostra uma tela clara, com volta para a Biblioteca', async () => {
     simularServidor(configPadrao());
-    renderizarApp('/personagens');
+    renderizarApp('/serie');
     expect(
       screen.getByRole('heading', { level: 1, name: textos.naoEncontrada.titulo }),
     ).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe('Biblioteca vazia', () => {
 
   it('ao trocar de tela, o foco vai para o título', async () => {
     simularServidor(configPadrao());
-    renderizarApp('/personagens');
+    renderizarApp('/serie');
     await userEvent.click(screen.getByRole('link', { name: textos.naoEncontrada.voltar }));
     const titulo = await screen.findByRole('heading', { level: 1, name: 'Biblioteca' });
     await waitFor(() => expect(titulo).toHaveFocus());

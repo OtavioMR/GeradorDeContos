@@ -189,6 +189,7 @@ O Edge em modo app não mostra a barra de endereço, mas cada tela tem endereço
 | `/historia/:id/mapa` | Mapa de capítulos | 3 |
 | `/historia/:id/continuidade` | Painel da história | 3 |
 | `/personagens` e `/personagens/:id` | Galeria e ficha | 2 |
+| `/historia/:id/elenco/:personagemId` | Ficha da cópia de um personagem nesta história | 2 |
 | `/gosto` | Meu gosto | 1 |
 | `/atividade` | Trabalhos em andamento e recentes | 1 |
 | `/configuracoes/:aba` | Configurações | 1 |
@@ -613,6 +614,12 @@ Desenho resumido. Cada uma ganha o seu detalhamento visual no começo do marco c
 **Galeria:** grade de **fichas**, como cartões de catálogo de biblioteca: nome em IM Fell, idade, papel, a frase-resumo e as histórias em que aparece. No lugar de foto, as iniciais num selo na cor da primeira história. Filtros por papel. **[Novo personagem]** abre a escolha entre **Eu preencho**, **Com ajuda da IA** e **A IA cria**.
 
 **Ficha:** índice das partes à esquerda (Básico, Aparência, Personalidade, Voz, Interior, Gostos e rotina, Afeto, Relações) e o formulário à direita, rolando. Todo campo tem marca de origem, **Sugerir** e **Decide por mim**. **Testar a voz** abre um painel com três falas (irritado, com carinho, com ciúme), cada uma com **Guardar como exemplo de fala**. Na ficha de uma história, aparece também a parte **Nesta história** (estado emocional, o que sabe, o que esconde).
+
+**Como ficou no marco 2.1:**
+- Campo vazio não tem marca; com valor, mostra **Eu defini** ou **A IA decidiu** (o que a IA preencheu fica marcado até eu revisar: mudar o campo, usar uma sugestão ou clicar na marca). A ficha mostra "A IA preencheu N campos" com **Marcar tudo como revisado**. Não há **Tanto faz** nem **Em aberto** na ficha (D56).
+- **Novo personagem** é um diálogo com os três jeitos; **Inspirado em mim** fica dentro de **Eu preencho** e tira os botões de IA da ficha (D59). Nos jeitos com IA, o personagem só é gravado quando a ficha chega (D62).
+- Relações: nome (de outro personagem da galeria ou escrito), tipo e uma frase, sem IA (D61).
+- **Usar numa história** (na ficha da galeria) e **Adicionar da galeria** (seção **Elenco** da visão geral da história) fazem a cópia; a cópia abre em `/historia/:id/elenco/:personagemId`, com a parte **Nesta história** e **Tirar da história** (D60).
 
 ### 7.2 Planejamento completo (Etapa 2) e nova série (Etapa 3)
 

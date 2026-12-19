@@ -78,7 +78,10 @@ export function simularServidor(
           : personalizada,
       );
     }
-    if (caminho === '/api/trabalhos' || (caminho === '/api/historias' && metodo === 'GET')) {
+    if (
+      caminho === '/api/trabalhos' ||
+      (metodo === 'GET' && (caminho === '/api/historias' || caminho === '/api/personagens'))
+    ) {
       return resposta([]);
     }
     if (caminho === '/api/ia') return resposta(ESTADO_VAZIO_DAS_IAS);

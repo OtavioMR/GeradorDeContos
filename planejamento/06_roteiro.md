@@ -16,7 +16,7 @@
 | 1.5 | Escrita e leitura | Pronto (16/12/2026) |
 | 1.6 | Ajustes e versões | Pronto (16/12/2026) |
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | Publicado em 16/12/2026; faltam as verificações à mão |
-| 2.1 | Galeria e ficha de personagens | A fazer |
+| 2.1 | Galeria e ficha de personagens | Pronto (19/12/2026) |
 | 2.2 | Voz dos personagens | A fazer |
 | 2.3 | Planejamento completo por rodadas | A fazer |
 | 2.4 | Bíblia | A fazer |
@@ -217,6 +217,15 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 | **2.3 Planejamento completo** | Rodadas 1 a 6, ritmo Rápido ou Completo, acontecimentos com sugestões, elenco da galeria no conto | Um conto planejado pelas seis rodadas, no ritmo Completo; o resumo separa o que eu defini do que a IA decidiu |
 | **2.4 Bíblia** | `gerar_biblia`, tela da bíblia, origem, travar, editar, refazer seção, aprovar, versões, `biblia.md`, `condensar_biblia`, bíblia nos pedidos | Refazer uma seção preserva os itens travados; a escrita usa a versão aprovada; `biblia.md` abre fora do app |
 | **2.5 Mini bíblia no conto** (v0.2) | Mini bíblia no passo a passo do conto; publicação | Um conto feito com personagens da galeria e mini bíblia aprovada |
+
+**Como ficou (marco 2.1):**
+- **Pronto quando:** [x] criar um personagem de cada jeito (com a IA de teste no `npm run e2e` e com o Claude Sonnet de verdade nos dois jeitos com IA, ver [08](08_testes_realizados.md)); [x] usar o mesmo personagem em duas histórias e mudar uma cópia sem afetar a outra nem a galeria (teste do servidor e fluxo `e2e/personagens.spec.ts`).
+- Dados: `personagens/<id>.json` e a cópia em `historias/<pasta>/elenco/<id>.json`, com o mesmo id ([03_dados.md](03_dados.md), seção 5.4). Catálogo da ficha em `compartilhado/src/ficha.ts` (todas as partes de 01_produto, 4.3, menos os exemplos de fala, que são do 2.2), com cinco escalas guardadas como posições escritas.
+- Servidor: rotas de `/api/personagens` e `/api/historias/:id/elenco` ([02_arquitetura.md](02_arquitetura.md), seção 6), lixeira de personagens com **Desfazer**, tarefa `criar_personagem` (modelo e esquema montado do catálogo da ficha) e **Sugerir**/**Decide por mim** da ficha pelas tarefas que já existiam, com a ficha na camada 4 do pedido.
+- Interface: menu **Personagens**; galeria em `/personagens` (cartões de catálogo, selo com iniciais, filtros por papel); **Novo personagem** com os três jeitos e **Inspirado em mim**; ficha em `/personagens/:id` e a da cópia em `/historia/:id/elenco/:personagemId` (com **Nesta história**), com índice das partes, salvamento automático, componente `Escala`, relações, **Usar numa história**, **Tirar da história** e **Marcar tudo como revisado**; seção **Elenco** na visão geral da história com **Adicionar da galeria**; personagens e "Novo personagem" na busca rápida.
+- Ficam para depois: o elenco nos pedidos de escrita, o resumo de uma linha e os exemplos de fala (marco 2.2); escolher da galeria dentro do passo a passo do conto (2.3); destaque da parte atual no índice da ficha; voltar uma escala para vazio depois de escolhida.
+- Pendência à mão: a checagem de design da seção 14 de 05_interface com zoom de 200%, "reduzir movimento", só teclado e o Narrador do Windows nas telas novas. Telas vistas no app nos dois temas.
+- Decisões D55 a D62 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
 
 ---
 

@@ -1,0 +1,26 @@
+<tarefa>
+Crie a ficha completa de um personagem para a galeria do leitor, preenchendo todos os campos do formato pedido.
+{{#if ideia}}
+O leitor deu esta ideia, que a ficha deve seguir e desenvolver: {{ideia}}
+{{else}}
+O leitor não deu uma ideia: invente um personagem que combine com o gosto descrito no guia.
+{{/if}}
+{{#if papel}}
+O papel dele nas histórias é: {{papel}}. Use exatamente esse valor no campo "papel".
+{{/if}}
+
+Como fazer a ficha
+- Nada de genérico: cada campo traz um detalhe específico, que só serve a este personagem.
+- Dê ao personagem contradições de verdade (o que ele mostra e o que sente), defeitos que machucam alguém e qualidades que não são só o avesso dos defeitos.
+- Os campos devem se encaixar entre si: o passado explica os medos, os medos aparecem nas manias, as manias na voz.
+- Nos campos de lista, use somente as opções oferecidas, exatamente como estão escritas; onde a lista aceita várias, combine só as que valem.
+- Sotaques e regionalismos com respeito e moderação, sem caricatura: poucas marcas na fala, nunca erros de escrita para imitar o sotaque.
+- Cada texto livre fica curto: uma ou duas frases.
+{{#if nomesExistentes}}
+
+A galeria já tem estes nomes. Não repita nenhum deles, nem nomes muito parecidos:
+{{#each nomesExistentes}}
+- {{this}}
+{{/each}}
+{{/if}}
+</tarefa>

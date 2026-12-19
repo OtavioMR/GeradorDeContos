@@ -1,8 +1,10 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
+import { nomeDoPersonagem } from '@gc/compartilhado';
 import { useNavigate } from 'react-router';
 import { CampoDeTexto } from '../componentes/CampoDeTexto.tsx';
 import { Dialogo } from '../componentes/Dialogo.tsx';
 import { useHistorias } from '../dados/historias.ts';
+import { usePersonagens } from '../dados/personagens.ts';
 import { useTema } from '../tema/ProvedorDeTema.tsx';
 import { tituloDe } from '../telas/historia/situacao.ts';
 import { textos } from '../textos/pt-BR.ts';
@@ -48,6 +50,7 @@ function Painel({ aoFechar }: { aoFechar: () => void }) {
   const [termo, setTermo] = useState('');
   const [marcado, setMarcado] = useState(0);
   const { data: historias = [] } = useHistorias();
+  const { data: personagens = [] } = usePersonagens();
   const { alternar } = useTema();
   const navegar = useNavigate();
   const ir = (para: string) => () => void navegar(para);
@@ -57,7 +60,14 @@ function Painel({ aoFechar }: { aoFechar: () => void }) {
     ...historias
       .filter((h) => h.progresso.capitulosEscritos > 0)
       .map((h) => ({ rotulo: t.ler(tituloDe(h)), fazer: ir(`/historia/${h.id}/capitulo/1`) })),
+    ...personagens
+      .filter((p) => nomeDoPersonagem(p) !== '')
+      .map((p) => ({
+        rotulo: t.personagem(nomeDoPersonagem(p)),
+        fazer: ir(`/personagens/${p.id}`),
+      })),
     { rotulo: t.acoes.novo, fazer: ir('/nova/conto') },
+    { rotulo: t.acoes.novoPersonagem, fazer: ir('/personagens?novo=1') },
     { rotulo: t.acoes.tema, fazer: alternar },
     { rotulo: t.acoes.biblioteca, fazer: ir('/') },
     { rotulo: t.acoes.gosto, fazer: ir('/gosto') },

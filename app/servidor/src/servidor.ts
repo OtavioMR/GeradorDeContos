@@ -23,6 +23,7 @@ import { rotasDeDados } from './rotas/dados.ts';
 import { rotasDeGosto } from './rotas/gosto.ts';
 import { rotasDeHistorias } from './rotas/historias.ts';
 import { rotasDeIA } from './rotas/ia.ts';
+import { rotasDePersonagens } from './rotas/personagens.ts';
 import { rotasDeTrabalhos } from './rotas/trabalhos.ts';
 import { rotasDeEventos } from './rotas/eventos.ts';
 import { rotasDeSaude } from './rotas/saude.ts';
@@ -156,6 +157,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeGosto(app, contexto);
   rotasDeDados(app, contexto, opcoes.abrirPasta);
   rotasDeHistorias(app, contexto);
+  rotasDePersonagens(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeCapitulos(app, contexto);
   rotasDeTrabalhos(app, contexto);

@@ -1,16 +1,22 @@
 import type { z } from 'zod';
 import {
+  CAMPOS_DA_FICHA,
   IdeiasDePremissa,
+  PAPEIS,
   TitulosSugeridos,
   camposQueAIaDecide,
+  campoDaFichaPorId,
   campoPorId,
+  esquemaDaFicha,
   esquemaDeDecisoes,
   esquemaDeSugestoes,
   quantasSugestoes,
   opcoesValidas,
   temOpcoesFechadas,
   type Campo,
+  type CampoBase,
   type Historia,
+  type Personagem,
   type TarefaDeIA,
 } from '@gc/compartilhado';
 
@@ -35,19 +41,58 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'sugerir_opcoes',
   'decidir_por_mim',
   'sugerir_titulos',
+  'criar_personagem',
 ];
+
+/** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
+export const MENSAGEM_INSPIRADO_EM_MIM =
+  'A IA não inventa nada sobre um personagem inspirado em você.';
+
+/** O que a tarefa precisa saber além dos parâmetros e da história. */
+export interface ContextoDaTarefa {
+  /** O personagem de `parametros.personagemId` (da galeria, ou a cópia da história). */
+  personagem?: Personagem | undefined;
+  /** Nomes que a galeria já tem (`criar_personagem` não repete). */
+  nomesExistentes?: readonly string[];
+}
 
 const listaDeTextos = (valor: unknown): string[] =>
   Array.isArray(valor) ? valor.filter((item): item is string => typeof item === 'string') : [];
 
-function campoDosParametros(parametros: Record<string, unknown>): Campo {
-  const campo = typeof parametros.campo === 'string' ? campoPorId(parametros.campo) : undefined;
-  if (!campo) throw new ErroDePedidoDeTarefa('Essa pergunta não existe no planejamento.');
+function campoDosParametros(
+  parametros: Record<string, unknown>,
+  personagem: Personagem | undefined,
+): CampoBase {
+  const id = typeof parametros.campo === 'string' ? parametros.campo : undefined;
+  const campo = id === undefined ? undefined : personagem ? campoDaFichaPorId(id) : campoPorId(id);
+  if (!campo) {
+    throw new ErroDePedidoDeTarefa(
+      personagem ? 'Esse campo não existe na ficha.' : 'Essa pergunta não existe no planejamento.',
+    );
+  }
   return campo;
 }
 
-function camposParaDecidir(parametros: Record<string, unknown>, historia: Historia): Campo[] {
+function camposParaDecidir(
+  parametros: Record<string, unknown>,
+  historia: Historia | undefined,
+  personagem: Personagem | undefined,
+): CampoBase[] {
   const pedidos = listaDeTextos(parametros.campos);
+  if (personagem) {
+    // Sem lista, decide o que ainda está vazio na ficha.
+    if (pedidos.length === 0) {
+      return CAMPOS_DA_FICHA.filter(
+        (campo) => (personagem.campos[campo.id]?.valor ?? '').trim() === '',
+      );
+    }
+    const campos = pedidos.map((id) => campoDaFichaPorId(id));
+    if (campos.some((campo) => campo === undefined)) {
+      throw new ErroDePedidoDeTarefa('Um dos campos não existe na ficha.');
+    }
+    return campos as CampoBase[];
+  }
+  if (!historia) throw new ErroDePedidoDeTarefa('Essa tarefa precisa de uma história.');
   if (pedidos.length === 0) return camposQueAIaDecide(historia.escolhas);
   const campos = pedidos.map((id) => campoPorId(id));
   if (campos.some((campo) => campo === undefined)) {
@@ -65,7 +110,14 @@ export function prepararTarefaEstruturada(
   tarefa: TarefaDeIA,
   parametros: Record<string, unknown>,
   historia: Historia | undefined,
+  contexto: ContextoDaTarefa = {},
 ): PreparoEstruturado | undefined {
+  const { personagem } = contexto;
+  const quer = typeof parametros.personagemId === 'string';
+  if (quer && !personagem) throw new ErroDePedidoDeTarefa('Não achei esse personagem.');
+  if (personagem?.inspiradoEmMim && (tarefa === 'sugerir_opcoes' || tarefa === 'decidir_por_mim')) {
+    throw new ErroDePedidoDeTarefa(MENSAGEM_INSPIRADO_EM_MIM);
+  }
   const exigirHistoria = (): Historia => {
     if (!historia) throw new ErroDePedidoDeTarefa('Essa tarefa precisa de uma história.');
     return historia;
@@ -81,13 +133,14 @@ export function prepararTarefaEstruturada(
     }
 
     case 'sugerir_opcoes': {
-      exigirHistoria();
-      const campo = campoDosParametros(parametros);
+      if (!personagem) exigirHistoria();
+      const campo = campoDosParametros(parametros, personagem);
       return {
         esquema: esquemaDeSugestoes(campo),
         dados: {
           rotulo: campo.rotulo,
           dica: campo.dica,
+          personagem: personagem !== undefined,
           quantas: quantasSugestoes(campo),
           opcoes: temOpcoesFechadas(campo) ? opcoesValidas(campo) : [],
           evitar: listaDeTextos(parametros.evitar),
@@ -96,11 +149,12 @@ export function prepararTarefaEstruturada(
     }
 
     case 'decidir_por_mim': {
-      const campos = camposParaDecidir(parametros, exigirHistoria());
+      const campos = camposParaDecidir(parametros, historia, personagem);
       if (campos.length === 0) throw new ErroDePedidoDeTarefa('Não há nada para decidir.');
       return {
         esquema: esquemaDeDecisoes(campos),
         dados: {
+          personagem: personagem !== undefined,
           campos: campos.map((campo) => ({
             id: campo.id,
             rotulo: campo.rotulo,
@@ -109,6 +163,18 @@ export function prepararTarefaEstruturada(
             opcoes: temOpcoesFechadas(campo) ? opcoesValidas(campo) : [],
           })),
         },
+      };
+    }
+
+    case 'criar_personagem': {
+      const papel = typeof parametros.papel === 'string' ? parametros.papel.trim() : '';
+      if (papel !== '' && !(PAPEIS as readonly string[]).includes(papel)) {
+        throw new ErroDePedidoDeTarefa('Esse papel não existe.');
+      }
+      const ideia = typeof parametros.ideia === 'string' ? parametros.ideia.trim() : '';
+      return {
+        esquema: esquemaDaFicha(),
+        dados: { ideia, papel, nomesExistentes: [...(contexto.nomesExistentes ?? [])] },
       };
     }
 

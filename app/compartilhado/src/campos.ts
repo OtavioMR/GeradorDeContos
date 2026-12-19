@@ -9,12 +9,16 @@ export type RodadaDoPlanejamento =
 
 export type TipoDeCampo = 'opcoes' | 'multipla' | 'escala' | 'texto' | 'numero';
 
-export interface Campo {
+/**
+ * O que toda pergunta tem, seja do planejamento (`Campo`), seja da ficha do personagem
+ * (`CampoDaFicha`, em `ficha.ts`). As funções de opções, sugestões e decisões usam só isto.
+ */
+export interface CampoBase {
   id: string;
-  rodada: RodadaDoPlanejamento;
   rotulo: string;
   dica: string;
   tipo: TipoDeCampo;
+  /** Na escala, as 5 posições, da ponta da esquerda para a da direita. */
   opcoes?: readonly string[];
   /** Escala: o que significam as pontas. */
   extremos?: readonly [string, string];
@@ -22,6 +26,10 @@ export interface Campo {
   permiteMisto?: boolean;
   /** Pode ficar para decidir depois (ex.: o final). */
   permiteEmAberto?: boolean;
+}
+
+export interface Campo extends CampoBase {
+  rodada: RodadaDoPlanejamento;
   /** Aparece no passo a passo curto da Etapa 1. */
   noContoBasico: boolean;
   etapa: 1 | 2 | 3 | 4;
@@ -148,7 +156,7 @@ export function campoPorId(id: string): Campo | undefined {
 }
 
 /** As opções que a IA pode escolher num campo, já com "Misto" quando o campo permite. */
-export function opcoesValidas(campo: Campo): readonly string[] {
+export function opcoesValidas(campo: CampoBase): readonly string[] {
   const base = campo.opcoes ?? [];
   return campo.permiteMisto ? [...base, OPCAO_MISTO] : base;
 }
@@ -168,10 +176,11 @@ export function valoresDe(valor: string | undefined): string[] {
  * A IA só pode devolver o que o catálogo prevê: uma das opções (ou várias, na escolha múltipla)
  * e qualquer texto não vazio nos campos de texto livre.
  */
-export function valorValido(campo: Campo, valor: string): boolean {
+export function valorValido(campo: CampoBase, valor: string): boolean {
   if (valor.trim() === '') return false;
   switch (campo.tipo) {
     case 'opcoes':
+    case 'escala':
       return opcoesValidas(campo).includes(valor);
     case 'multipla': {
       const partes = valoresDe(valor);
@@ -183,6 +192,10 @@ export function valorValido(campo: Campo, valor: string): boolean {
 }
 
 /** O campo oferece uma lista fechada de opções (a IA não pode inventar outras). */
-export function temOpcoesFechadas(campo: Campo): boolean {
-  return campo.tipo === 'opcoes' || campo.tipo === 'multipla';
+export function temOpcoesFechadas(campo: CampoBase): boolean {
+  return (
+    campo.tipo === 'opcoes' ||
+    campo.tipo === 'multipla' ||
+    (campo.tipo === 'escala' && (campo.opcoes?.length ?? 0) > 0)
+  );
 }

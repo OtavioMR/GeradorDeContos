@@ -1,0 +1,62 @@
+.escala {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  max-width: 26rem;
+}
+
+/* O fio da escala passa por trás dos cinco pontos, como uma pauta */
+.pontos {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+}
+
+.pontos::before {
+  position: absolute;
+  top: 50%;
+  right: 1.125rem;
+  left: 1.125rem;
+  height: 1px;
+  background: var(--linha);
+  content: '';
+}
+
+.ponto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.miolo {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--tinta-suave);
+  border-radius: var(--raio-total);
+  background: var(--superficie);
+  transition:
+    background-color var(--tempo-cor),
+    border-color var(--tempo-cor);
+}
+
+.ponto:hover .miolo {
+  border-color: var(--tinta);
+}
+
+.ponto[aria-checked='true'] .miolo {
+  border-color: var(--bordo);
+  background: var(--bordo);
+  box-shadow: 0 0 0 3px var(--superficie-2);
+}
+
+.extremos {
+  display: flex;
+  justify-content: space-between;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}

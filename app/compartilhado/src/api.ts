@@ -6,6 +6,7 @@ import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
 import { Historia, PassoDoNovoConto } from './esquemas/historia.ts';
+import { JeitoDeCriar, NestaHistoria, Personagem, Relacao } from './esquemas/personagem.ts';
 import { Cota, DiagnosticoDoProvedor } from './esquemas/ia.ts';
 import { RegraRapida } from './esquemas/regras.ts';
 import { EstadoDoTrabalho, TarefaDeIA, Trabalho } from './esquemas/trabalho.ts';
@@ -183,19 +184,30 @@ export type CopiaDeSeguranca = z.infer<typeof CopiaDeSeguranca>;
 
 export const ItemDaLixeira = z.object({
   id: z.string(),
-  tipo: z.enum(['historia', 'regra']),
+  tipo: z.enum(['historia', 'regra', 'personagem']),
   titulo: z.string(),
   excluidaEm: DataHora,
 });
 export type ItemDaLixeira = z.infer<typeof ItemDaLixeira>;
 
-/** O `origem.json` de cada história na lixeira. */
-export const OrigemNaLixeira = z.object({
-  tipo: z.literal('historia'),
-  pasta: z.string(),
-  titulo: z.string(),
-  excluidaEm: DataHora,
-});
+/** O `origem.json` de cada história ou personagem na lixeira. */
+export const OrigemNaLixeira = z.discriminatedUnion('tipo', [
+  z.object({
+    tipo: z.literal('historia'),
+    pasta: z.string(),
+    titulo: z.string(),
+    excluidaEm: DataHora,
+  }),
+  z.object({
+    tipo: z.literal('personagem'),
+    personagemId: Id,
+    /** Só quando era a cópia de uma história (tirada do elenco). */
+    historiaId: Id.optional(),
+    titulo: z.string(),
+    excluidaEm: DataHora,
+  }),
+]);
+export type OrigemNaLixeira = z.infer<typeof OrigemNaLixeira>;
 
 /** `GET /api/dados` */
 export const RespostaDeDados = z.object({
@@ -320,3 +332,47 @@ export const PedidoDeAvaliacao = z.object({
   comentario: z.string().trim().max(2000).optional(),
 });
 export type PedidoDeAvaliacao = z.infer<typeof PedidoDeAvaliacao>;
+
+/** Uma história em que o personagem aparece (tem uma cópia no elenco dela). */
+export const HistoriaDoPersonagem = z.object({ id: Id, titulo: z.string(), cor: CorDeCapa });
+export type HistoriaDoPersonagem = z.infer<typeof HistoriaDoPersonagem>;
+
+/** `GET /api/personagens` (lista) e `GET /api/personagens/:id`: a ficha e onde ela aparece. */
+export const PersonagemDaGaleria = Personagem.extend({
+  historias: z.array(HistoriaDoPersonagem),
+});
+export type PersonagemDaGaleria = z.infer<typeof PersonagemDaGaleria>;
+export const RespostaDePersonagens = z.array(PersonagemDaGaleria);
+
+/**
+ * `POST /api/personagens`. "Com ajuda da IA" e "A IA cria" chegam com os campos que a IA
+ * preencheu (`criar_personagem`, todos com origem "ia").
+ */
+export const PedidoDeNovoPersonagem = z.object({
+  jeitoDeCriar: JeitoDeCriar.default('eu_preencho'),
+  inspiradoEmMim: z.boolean().default(false),
+  ideia: z.string().trim().max(2000).optional(),
+  campos: z.record(z.string(), Escolha).default({}),
+});
+export type PedidoDeNovoPersonagem = z.infer<typeof PedidoDeNovoPersonagem>;
+
+/**
+ * `PATCH /api/personagens/:id` e `PATCH /api/historias/:id/elenco/:personagemId`: só o que mudou.
+ * Os campos mesclam um a um; `null` esvazia o campo. `nestaHistoria` só vale na cópia.
+ */
+export const MudancaDePersonagem = z
+  .object({
+    campos: z.record(z.string(), Escolha.nullable()),
+    relacoes: z.array(Relacao),
+    inspiradoEmMim: z.boolean(),
+    nestaHistoria: NestaHistoria,
+  })
+  .partial();
+export type MudancaDePersonagem = z.infer<typeof MudancaDePersonagem>;
+
+/** `POST /api/historias/:id/elenco`: copia um personagem da galeria para a história. */
+export const PedidoDeElenco = z.object({ personagemId: Id });
+export type PedidoDeElenco = z.infer<typeof PedidoDeElenco>;
+
+/** `GET /api/historias/:id/elenco`: as cópias dos personagens desta história. */
+export const RespostaDeElenco = z.array(Personagem);

@@ -1,6 +1,11 @@
 <tarefa>
+{{#if personagem}}
+O leitor está preenchendo a ficha de um personagem e pediu {{quantas}} sugestões para o campo abaixo. Escolha as {{quantas}} que mais combinam com o que a ficha já diz (e com a história, se houver) e com o gosto descrito no guia, sem contradizer nada do que ele definiu, e dê uma frase de motivo para cada uma. Prefira o específico e o contraditório ao genérico.
+Campo: {{rotulo}}
+{{else}}
 O leitor está planejando um conto e pediu {{quantas}} sugestões para a pergunta abaixo. Escolha as {{quantas}} que mais combinam com a premissa, com o que ele já definiu e com o gosto descrito no guia, e dê uma frase de motivo para cada uma.
 Pergunta: {{rotulo}}
+{{/if}}
 {{dica}}
 {{#if opcoes}}
 Responda somente com estas opções, exatamente como estão escritas:

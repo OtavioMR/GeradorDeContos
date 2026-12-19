@@ -243,7 +243,7 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, formato }` (md e txt são feitos na própria janela, D49) | 4 (docx, pdf, epub) |
 | Dados e lixeira | `GET /api/dados` (pasta, cópias, lixeira), `POST /api/dados/copias`, `POST /api/dados/abrir`, `POST /api/lixeira/:id/restaurar`, `DELETE /api/lixeira` (esvaziar) | 1 |
 | Restaurar cópia | `POST /api/backups/:nome/restaurar` | 4 |
-| Personagens | `GET/POST /api/personagens`, `GET/PATCH/DELETE /api/personagens/:id`, `POST /api/historias/:id/elenco` | 2 |
+| Personagens | `GET/POST /api/personagens`, `GET/PATCH/DELETE /api/personagens/:id` (DELETE = para a lixeira), `GET/POST /api/historias/:id/elenco`, `GET/PATCH/DELETE /api/historias/:id/elenco/:personagemId` (a cópia de uma história; DELETE = tirar da história, para a lixeira) | 2 |
 | Bíblia | `GET/PUT /api/historias/:id/biblia`, `PATCH .../biblia/itens/:item` (texto, trava), `POST .../biblia/aprovar`, `GET .../biblia/versoes` | 2 |
 | Mapa | `GET/PUT /api/historias/:id/mapa`, `POST .../mapa/reordenar`, `.../juntar`, `.../dividir` | 3 |
 | Continuidade | `GET /api/historias/:id/continuidade`, `GET/PUT .../continuidade/:n`, `GET .../estado` | 3 |

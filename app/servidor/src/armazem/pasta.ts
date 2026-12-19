@@ -79,6 +79,7 @@ export async function prepararPasta(pasta: string): Promise<PastaPreparada> {
   for (const subpasta of [
     caminhos.raiz,
     caminhos.gosto,
+    caminhos.personagens,
     caminhos.historias,
     caminhos.trabalhos,
     caminhos.lixeira,

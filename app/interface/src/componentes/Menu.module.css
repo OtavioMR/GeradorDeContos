@@ -48,3 +48,28 @@
 .item:focus-visible {
   background: var(--superficie);
 }
+
+/* Gatilho com texto ("Usar numa história"): um botão normal, não só o ⋯ */
+.comTexto {
+  min-height: 36px;
+  padding: 0 var(--esp-4);
+  border-color: var(--linha);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.item[aria-disabled='true'] {
+  color: var(--tinta-suave);
+  cursor: default;
+}
+
+.item[aria-disabled='true']:hover {
+  background: none;
+}
+
+.nota {
+  display: block;
+  font-size: var(--texto-legenda);
+}

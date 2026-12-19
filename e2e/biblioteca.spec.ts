@@ -32,7 +32,9 @@ test('renomear, lixeira com Desfazer, restaurar pelas Configurações e busca', 
   await page.getByRole('menuitem', { name: 'Mover para a lixeira' }).click();
   await expect(menu('A prateleira')).toHaveCount(0);
   await page.keyboard.press('Control+k');
-  await page.getByRole('combobox', { name: 'Procurar histórias e ações' }).fill('lixeira');
+  await page
+    .getByRole('combobox', { name: 'Procurar histórias, personagens e ações' })
+    .fill('lixeira');
   await foto(page, 'busca');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Esvaziar a lixeira' })).toBeVisible();

@@ -1,0 +1,499 @@
+/* ---------- Selo com as iniciais ---------- */
+
+.selo {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--capa-borda);
+  border-radius: var(--raio-total);
+  box-shadow: inset 0 0 0 3px var(--capa-lombada-brilho);
+  color: var(--capa-titulo);
+  font-family: var(--f-titulo);
+  font-size: var(--texto-rotulo);
+  line-height: 1;
+}
+
+.seloPequeno {
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: var(--texto-ui);
+}
+
+/* Sem história ainda: a cor do papel, não a de uma capa */
+.seloNeutro {
+  border-color: var(--linha);
+  background: var(--superficie-2);
+  color: var(--tinta);
+}
+
+/* ---------- Galeria ---------- */
+
+.galeria {
+  max-width: 70rem;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+}
+
+.contagem {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.nadaNoFiltro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  color: var(--tinta-suave);
+}
+
+.nadaNoFiltro p {
+  margin: 0;
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Um cartão de catálogo de biblioteca: o furo embaixo é o da haste que prende as fichas */
+.ficha {
+  position: relative;
+  display: flex;
+  gap: var(--esp-4);
+  min-height: 11rem;
+  padding: var(--esp-4) var(--esp-4) var(--esp-6);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  transition: border-color var(--tempo-cor);
+}
+
+.ficha::before {
+  position: absolute;
+  bottom: var(--esp-2);
+  left: 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-total);
+  background: var(--fundo);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.ficha:hover {
+  border-color: var(--tinta-suave);
+}
+
+.corpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.nome {
+  margin: 0;
+  padding-bottom: var(--esp-1);
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  font-weight: 400;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* Todo o cartão é clicável, mas o link continua sendo só o nome */
+.ligacaoDoNome {
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.ligacaoDoNome::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio);
+  content: '';
+}
+
+.ligacaoDoNome:focus-visible {
+  outline: none;
+}
+
+.ligacaoDoNome:focus-visible::after {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.meta,
+.apareceEm,
+.sinalInspirado {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.resumo {
+  margin: var(--esp-1) 0;
+  font-family: var(--f-leitura);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.sinalInspirado {
+  color: var(--dourado-texto);
+}
+
+/* ---------- Novo personagem (diálogo) ---------- */
+
+.formularioDoDialogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.jeitos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legenda {
+  padding: 0;
+  margin-bottom: var(--esp-2);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.jeito {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--esp-3);
+  align-items: start;
+  padding: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.jeito:has(input:checked) {
+  border-color: var(--bordo);
+  background: var(--superficie-2);
+}
+
+.jeito input {
+  grid-row: 1 / span 2;
+  margin: 0.25rem 0 0;
+  accent-color: var(--bordo);
+}
+
+.jeito strong {
+  font-weight: 500;
+}
+
+.explicacao {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.opcao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.papel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.papel select,
+.tipo select {
+  min-height: 36px;
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 400;
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+}
+
+.criando {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  color: var(--tinta-suave);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+/* ---------- Ficha ---------- */
+
+.telaDaFicha {
+  max-width: 62rem;
+}
+
+.topoDaFicha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-5);
+}
+
+.identidade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.estado {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.estado[data-estado='erro'] {
+  color: var(--erro);
+}
+
+.acoesDaFicha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.ligacao {
+  color: var(--bordo-texto);
+}
+
+.faixaDaCopia,
+.faixaDeRevisao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-left-width: 3px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.faixaDaCopia {
+  border-left-color: var(--dourado);
+}
+
+.faixaDeRevisao {
+  border-left-color: var(--alerta);
+}
+
+.faixaDaCopia p,
+.faixaDeRevisao p {
+  margin: 0;
+}
+
+.corpoDaFicha {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--esp-6);
+  align-items: start;
+}
+
+/* O índice acompanha a rolagem, como o marcador de capítulos de um livro */
+.indice {
+  position: sticky;
+  top: var(--esp-5);
+}
+
+.indice ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--linha);
+  list-style: none;
+}
+
+.indice a {
+  display: block;
+  margin-left: -1px;
+  padding: var(--esp-1) var(--esp-3);
+  border-left: 2px solid transparent;
+  color: var(--tinta-suave);
+  text-decoration: none;
+}
+
+.indice a:hover {
+  border-left-color: var(--bordo);
+  color: var(--tinta);
+}
+
+.formulario {
+  min-width: 0;
+}
+
+.parte {
+  scroll-margin-top: var(--esp-5);
+  margin-bottom: var(--esp-7);
+}
+
+.tituloDaParte {
+  margin: 0 0 var(--esp-2);
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-secao);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.dicaDaParte {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.inspirado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  max-width: 40rem;
+  padding: var(--esp-3) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.nesta {
+  max-width: 40rem;
+  padding: var(--esp-3) 0;
+}
+
+/* ---------- Relações ---------- */
+
+.relacoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 40rem;
+  margin-top: var(--esp-3);
+}
+
+.linhasDeRelacao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.tipo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.relacao > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.tirar {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+/* ---------- Janela estreita: o índice vira uma lista no topo ---------- */
+
+@media (width < 900px) {
+  .corpoDaFicha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-4);
+  }
+
+  .indice {
+    position: static;
+  }
+
+  .indice ul {
+    flex-flow: row wrap;
+    gap: var(--esp-1) var(--esp-3);
+    border-left: 0;
+  }
+
+  .indice a {
+    margin-left: 0;
+    padding: var(--esp-1) 0;
+    border-bottom: 2px solid transparent;
+    border-left: 0;
+  }
+
+  .indice a:hover {
+    border-bottom-color: var(--bordo);
+  }
+
+  .relacao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha {
+    transition: none;
+  }
+}

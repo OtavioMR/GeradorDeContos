@@ -11,7 +11,7 @@
 | **Lógica** | Vitest | Armazém (gravação segura, travas, migrações), contagem de palavras, pós-processamento, leitores das saídas das IAs (com as saídas reais), montador de pedidos e orçamento, cálculo do estado da continuidade, Raio-x, leitura da cota, catálogo de campos → esquemas JSON |
 | **Servidor** | Vitest + Fastify `inject` | Cada rota, com uma pasta de dados temporária; segurança (chave, `Host`, `Origin`); fila de trabalhos com o provedor falso (pausar, cancelar, duas faixas, recuperação depois de desligar) |
 | **Componentes** | Vitest + Testing Library | Os estados de cada componente: vazio, carregando, erro e cheio; teclado nos componentes interativos |
-| **Fluxos completos** | Playwright com o Edge | Primeira execução; novo conto → escrever → mudar algo → desfazer → exportar; cota acabou → trocar de IA; fechar no meio → continuar. Tudo com o provedor falso |
+| **Fluxos completos** | Playwright com o Edge | Primeira execução; novo conto → escrever → mudar algo → desfazer → exportar; personagens dos três jeitos e o mesmo em duas histórias; cota acabou → trocar de IA; fechar no meio → continuar. Tudo com o provedor falso |
 | **Contraste** | Teste próprio | Todas as combinações de texto e fundo dos tokens, nos dois temas, acima de 4,5 |
 | **IA de verdade** | À mão, por marco | As verificações listadas em cada marco do roteiro, anotadas em [08_testes_realizados.md](08_testes_realizados.md) |
 
@@ -94,6 +94,14 @@ Um marco só está **pronto** quando:
 | D52 | **"Fazer cópia agora" já entra no marco 1.7**; restaurar continua na Etapa 4 | Só a cópia automática | Custa pouco e a aba Dados já lista as cópias |
 | D53 | **Mudar a pasta das histórias fica para depois** | Botão no marco 1.7 | Exige mover dados e reiniciar o servidor; por ora vale editar o `publicado\local.json` |
 | D54 | **A pasta da história só é renomeada por "Renomear"** (`POST .../renomear`), sem escrita em andamento; arquivar e cor da capa vão no `PATCH` | Renomear a cada mudança de título | O salvamento automático do planejamento mudaria a pasta a cada pausa na digitação |
+| D55 | **A cópia de um personagem numa história usa o mesmo id da galeria** (`elenco/<id>.json`); uma história tem no máximo uma cópia de cada um. *Decidida sem consulta (marco 2.1).* | Id novo para cada cópia, com `deId` | Mais simples para listar "aparece em", evitar cópia repetida e ligar as relações entre fichas |
+| D56 | **Na ficha, campo vazio não tem marca**; o que a IA preencheu fica **A IA decidiu** até eu mudar o campo, usar uma sugestão ou clicar na marca (vira **Eu defini**); há **Marcar tudo como revisado**. Sem **Tanto faz** e **Em aberto** na ficha. *Decidida sem consulta (marco 2.1).* | As cinco marcas do planejamento | Ficha não é decisão de planejamento: vazio só quer dizer "ainda não escrito" |
+| D57 | **Sugerir e Decide por mim da ficha reaproveitam `sugerir_opcoes` e `decidir_por_mim`**, com o personagem no lugar da história; a ficha atual vai na camada 4. *Decidida sem consulta (marco 2.1).* | Tarefas novas só para a ficha | Mesmo comportamento e mesmos esquemas montados de um catálogo; menos modelos de pedido |
+| D58 | **As escalas da personalidade guardam uma de 5 posições escritas** ("Muito reservado", "Mais reservado", "No meio"…). *Decidida sem consulta (marco 2.1).* | Número de 1 a 5 | A IA e o pedido leem sem precisar de legenda |
+| D59 | **Personagem inspirado em mim não tem botões de IA** (Sugerir, Decide por mim) e só nasce por **Eu preencho**; o servidor recusa essas tarefas para ele. *Decidida sem consulta (marco 2.1).* | Deixar a IA sugerir com aviso | 01_produto, 4.4: a IA nunca inventa detalhes da minha vida |
+| D60 | **No marco 2.1, o personagem entra numa história por "Usar numa história" (ficha) ou "Adicionar da galeria" (visão geral)**; o elenco só entra nos pedidos de escrita no marco 2.2 (fichas resumidas). *Decidida sem consulta (marco 2.1).* | Esperar o passo a passo completo (2.3) | O critério de pronto pede usar o mesmo personagem em duas histórias já neste marco |
+| D61 | **Relações sem IA**: nome, tipo (lista curta) e uma frase. *Decidida sem consulta (marco 2.1).* | Sugerir relações | Relação depende de outros personagens; pouco ganho agora |
+| D62 | **"Com ajuda da IA" e "A IA cria" só gravam o personagem quando a ficha chega**; excluir da galeria e tirar da história vão para a lixeira com **Desfazer**. *Decidida sem consulta (marco 2.1).* | Criar a ficha vazia antes e preencher depois | Cancelar ou falhar não deixa ficha vazia na galeria |
 
 ---
 

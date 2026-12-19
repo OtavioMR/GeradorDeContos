@@ -239,3 +239,20 @@ Faltam o item 2 (agente personalizado no `agy`) e o endurecimento do `agy` (seç
 ## Marco 1.6: "Mudar algo" com o Claude Sonnet (16/12/2026)
 
 Conto de teste com três cenas curtas, pedido "na cena do corredor, ela devia estar mais magoada". O trabalho terminou em cerca de 10 s: a cena 2 (a do corredor) foi reescrita e as cenas 1 e 3 ficaram idênticas, caractere por caractere.
+
+---
+
+## Marco 2.1: personagens com o Claude de verdade (19/12/2026)
+
+Servidor próprio com pasta de dados temporária e o guia copiado, pelos mesmos pedidos que a tela faz (`POST /api/tarefas`), sem clicar na tela. IAs padrão: Sonnet (esforço alto) em `criar_personagem`; Haiku em `sugerir_opcoes`.
+
+| Chamada | IA | Tempo | Tokens (entrada / saída / cache lido) | Resultado |
+|---|---|---|---|---|
+| `criar_personagem`, "Com ajuda da IA" (ideia "gótica, nordestina, irônica e muito apegada") | Claude Sonnet | 33,6 s | 16.406 / 3.481 / 0 | Ficha completa com os 39 campos, todos dentro do esquema na primeira tentativa (listas e as 5 escalas com valores do catálogo). Segue a ideia de perto, com contradições e campos que se ligam (o passado explica os medos e as manias). Sotaque paraibano discreto, sem caricatura |
+| `criar_personagem`, "A IA cria" (papel Coadjuvante, sem ideia) | Claude Sonnet | 24,3 s | 1.326 / 2.217 / 15.105 | Ficha completa e válida, papel respeitado. **Observação:** sem ideia, a IA seguiu o guia e criou alguém parecido com o primeiro (gótica nordestina que trabalha num sebo). Como a lista de nomes existentes só leva nomes, não evita perfis parecidos |
+| `sugerir_opcoes` num campo da ficha (Medos, com o resto preenchido) | Claude Haiku | 5,6 s | 17.142 / 675 / 0 | 3 medos específicos, cada um ligado ao passado da ficha, com motivo |
+
+Cota do Claude depois das três chamadas: 25% na janela de 5 h e 32% na semana (inclui o meu uso anterior).
+
+**Para acompanhar:** "A IA cria" sem ideia tende a repetir o perfil do guia. Se incomodar no uso, mandar no pedido um resumo curto dos personagens já existentes (não só os nomes) e pedir variedade.
+

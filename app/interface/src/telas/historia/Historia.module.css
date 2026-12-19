@@ -82,3 +82,26 @@
 .principal:hover {
   background: var(--bordo-hover);
 }
+
+.elenco {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--esp-4);
+  padding: 0;
+  list-style: none;
+}
+
+.membro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.membro a {
+  font-family: var(--f-titulo);
+  font-size: var(--texto-rotulo);
+  text-decoration: none;
+}

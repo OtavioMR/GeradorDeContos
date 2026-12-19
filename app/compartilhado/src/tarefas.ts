@@ -10,7 +10,7 @@ export interface InfoDaTarefa {
   estruturada: boolean;
 }
 
-/** As tarefas de IA da Etapa 1 (04_ia.md, seção 8). */
+/** As tarefas de IA que já existem (04_ia.md, seção 8). */
 export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   ideias_de_premissa: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
   sugerir_opcoes: { grupo: 'leves', faixa: 'rapida', estruturada: true },
@@ -23,4 +23,5 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   localizar_mudanca: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   reescrever_cena: { grupo: 'escrita', faixa: 'longa', estruturada: false },
   testar_ia: { grupo: 'leves', faixa: 'rapida', estruturada: false },
+  criar_personagem: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
 };

@@ -10,6 +10,8 @@ import { BoasVindas } from './telas/boasVindas/BoasVindas.tsx';
 import { Gosto } from './telas/gosto/Gosto.tsx';
 import { NaoEncontrada } from './telas/naoEncontrada/NaoEncontrada.tsx';
 import { NovoConto } from './telas/novoConto/NovoConto.tsx';
+import { Ficha } from './telas/personagens/Ficha.tsx';
+import { Galeria } from './telas/personagens/Galeria.tsx';
 
 /** Cada tela tem endereço próprio (05_interface.md, seção 4). As telas das próximas etapas entram aqui. */
 export const rotas: RouteObject[] = [
@@ -24,6 +26,9 @@ export const rotas: RouteObject[] = [
       { path: 'historia/:id', element: <VisaoGeral /> },
       { path: 'historia/:id/capitulo/:n', element: <Capitulo /> },
       { path: 'historia/:id/capitulo/:n/versoes', element: <Versoes /> },
+      { path: 'historia/:id/elenco/:personagemId', element: <Ficha /> },
+      { path: 'personagens', element: <Galeria /> },
+      { path: 'personagens/:personagemId', element: <Ficha /> },
       { path: 'gosto', element: <Gosto /> },
       { path: 'atividade', element: <Atividade /> },
       { path: 'configuracoes', element: <Configuracoes /> },

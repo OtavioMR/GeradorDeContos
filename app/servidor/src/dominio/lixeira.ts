@@ -1,10 +1,29 @@
 import { promises as fs } from 'node:fs';
-import { basename, join } from 'node:path';
-import { Historia, OrigemNaLixeira, RegraRapida, type ItemDaLixeira } from '@gc/compartilhado';
+import { basename, dirname, join } from 'node:path';
+import {
+  Historia,
+  OrigemNaLixeira,
+  RegraRapida,
+  nomeDoPersonagem,
+  type ItemDaLixeira,
+} from '@gc/compartilhado';
 import { gravarJson, lerJson } from '../armazem/json.ts';
 import type { Caminhos } from '../armazem/pasta.ts';
 import { restaurarRegra } from './gosto.ts';
-import { ErroHistoriaNaoEncontrada, pastaDaHistoria } from './historias.ts';
+import {
+  ErroHistoriaNaoEncontrada,
+  atualizarHistoria,
+  lerHistoria,
+  pastaDaHistoria,
+} from './historias.ts';
+import {
+  adicionarAoElenco,
+  arquivoDaCopia,
+  arquivoDoPersonagem,
+  lerCopia,
+  lerPersonagem,
+  tirarDoElencoNaHistoria,
+} from './personagens.ts';
 
 /**
  * Lixeira (03_dados.md, seção 10): `lixeira/<quando>--<pasta>/` com o item em `item/` e um
@@ -39,6 +58,57 @@ export async function moverHistoriaParaALixeira(
   return idNaLixeira;
 }
 
+const SEM_NOME = 'Sem nome';
+
+/** O personagem da galeria vai para `lixeira/<quando>--personagem--<id>/item.json`. */
+export async function moverPersonagemParaALixeira(
+  caminhos: Caminhos,
+  id: string,
+  agora = new Date(),
+): Promise<string> {
+  const personagem = await lerPersonagem(caminhos, id);
+  const idNaLixeira = `${quando(agora)}--personagem--${id}`;
+  const destino = join(caminhos.lixeira, idNaLixeira);
+  await fs.mkdir(destino, { recursive: true });
+  await gravarJson(join(destino, 'origem.json'), OrigemNaLixeira, {
+    tipo: 'personagem',
+    personagemId: id,
+    titulo: nomeDoPersonagem(personagem) || SEM_NOME,
+    excluidaEm: agora.toISOString(),
+  });
+  await fs.rename(arquivoDoPersonagem(caminhos, id), join(destino, 'item.json'));
+  return idNaLixeira;
+}
+
+/** Tira a cópia da história: o arquivo vai para a lixeira e o id sai de `historia.elenco`. */
+export async function moverCopiaParaALixeira(
+  caminhos: Caminhos,
+  historiaId: string,
+  personagemId: string,
+  agora = new Date(),
+): Promise<string> {
+  const copia = await lerCopia(caminhos, historiaId, personagemId);
+  const historia = await lerHistoria(caminhos, historiaId);
+  const pasta = await pastaDaHistoria(caminhos, historiaId);
+  if (!pasta) throw new ErroHistoriaNaoEncontrada(historiaId);
+  const idNaLixeira = `${quando(agora)}--elenco-${personagemId}--${historiaId}`;
+  const destino = join(caminhos.lixeira, idNaLixeira);
+  await fs.mkdir(destino, { recursive: true });
+  const nome = nomeDoPersonagem(copia) || SEM_NOME;
+  await gravarJson(join(destino, 'origem.json'), OrigemNaLixeira, {
+    tipo: 'personagem',
+    personagemId,
+    historiaId,
+    titulo: `${nome} (de ${historia.titulo.trim() || 'Conto sem título'})`,
+    excluidaEm: agora.toISOString(),
+  });
+  await fs.rename(arquivoDaCopia(pasta, personagemId), join(destino, 'item.json'));
+  await atualizarHistoria(caminhos, historiaId, (atual) =>
+    tirarDoElencoNaHistoria(atual, personagemId),
+  );
+  return idNaLixeira;
+}
+
 export async function listarLixeira(caminhos: Caminhos): Promise<ItemDaLixeira[]> {
   const itens: ItemDaLixeira[] = [];
   for (const nome of await fs.readdir(caminhos.lixeira).catch(() => [])) {
@@ -50,7 +120,7 @@ export async function listarLixeira(caminhos: Caminhos): Promise<ItemDaLixeira[]
     if (!origem) continue;
     itens.push({
       id: nome,
-      tipo: 'historia',
+      tipo: origem.tipo,
       titulo: origem.titulo,
       excluidaEm: origem.excluidaEm,
     });
@@ -81,8 +151,47 @@ export async function restaurarDaLixeira(caminhos: Caminhos, id: string): Promis
   const pasta = join(caminhos.lixeira, id);
   const origem = await lerJson(join(pasta, 'origem.json'), OrigemNaLixeira).catch(() => undefined);
   if (!origem) return false;
+  if (origem.tipo === 'personagem') return restaurarPersonagem(caminhos, pasta, origem);
   await fs.rename(join(pasta, 'item'), join(caminhos.historias, basename(origem.pasta)));
   await fs.rm(pasta, { recursive: true, force: true });
+  return true;
+}
+
+const existe = (caminho: string) =>
+  fs.stat(caminho).then(
+    () => true,
+    () => false,
+  );
+
+/**
+ * Personagem da galeria: volta para `personagens/`. Cópia: volta para o `elenco/` da história e o
+ * id volta para `historia.elenco`. Se a história não existe mais (ou já tem outra cópia, ou a
+ * galeria já tem outro arquivo com o mesmo id), nada é feito e o item continua na lixeira.
+ */
+async function restaurarPersonagem(
+  caminhos: Caminhos,
+  pastaNaLixeira: string,
+  origem: Extract<OrigemNaLixeira, { tipo: 'personagem' }>,
+): Promise<boolean> {
+  const item = join(pastaNaLixeira, 'item.json');
+  if (!(await existe(item))) return false;
+  if (origem.historiaId === undefined) {
+    const destino = arquivoDoPersonagem(caminhos, origem.personagemId);
+    if (await existe(destino)) return false;
+    await fs.mkdir(caminhos.personagens, { recursive: true });
+    await fs.rename(item, destino);
+  } else {
+    const pasta = await pastaDaHistoria(caminhos, origem.historiaId);
+    if (!pasta) return false;
+    const destino = arquivoDaCopia(pasta, origem.personagemId);
+    if (await existe(destino)) return false;
+    await fs.mkdir(dirname(destino), { recursive: true });
+    await fs.rename(item, destino);
+    await atualizarHistoria(caminhos, origem.historiaId, (atual) =>
+      adicionarAoElenco(atual, origem.personagemId),
+    );
+  }
+  await fs.rm(pastaNaLixeira, { recursive: true, force: true });
   return true;
 }
 

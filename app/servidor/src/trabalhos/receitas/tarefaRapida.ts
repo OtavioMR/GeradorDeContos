@@ -2,9 +2,11 @@ import { TAREFAS, TarefaDeIA } from '@gc/compartilhado';
 import type { Caminhos } from '../../armazem/pasta.ts';
 import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
+import { nomesDaGaleria, personagemDaTarefa } from '../../dominio/personagens.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
 import { formatarHistoria } from '../../pedidos/historia.ts';
+import { formatarFicha } from '../../pedidos/personagem.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
 import { prepararTarefaEstruturada } from './tarefasEstruturadas.ts';
@@ -36,8 +38,25 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
           ? lerHistoria(caminhos, trabalho.historiaId).catch(() => undefined)
           : undefined,
       ]);
-      const preparo = prepararTarefaEstruturada(tarefa, trabalho.parametros, historia);
+      const personagem = await personagemDaTarefa(
+        caminhos,
+        trabalho.parametros,
+        trabalho.historiaId,
+      );
+      const nomesExistentes = tarefa === 'criar_personagem' ? await nomesDaGaleria(caminhos) : [];
+      const preparo = prepararTarefaEstruturada(tarefa, trabalho.parametros, historia, {
+        personagem,
+        nomesExistentes,
+      });
       const dados = { ...trabalho.parametros, ...preparo?.dados };
+      // A ficha atual vai na camada "historia"; na cópia, depois da história.
+      const camadaHistoria = personagem
+        ? [historia ? formatarHistoria(historia) : '', formatarFicha(personagem)]
+            .filter((parte) => parte !== '')
+            .join('\n\n')
+        : historia
+          ? formatarHistoria(historia)
+          : undefined;
 
       const retomando = !info.estruturada && parcial.trim() !== '';
       const pedido = await montarPedido({
@@ -45,7 +64,7 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
         guia,
         regras,
         dados,
-        ...(historia ? { historia: formatarHistoria(historia) } : {}),
+        ...(camadaHistoria ? { historia: camadaHistoria } : {}),
         ...(retomando ? { textoJaEscrito: ultimaFraseCompleta(parcial) } : {}),
       });
       const palavras = typeof dados.palavras === 'number' ? dados.palavras : undefined;
