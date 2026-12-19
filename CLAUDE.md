@@ -11,8 +11,8 @@ Projeto: **Gerador de Contos**, app pessoal de escrita de contos e séries com I
 
 - **Um marco por sessão**, na ordem do roteiro. Cada marco termina com algo funcionando, testado e com commit.
 - **Os documentos de `planejamento/` são a fonte da verdade.** Se o código precisar ser diferente, atualize o documento na mesma mudança.
-- Ao fechar um marco: `npm run verificar` passando, a lista "Pronto quando" conferida, commit `marco 1.x: <resumo>` e a tabela de situação do roteiro atualizada.
-- Commits em português. Repositório só local; nada de enviar para fora sem eu pedir.
+- Ao fechar um marco: `npm run verificar` passando, a lista "Pronto quando" conferida, a tabela de situação do roteiro atualizada, commit `marco 1.x: <resumo>` e `git push` para o `origin` (GitHub), sem pedir de novo.
+- Commits em português. O `git push` do fim de cada marco é autorizado; fora isso, nada de enviar para fora sem eu pedir. Nunca `push --force`.
 
 ## IA: regras que não podem ser quebradas
 
