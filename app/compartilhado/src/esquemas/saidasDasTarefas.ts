@@ -3,6 +3,7 @@ import { opcoesValidas, temOpcoesFechadas, type CampoBase } from '../campos.ts';
 import { CAMPOS_DA_FICHA } from '../ficha.ts';
 import { TipoDeFinal } from './capitulo.ts';
 import type { Escolha } from './comuns.ts';
+import { MomentoDoConto } from './historia.ts';
 
 /**
  * O formato JSON de cada tarefa estruturada (04_ia.md, seção 8). O mesmo esquema vira o
@@ -179,3 +180,19 @@ export function escolhasDaFicha(ficha: Record<string, unknown>): Record<string, 
   }
   return escolhas;
 }
+
+/**
+ * `sugerir_acontecimentos` (Rodada 5): três grandes acontecimentos que nascem dos personagens, cada
+ * um com o momento aproximado do conto e o motivo numa frase. Eu aceito ou descarto cada um.
+ */
+export const AcontecimentoSugerido = z.object({
+  descricao: Texto.max(300).describe('O acontecimento numa frase, sem resolver o que vem depois'),
+  momento: MomentoDoConto.describe('Onde cai no conto: comeco, meio ou fim'),
+  motivo: Texto.max(300).describe('Por que nasce destes personagens, numa frase curta'),
+});
+export type AcontecimentoSugerido = z.infer<typeof AcontecimentoSugerido>;
+
+export const AcontecimentosSugeridos = z.object({
+  acontecimentos: z.array(AcontecimentoSugerido).length(3),
+});
+export type AcontecimentosSugeridos = z.infer<typeof AcontecimentosSugeridos>;

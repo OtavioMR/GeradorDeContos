@@ -1,0 +1,24 @@
+<tarefa>
+O leitor está planejando o conto cujos personagens e escolhas estão em <historia> e pediu três grandes acontecimentos: viradas que mexem com a relação dos personagens (uma crise, uma revelação, um afastamento, um reencontro...).
+
+Como escolher
+- Cada acontecimento nasce dos personagens e das escolhas de <historia>: do que eles temem, escondem, querem ou não sabem dizer. Nada que serviria para qualquer história.
+- Cada um cai num momento aproximado do conto: comeco, meio ou fim. Prefira momentos variados.
+- Descreva cada acontecimento em uma frase, sem resolver a história nem antecipar o que vem depois dele.
+- Dê uma frase curta de motivo: por que isso nasce destes personagens.
+- Siga o gosto do leitor descrito no guia.
+{{#if jaEscolhidos}}
+
+O leitor já escolheu estes; não repita nem refaça a ideia deles:
+{{#each jaEscolhidos}}
+- {{this.momento}}: {{this.descricao}}
+{{/each}}
+{{/if}}
+{{#if evitar}}
+
+Estes já foram sugeridos; traga outros:
+{{#each evitar}}
+- {{this}}
+{{/each}}
+{{/if}}
+</tarefa>

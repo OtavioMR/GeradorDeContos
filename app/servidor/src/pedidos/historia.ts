@@ -1,6 +1,8 @@
 import {
-  camposDoContoBasico,
+  camposDaRodada,
   escolhaDoCampo,
+  type Acontecimento,
+  type Campo,
   type Historia,
   type Personagem,
 } from '@gc/compartilhado';
@@ -8,6 +10,29 @@ import type { Caminhos } from '../armazem/pasta.ts';
 import { listarElenco } from '../dominio/personagens.ts';
 import { formatarEscolhas } from './montador.ts';
 import { formatarFichaResumida } from './personagem.ts';
+
+const MOMENTOS_POR_EXTENSO = { comeco: 'No começo', meio: 'No meio', fim: 'No fim' } as const;
+const ORDEM_DOS_MOMENTOS = { comeco: 0, meio: 1, fim: 2 } as const;
+
+const posicaoDoMomento = (momento: Acontecimento['momento']): number =>
+  typeof momento === 'string' ? ORDEM_DOS_MOMENTOS[momento] : 3 + momento.capitulo;
+
+/** Os grandes acontecimentos da Rodada 5, sem os ocultos (modo surpresa), por ordem de momento. */
+export function formatarAcontecimentos(acontecimentos: readonly Acontecimento[]): string {
+  const visiveis = acontecimentos
+    .filter((item) => item.oculto !== true && item.descricao.trim() !== '')
+    .sort((a, b) => posicaoDoMomento(a.momento) - posicaoDoMomento(b.momento));
+  if (visiveis.length === 0) return '';
+  const linhas = visiveis.map((item) => {
+    const quando =
+      typeof item.momento === 'string'
+        ? MOMENTOS_POR_EXTENSO[item.momento]
+        : `No capítulo ${item.momento.capitulo}`;
+    const origem = item.origem === 'ia' ? ' (sugerido pela IA)' : '';
+    return `- ${quando}: ${item.descricao.trim()}${origem}`;
+  });
+  return `Grandes acontecimentos (definidos pelo leitor: precisam acontecer, perto do momento indicado):\n${linhas.join('\n')}`;
+}
 
 /**
  * A camada 4 do pedido (04_ia.md, seção 9.1): a premissa, os personagens e as escolhas do
@@ -39,14 +64,23 @@ export function formatarHistoria(historia: Historia, elenco: readonly Personagem
     partes.push('Personagens que faltarem: a IA cria, no que a história pedir.');
   }
 
-  partes.push(
-    `Escolhas:\n${formatarEscolhas(
-      camposDoContoBasico().map((campo) => ({
+  const blocos: readonly [string, readonly Campo[]][] = [
+    ['Escolhas', [...camposDaRodada('conceito'), ...camposDaRodada('final')]],
+    ['Dinâmica do casal', camposDaRodada('dinamica')],
+    ['Tom (cada escala vai de "Quase nada" a "Muito")', camposDaRodada('tom')],
+  ];
+  for (const [titulo, campos] of blocos) {
+    const linhas = formatarEscolhas(
+      campos.map((campo) => ({
         rotulo: campo.rotulo,
         escolha: escolhaDoCampo(historia.escolhas, campo),
       })),
-    )}`,
-  );
+    );
+    if (linhas !== '') partes.push(`${titulo}:\n${linhas}`);
+  }
+
+  const acontecimentos = formatarAcontecimentos(historia.acontecimentos);
+  if (acontecimentos !== '') partes.push(acontecimentos);
   return partes.join('\n\n');
 }
 

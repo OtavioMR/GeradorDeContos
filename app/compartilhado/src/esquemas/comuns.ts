@@ -4,6 +4,14 @@ import { z } from 'zod';
 export const Id = z.string().regex(/^[a-z0-9]{8}$/, 'Id inválido');
 export type Id = z.infer<typeof Id>;
 
+const ALFABETO_DO_ID = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/** Um id novo no formato de `Id`, no navegador ou no servidor (ex.: um acontecimento novo). */
+export function novoId(): Id {
+  const sorteio = crypto.getRandomValues(new Uint32Array(8));
+  return Array.from(sorteio, (n) => ALFABETO_DO_ID[n % ALFABETO_DO_ID.length]).join('');
+}
+
 /** Data e hora em ISO 8601 com fuso ("2026-12-14T23:10:00-03:00"). */
 export const DataHora = z.iso.datetime({ offset: true });
 export type DataHora = z.infer<typeof DataHora>;

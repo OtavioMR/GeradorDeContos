@@ -1,4 +1,4 @@
-import { PASSOS_DO_NOVO_CONTO, type Historia, type Trabalho } from '@gc/compartilhado';
+import { PASSOS_DO_RITMO, RITMO_PADRAO, type Historia, type Trabalho } from '@gc/compartilhado';
 import { textos } from '../../textos/pt-BR.ts';
 
 const t = textos.biblioteca;
@@ -25,10 +25,11 @@ export function situacaoDe(historia: Historia, trabalhos: Trabalho[] = []): Situ
   if (rodando) return { texto: t.escrevendoNaCapa, grupo: 'escrevendo', rodando, progresso };
   const passo = historia.rascunhoDoPassoAPasso?.passo;
   if (passo) {
+    const passos = PASSOS_DO_RITMO[historia.rascunhoDoPassoAPasso?.ritmo ?? RITMO_PADRAO];
     const texto =
       passo === 'resumo'
         ? t.planejamentoPronto
-        : t.planejando(PASSOS_DO_NOVO_CONTO.indexOf(passo) + 1, PASSOS_DO_NOVO_CONTO.length);
+        : t.planejando(Math.max(passos.indexOf(passo), 0) + 1, passos.length);
     return { texto, grupo: 'planejando', rodando, progresso };
   }
   if (historia.situacao === 'concluida') {

@@ -18,7 +18,7 @@
 | 1.7 | Biblioteca, dados e publicação (**v0.1**) | Publicado em 16/12/2026; faltam as verificações à mão |
 | 2.1 | Galeria e ficha de personagens | Pronto (19/12/2026) |
 | 2.2 | Voz dos personagens | Pronto (19/12/2026) |
-| 2.3 | Planejamento completo por rodadas | A fazer |
+| 2.3 | Planejamento completo por rodadas | Pronto (19/12/2026) |
 | 2.4 | Bíblia | A fazer |
 | 2.5 | Mini bíblia no conto (**v0.2**) | A fazer |
 | 3.1 | Nova série | A fazer |
@@ -235,6 +235,17 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Ficam para depois: resumo automático ao salvar (descartado por gastar cota, D65); escolher da galeria no passo a passo do conto (2.3); "A IA cria" sem ideia levar os resumos dos personagens existentes para variar o perfil (ver 08, marco 2.1).
 - Pendência à mão: a checagem de design da seção 14 de 05_interface (zoom de 200%, "reduzir movimento", só teclado, Narrador) no bloco de voz e no resumo. Telas vistas no app nos dois temas.
 - Decisões D63 a D66 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
+
+**Como ficou (marco 2.3):**
+- **Pronto quando:** [x] um conto planejado pelas seis rodadas, no ritmo Completo (IA de teste no fluxo `e2e/planejamento-completo.spec.ts` e o Claude Sonnet de verdade na tela, com **Sugerir acontecimentos** e o **Decide por mim** de 21 perguntas no Resumo, ver [08](08_testes_realizados.md)); [x] o resumo separa o que eu defini (premissa, elenco da galeria, personagens simples, acontecimentos e as respostas marcadas por mim) do que a IA decidiu (cada resposta com o motivo e **Trocar**).
+- Passo a passo: no passo Premissa, **Como você quer planejar?** com **Completo** (padrão: Premissa → Conceito → Elenco → Dinâmica → Tom → Acontecimentos → Final → Tamanho e IA → Resumo) ou **Rápido** (Premissa → Tamanho e IA → Resumo, com "A IA cria os personagens" ligado). **Decide o resto por mim** continua no topo. Rascunhos da Etapa 1 abrem no Completo (D67).
+- Catálogo: perguntas novas na Dinâmica e sete escalas no Tom, com as posições de `ESCALA_DO_TOM` (D68); `camposDoConto()` e `camposDaRodada()` em `compartilhado/src/campos.ts`. O `CampoDaHistoria` desenha escalas com o componente `Escala`.
+- Elenco: **Escolher da galeria** (cópia na história), **Criar personagem novo** (o diálogo da galeria, que põe o personagem na história e não sai do passo a passo), personagens simples e **A IA cria os coadjuvantes que faltarem** (D70).
+- Acontecimentos: lista com descrição e momento (Começo, Meio, Fim); **Sugerir acontecimentos** (`sugerir_acontecimentos`, 3 com o motivo) com **Aceitar**, **Descartar** e **Sugerir outros** (D69). Eles vão no pedido como obrigatórios, e o `plano_de_cenas` precisa encaixá-los.
+- Pedido: a camada 4 leva todas as rodadas (Escolhas, Dinâmica do casal, Tom) e os grandes acontecimentos.
+- Ficam para depois: a **Mini bíblia** depois do Resumo (2.4 e 2.5); o modo surpresa (4.4); o momento por capítulo (séries, 3.x); agrupar o Resumo por rodada, que ficou uma lista longa com 20 e tantas respostas da IA.
+- Pendência à mão: a checagem de design da seção 14 de 05_interface (zoom de 200%, "reduzir movimento", só teclado, Narrador) nos passos novos. Telas vistas no app nos dois temas.
+- Decisões D67 a D70 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
 
 ---
 

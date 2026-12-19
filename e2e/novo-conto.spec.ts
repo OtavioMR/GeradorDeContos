@@ -11,7 +11,7 @@ interface HistoriaDaApi {
   >;
   personagensSimples?: { nome: string; descricao: string }[];
   tamanho: { tipo: string };
-  rascunhoDoPassoAPasso?: { passo: string; iaCriaPersonagens?: boolean };
+  rascunhoDoPassoAPasso?: { passo: string; ritmo?: string; iaCriaPersonagens?: boolean };
 }
 
 test.beforeAll(async ({ request }) => {
@@ -27,6 +27,12 @@ async function comecarConto(page: Page, premissa: string) {
   await page.getByRole('button', { name: 'Novo conto' }).click();
   await expect(page).toHaveURL(/\/nova\/conto$/);
   await page.getByRole('textbox', { name: 'Sobre o que é o seu conto?' }).fill(premissa);
+}
+
+/** Vai para o próximo passo pelo botão do rodapé, que leva o nome do passo. */
+async function irPara(page: Page, nome: string) {
+  await botaoDoPasso(page, nome).click();
+  expect(await passoAtual(page)).toBe(nome);
 }
 
 test('planeja um conto do começo ao fim, com as marcas de origem certas', async ({
@@ -61,23 +67,29 @@ test('planeja um conto do começo ao fim, com as marcas de origem certas', async
   await expect(page.getByRole('textbox', { name: /^Título/ })).toHaveValue(
     'Exemplo da IA de teste 2',
   );
-  await botaoDoPasso(page, 'Personagens').click();
+  await irPara(page, 'Conceito');
 
-  // Passo 2: personagens
-  expect(await passoAtual(page)).toBe('Personagens');
-  await page.getByRole('button', { name: 'Adicionar personagem' }).click();
-  await page.getByRole('textbox', { name: /^Nome/ }).fill('Isadora');
-  await page.getByRole('textbox', { name: /^Descrição curta/ }).fill('22, gótica, irônica');
-  await page.getByRole('switch', { name: 'A IA cria os personagens que faltarem' }).check();
-  await botaoDoPasso(page, 'Escolhas').click();
-
-  // Passo 3: cada marca de origem
-  expect(await passoAtual(page)).toBe('Escolhas');
+  // Conceito: cada marca de origem
   const atmosfera = campo(page, 'Atmosfera');
   await expect(atmosfera.getByText('A IA decide')).toBeVisible();
   await atmosfera.getByRole('button', { name: 'Melancólica', exact: true }).click();
   await expect(atmosfera.getByText('Eu defini')).toBeVisible();
 
+  const pontoDeVista = campo(page, 'Ponto de vista');
+  await pontoDeVista.getByRole('button', { name: /^Tanto faz/ }).click();
+  await expect(pontoDeVista.getByText('Tanto faz', { exact: true }).first()).toBeVisible();
+  const ateAgora = page.getByRole('complementary', { name: 'Até agora' });
+  await expect(ateAgora).toContainText('Melancólica');
+  await irPara(page, 'Elenco');
+
+  // Elenco: só um nome e uma descrição, e a IA cria os coadjuvantes
+  await page.getByRole('button', { name: 'Adicionar personagem' }).click();
+  await page.getByRole('textbox', { name: /^Nome/ }).fill('Isadora');
+  await page.getByRole('textbox', { name: /^Descrição curta/ }).fill('22, gótica, irônica');
+  await page.getByRole('switch', { name: /^A IA cria os coadjuvantes/ }).check();
+  await irPara(page, 'Dinâmica');
+
+  // Dinâmica
   const ritmo = campo(page, 'Ritmo do romance');
   await ritmo.getByRole('button', { name: /^Sugerir/ }).click();
   const sugestoes = ritmo.getByRole('region', { name: 'Sugestões da IA' });
@@ -93,22 +105,20 @@ test('planeja um conto do começo ao fim, com as marcas de origem certas', async
   await expect(ciume.getByText('A IA decidiu')).toBeVisible();
   await expect(ciume.getByText(/^Motivo:/)).toBeVisible();
 
-  const pontoDeVista = campo(page, 'Ponto de vista');
-  await pontoDeVista.getByRole('button', { name: /^Tanto faz/ }).click();
-  await expect(pontoDeVista.getByText('Tanto faz', { exact: true }).first()).toBeVisible();
+  await irPara(page, 'Tom');
+  await irPara(page, 'Acontecimentos');
+  await irPara(page, 'Final');
 
+  // Final: começa em aberto
   await expect(campo(page, 'Final').getByText('Em aberto', { exact: true }).first()).toBeVisible();
-  const ateAgora = page.getByRole('complementary', { name: 'Até agora' });
-  await expect(ateAgora).toContainText('Melancólica');
-  await botaoDoPasso(page, 'Tamanho e IA').click();
+  await irPara(page, 'Tamanho e IA');
 
-  // Passo 4: tamanho e IA
-  expect(await passoAtual(page)).toBe('Tamanho e IA');
+  // Tamanho e IA
   await page.getByRole('radio', { name: /Gigante/ }).check();
   await expect(page.getByTestId('estimativa')).toHaveText('Não gasta cota.');
   await botaoDoPasso(page, 'Ver o resumo').click();
 
-  // Passo 5: o resumo decide o que faltava e separa o que defini do que a IA decidiu
+  // Resumo decide o que faltava e separa o que defini do que a IA decidiu
   expect(await passoAtual(page)).toBe('Resumo');
   const definido = page.getByRole('region', { name: 'O que você definiu' });
   const decidido = page.getByRole('region', { name: 'O que a IA decidiu' });
@@ -144,13 +154,16 @@ test('planeja um conto do começo ao fim, com as marcas de origem certas', async
     { nome: 'Isadora', descricao: '22, gótica, irônica' },
   ]);
   expect(historia?.tamanho).toEqual({ tipo: 'gigante' });
-  expect(historia?.rascunhoDoPassoAPasso).toEqual({ passo: 'resumo', iaCriaPersonagens: true });
+  expect(historia?.rascunhoDoPassoAPasso).toEqual({
+    passo: 'resumo',
+    ritmo: 'completo',
+    iaCriaPersonagens: true,
+  });
 });
 
 test('fechar no meio e voltar retoma no mesmo passo', async ({ page }) => {
   await comecarConto(page, 'Uma carta que chega vinte anos atrasada.');
-  await botaoDoPasso(page, 'Personagens').click();
-  await botaoDoPasso(page, 'Escolhas').click();
+  await irPara(page, 'Conceito');
   await campo(page, 'Atmosfera').getByRole('button', { name: 'Tensa', exact: true }).click();
   await expect(page.getByText('Salvo', { exact: true })).toBeVisible();
 
@@ -159,11 +172,11 @@ test('fechar no meio e voltar retoma no mesmo passo', async ({ page }) => {
   const livro = page
     .getByRole('listitem')
     .filter({ hasText: 'Conto sem título' })
-    .filter({ hasText: 'Planejando: passo 3 de 5' });
+    .filter({ hasText: 'Planejando: passo 2 de 9' });
   await expect(livro).toHaveCount(1);
   await livro.getByRole('link', { name: /Continuar o planejamento/ }).click();
 
-  expect(await passoAtual(page)).toBe('Escolhas');
+  expect(await passoAtual(page)).toBe('Conceito');
   await expect(campo(page, 'Atmosfera').getByText('Eu defini')).toBeVisible();
   await expect(
     campo(page, 'Atmosfera').getByRole('button', { name: 'Tensa', exact: true }),
@@ -176,10 +189,11 @@ test('fechar no meio e voltar retoma no mesmo passo', async ({ page }) => {
   );
 
   // Recarregar a página no meio também retoma
-  await botaoDoPasso(page, 'Personagens').click();
+  await irPara(page, 'Conceito');
+  await irPara(page, 'Elenco');
   await expect(page.getByText('Salvo', { exact: true })).toBeVisible();
   await page.reload();
-  expect(await passoAtual(page)).toBe('Personagens');
+  expect(await passoAtual(page)).toBe('Elenco');
 });
 
 test('"Decide o resto por mim" leva ao resumo com tudo decidido', async ({ page }) => {
@@ -232,21 +246,17 @@ test('dá para planejar só com o teclado', async ({ page }) => {
     throw new Error(`O foco não chegou em "${nome}".`);
   };
 
-  await irAte('Personagens');
+  await irAte('Conceito');
   await page.keyboard.press('Enter');
-  expect(await passoAtual(page)).toBe('Personagens');
-
-  await irAte('Escolhas');
-  await page.keyboard.press('Enter');
-  expect(await passoAtual(page)).toBe('Escolhas');
+  expect(await passoAtual(page)).toBe('Conceito');
 
   // Escolhe uma opção e usa "Decide por mim" também pelo teclado
   const atmosfera = campo(page, 'Atmosfera');
   await atmosfera.getByRole('button', { name: 'Leve', exact: true }).focus();
   await page.keyboard.press('Space');
   await expect(atmosfera.getByText('Eu defini')).toBeVisible();
-  const ciume = campo(page, 'Ciúme');
-  await ciume.getByRole('button', { name: /^Decide por mim/ }).focus();
+  const tempoVerbal = campo(page, 'Tempo verbal');
+  await tempoVerbal.getByRole('button', { name: /^Decide por mim/ }).focus();
   await page.keyboard.press('Enter');
-  await expect(ciume.getByText('A IA decidiu')).toBeVisible();
+  await expect(tempoVerbal.getByText('A IA decidiu')).toBeVisible();
 });

@@ -5,7 +5,12 @@ import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
-import { Historia, PassoDoNovoConto } from './esquemas/historia.ts';
+import {
+  Acontecimento,
+  Historia,
+  PassoDoNovoConto,
+  RitmoDoPlanejamento,
+} from './esquemas/historia.ts';
 import {
   ExemploDeFala,
   JeitoDeCriar,
@@ -246,8 +251,14 @@ export const MudancaDeHistoria = z
       posicao: z.number().min(0).max(1),
     }),
     rascunhoDoPassoAPasso: z
-      .object({ passo: PassoDoNovoConto, iaCriaPersonagens: z.boolean().optional() })
+      .object({
+        passo: PassoDoNovoConto,
+        iaCriaPersonagens: z.boolean().optional(),
+        ritmo: RitmoDoPlanejamento.optional(),
+      })
       .nullable(),
+    /** A lista inteira da Rodada 5 (substitui a anterior). */
+    acontecimentos: z.array(Acontecimento).max(30),
   })
   .partial();
 export type MudancaDeHistoria = z.infer<typeof MudancaDeHistoria>;

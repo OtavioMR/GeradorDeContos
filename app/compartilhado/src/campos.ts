@@ -35,6 +35,9 @@ export interface Campo extends CampoBase {
   etapa: 1 | 2 | 3 | 4;
 }
 
+/** As 5 posições das escalas da rodada Tom, de pouco a muito (01_produto.md, seção 5.3). */
+export const ESCALA_DO_TOM = ['Quase nada', 'Pouco', 'Na medida', 'Bastante', 'Muito'] as const;
+
 export const CAMPOS = [
   {
     id: 'genero',
@@ -98,23 +101,42 @@ export const CAMPOS = [
     etapa: 1,
   },
   {
+    id: 'como_se_conhecem',
+    rodada: 'dinamica',
+    rotulo: 'Como se conhecem',
+    dica: 'O primeiro encontro, ou de onde já se conheciam antes da história.',
+    tipo: 'texto',
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'interesse_primeiro',
+    rodada: 'dinamica',
+    rotulo: 'Quem demonstra interesse primeiro',
+    dica: 'Quem dá o primeiro passo, mesmo sem querer.',
+    tipo: 'opcoes',
+    opcoes: ['O protagonista', 'O par romântico', 'Os dois ao mesmo tempo'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'primeira_demonstracao',
+    rodada: 'dinamica',
+    rotulo: 'Primeira demonstração',
+    dica: 'Como o interesse aparece pela primeira vez.',
+    tipo: 'opcoes',
+    opcoes: ['Involuntária', 'Direta', 'Disfarçada'],
+    permiteMisto: true,
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
     id: 'ritmo_romance',
     rodada: 'dinamica',
     rotulo: 'Ritmo do romance',
     dica: 'Quanto tempo até eles admitirem o que sentem.',
     tipo: 'opcoes',
     opcoes: ['Slow burn', 'Rápido', 'Complicado', 'Vai e volta'],
-    noContoBasico: true,
-    etapa: 1,
-  },
-  {
-    id: 'ciume',
-    rodada: 'dinamica',
-    rotulo: 'Ciúme',
-    dica: 'Como o ciúme aparece entre eles.',
-    tipo: 'opcoes',
-    opcoes: ['Nenhum', 'Contido', 'Explosivo'],
-    permiteMisto: true,
     noContoBasico: true,
     etapa: 1,
   },
@@ -128,6 +150,136 @@ export const CAMPOS = [
     permiteMisto: true,
     noContoBasico: true,
     etapa: 1,
+  },
+  {
+    id: 'carinho',
+    rodada: 'dinamica',
+    rotulo: 'Carinho',
+    dica: 'Como eles demonstram afeto um pelo outro.',
+    tipo: 'opcoes',
+    opcoes: ['Contido', 'Equilibrado', 'Bem apegado'],
+    permiteMisto: true,
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'ciume',
+    rodada: 'dinamica',
+    rotulo: 'Ciúme',
+    dica: 'Como o ciúme aparece entre eles.',
+    tipo: 'opcoes',
+    opcoes: ['Nenhum', 'Contido', 'Explosivo'],
+    permiteMisto: true,
+    noContoBasico: true,
+    etapa: 1,
+  },
+  {
+    id: 'inseguranca',
+    rodada: 'dinamica',
+    rotulo: 'Insegurança',
+    dica: 'Quanto a dúvida pesa na relação.',
+    tipo: 'opcoes',
+    opcoes: ['Pouca', 'Muita'],
+    permiteMisto: true,
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'brigas',
+    rodada: 'dinamica',
+    rotulo: 'Brigas',
+    dica: 'Como eles brigam quando brigam.',
+    tipo: 'opcoes',
+    opcoes: ['Frias', 'Explosivas', 'Silenciosas', 'Variadas'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'reconciliacoes',
+    rodada: 'dinamica',
+    rotulo: 'Reconciliações',
+    dica: 'Como fazem as pazes. Pode marcar mais de um jeito.',
+    tipo: 'multipla',
+    opcoes: ['Rápidas', 'Lentas', 'Com gesto', 'Com conversa longa'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_romance',
+    rodada: 'tom',
+    rotulo: 'Romance',
+    dica: 'Quanto o romance ocupa a história.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['um fio de romance', 'o romance no centro de tudo'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_drama',
+    rodada: 'tom',
+    rotulo: 'Drama',
+    dica: 'O peso dos conflitos e das perdas.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['quase sem drama', 'drama pesado'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_humor',
+    rodada: 'tom',
+    rotulo: 'Humor',
+    dica: 'Quanto riso cabe entre as cenas.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['sério do começo ao fim', 'muito humor'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_suspense',
+    rodada: 'tom',
+    rotulo: 'Suspense',
+    dica: 'A vontade de saber o que vem depois.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['sem mistério', 'tensão o tempo todo'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_melancolia',
+    rodada: 'tom',
+    rotulo: 'Melancolia',
+    dica: 'A tristeza mansa que fica no fundo.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['nada melancólico', 'muito melancólico'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_realismo',
+    rodada: 'tom',
+    rotulo: 'Realismo',
+    dica: 'O quanto o mundo e as reações parecem a vida real.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['livre, quase de fábula', 'muito pé no chão'],
+    noContoBasico: false,
+    etapa: 2,
+  },
+  {
+    id: 'tom_intensidade',
+    rodada: 'tom',
+    rotulo: 'Intensidade emocional',
+    dica: 'A força com que os sentimentos aparecem no texto.',
+    tipo: 'escala',
+    opcoes: ESCALA_DO_TOM,
+    extremos: ['emoções contidas', 'emoções à flor da pele'],
+    noContoBasico: false,
+    etapa: 2,
   },
   {
     id: 'final',
@@ -149,6 +301,27 @@ export const OPCAO_MISTO = 'Misto';
 /** Os campos do passo a passo curto (Etapa 1), na ordem em que aparecem. */
 export function camposDoContoBasico(): readonly Campo[] {
   return CAMPOS.filter((campo) => campo.noContoBasico);
+}
+
+/** As rodadas do planejamento completo do conto, na ordem (05_interface.md, seção 7.2). */
+export const RODADAS_DO_CONTO = [
+  'conceito',
+  'dinamica',
+  'tom',
+  'final',
+] as const satisfies readonly RodadaDoPlanejamento[];
+
+/** Todas as perguntas de um conto (Rápido ou Completo): o catálogo menos o passo Formato da série. */
+export function camposDoConto(): readonly Campo[] {
+  const rodadas: readonly RodadaDoPlanejamento[] = RODADAS_DO_CONTO;
+  return (CAMPOS as readonly Campo[]).filter(
+    (campo) => rodadas.includes(campo.rodada) && campo.etapa <= 2,
+  );
+}
+
+/** As perguntas de uma rodada, na ordem do catálogo. */
+export function camposDaRodada(rodada: RodadaDoPlanejamento): readonly Campo[] {
+  return CAMPOS.filter((campo) => campo.rodada === rodada);
 }
 
 export function campoPorId(id: string): Campo | undefined {

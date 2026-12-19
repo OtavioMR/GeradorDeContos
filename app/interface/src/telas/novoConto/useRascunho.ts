@@ -3,13 +3,17 @@ import {
   camposQueAIaDecide,
   esquemaDeDecisoes,
   valorDaDecisao,
+  PASSOS_DO_RITMO,
+  RITMO_PADRAO,
   TAMANHO_PADRAO,
+  type Acontecimento,
   type Escolha,
   type GrupoDeTarefa,
   type Historia,
   type IdDoModelo,
   type MudancaDeHistoria,
   type PassoDoNovoConto,
+  type RitmoDoPlanejamento,
   type Tamanho,
 } from '@gc/compartilhado';
 import { useEffect, useState, useSyncExternalStore } from 'react';
@@ -27,8 +31,12 @@ export interface Rascunho {
   titulo: string;
   premissa: string;
   personagens: PersonagemSimples[];
-  /** "A IA cria os personagens que faltarem". */
+  /** "A IA cria os coadjuvantes que faltarem". */
   iaCria: boolean;
+  /** Rápido ou Completo; sem nada gravado, `RITMO_PADRAO`. */
+  ritmo: RitmoDoPlanejamento;
+  /** Os grandes acontecimentos da rodada 5. */
+  acontecimentos: Acontecimento[];
   escolhas: Record<string, Escolha>;
   tamanho: Tamanho;
   /** Só a IA de escrita é escolhida no passo "Tamanho e IA". */
@@ -55,16 +63,32 @@ interface Retrato {
 const ESPERA_DO_SALVAMENTO_EM_MS = 800;
 const ESPERA_DE_NOVA_TENTATIVA_EM_MS = 3000;
 
+/** O passo certo para o ritmo: um passo que o ritmo não tem volta ao primeiro. */
+export function passoDoRitmo(ritmo: RitmoDoPlanejamento, passo: PassoDoNovoConto) {
+  const passos = PASSOS_DO_RITMO[ritmo];
+  return passos.includes(passo) ? passo : (passos[0] ?? 'premissa');
+}
+
+/** O passo anterior e o próximo dentro do ritmo (`undefined` na primeira e na última ponta). */
+export function vizinhosDoPasso(ritmo: RitmoDoPlanejamento, passo: PassoDoNovoConto) {
+  const passos = PASSOS_DO_RITMO[ritmo];
+  const indice = passos.indexOf(passo);
+  return { anterior: passos[indice - 1], proximo: passos[indice + 1] };
+}
+
 export function rascunhoDe(historia: Historia | undefined): Rascunho {
+  const ritmo = historia?.rascunhoDoPassoAPasso?.ritmo ?? RITMO_PADRAO;
   return {
     titulo: historia?.titulo ?? '',
     premissa: historia?.premissa.valor ?? '',
     personagens: historia?.personagensSimples ?? [],
     iaCria: historia?.rascunhoDoPassoAPasso?.iaCriaPersonagens ?? false,
+    ritmo,
+    acontecimentos: historia?.acontecimentos ?? [],
     escolhas: historia?.escolhas ?? {},
     tamanho: historia?.tamanho ?? TAMANHO_PADRAO,
     ia: historia?.ia ?? {},
-    passo: historia?.rascunhoDoPassoAPasso?.passo ?? 'premissa',
+    passo: passoDoRitmo(ritmo, historia?.rascunhoDoPassoAPasso?.passo ?? 'premissa'),
   };
 }
 
@@ -187,8 +211,13 @@ export class ControladorDoRascunho {
       if (chaves.has('personagens')) mudanca.personagensSimples = r.personagens;
       if (chaves.has('tamanho')) mudanca.tamanho = r.tamanho;
       if (chaves.has('ia')) mudanca.ia = r.ia;
-      if (chaves.has('passo') || chaves.has('iaCria')) {
-        mudanca.rascunhoDoPassoAPasso = { passo: r.passo, iaCriaPersonagens: r.iaCria };
+      if (chaves.has('acontecimentos')) mudanca.acontecimentos = r.acontecimentos;
+      if (chaves.has('passo') || chaves.has('iaCria') || chaves.has('ritmo')) {
+        mudanca.rascunhoDoPassoAPasso = {
+          passo: r.passo,
+          iaCriaPersonagens: r.iaCria,
+          ritmo: r.ritmo,
+        };
       }
       if (Object.keys(mudanca).length > 0) await mudarHistoria(this.id, mudanca);
       if (campos.size > 0) {
@@ -288,8 +317,16 @@ export function useRascunho(inicial: Historia | undefined, aoCriar: (id: string)
     };
   }, [controlador]);
 
+  const { rascunho } = retrato;
+  const { anterior, proximo } = vizinhosDoPasso(rascunho.ritmo, rascunho.passo);
+
   return {
-    rascunho: retrato.rascunho,
+    rascunho,
+    /** O passo da tela: sem premissa só a premissa faz sentido. */
+    passoAtual: rascunho.premissa.trim() === '' ? ('premissa' as const) : rascunho.passo,
+    anterior,
+    proximo,
+    irPara: (passo: PassoDoNovoConto) => controlador.mudar({ passo }, true),
     estado: retrato.estado,
     decisao: retrato.decisao,
     decidirPendentes: controlador.decidirPendentes,

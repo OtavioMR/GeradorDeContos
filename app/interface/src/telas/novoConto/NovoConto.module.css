@@ -114,6 +114,8 @@
 .ateAgora {
   position: sticky;
   top: var(--esp-5);
+  max-height: calc(100vh - 2 * var(--esp-5));
+  overflow-y: auto;
   padding: var(--esp-4);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
@@ -252,7 +254,149 @@
   margin: var(--esp-1) 0;
 }
 
+.ritmos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legenda {
+  padding: 0;
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.ritmo {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.ritmo:has(input:checked) {
+  border-color: var(--bordo);
+}
+
+.ritmo input[type='radio'] {
+  margin: 0;
+  accent-color: var(--bordo);
+}
+
+.grupoLateral {
+  margin-top: var(--esp-4);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--linha);
+}
+
+.tituloDoGrupo {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grupoLateral[data-atual='true'] .tituloDoGrupo {
+  color: var(--tinta);
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.tituloDoBloco {
+  margin: 0;
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.elenco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.membro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.dadosDoMembro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.ligacao {
+  color: var(--tinta);
+  font-weight: 500;
+}
+
+.acontecimentos,
+.listaDeSugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acontecimento {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--esp-3);
+}
+
+.sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.sugestao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.subitens {
+  margin: var(--esp-1) 0 0;
+  padding-left: var(--esp-5);
+}
+
 @media (width <= 52rem) {
+  .acontecimento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .escolhas {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -18,6 +18,12 @@ export function apiDoApp(request: APIRequestContext) {
       expect(resposta.ok(), `GET ${caminho}`).toBe(true);
       return (await resposta.json()) as T;
     },
+    /** Cria algo (POST) e devolve o que o servidor respondeu. */
+    async criar<T>(caminho: string, dados: object): Promise<T> {
+      const resposta = await request.post(caminho, { headers: await cabecalhos(), data: dados });
+      expect(resposta.ok(), `POST ${caminho}`).toBe(true);
+      return (await resposta.json()) as T;
+    },
     async enviar(metodo: 'post' | 'patch', caminho: string, dados: object): Promise<void> {
       const resposta = await request[metodo](caminho, { headers: await cabecalhos(), data: dados });
       expect(resposta.ok(), `${metodo.toUpperCase()} ${caminho}`).toBe(true);

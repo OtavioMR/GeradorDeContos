@@ -27,7 +27,14 @@ const ESQUEMA_DA_FICHA = esquemaDaFicha();
  * seção 4.2). Nos dois jeitos com IA a ficha só é gravada depois que a IA responde: cancelar não
  * deixa ficha vazia.
  */
-export function NovoPersonagem({ aoFechar }: { aoFechar: () => void }) {
+export function NovoPersonagem({
+  aoFechar,
+  historiaId,
+}: {
+  aoFechar: () => void;
+  /** Chamado de dentro de uma história: o personagem entra no elenco e a tela não muda. */
+  historiaId?: string;
+}) {
   const navegar = useNavigate();
   const config = useConfig();
   const acoes = useAcoesDePersonagem();
@@ -42,12 +49,17 @@ export function NovoPersonagem({ aoFechar }: { aoFechar: () => void }) {
   const nomeDaIA = (idDaIA ? modeloPorId(idDaIA)?.nome : undefined) ?? '…';
   const comIa = jeito !== 'eu_preencho';
   const pensando = tarefa.estado === 'pensando';
-  const ocupado = pensando || acoes.criar.isPending;
+  const ocupado = pensando || acoes.criar.isPending || acoes.copiarParaAHistoria.isPending;
   const faltaIdeia = jeito === 'com_ajuda' && ideia.trim() === '';
 
   const gravar = async (pedido: PedidoParaCriar) => {
     try {
       const criado = await acoes.criar.mutateAsync(pedido);
+      if (historiaId) {
+        await acoes.copiarParaAHistoria.mutateAsync({ historiaId, personagemId: criado.id });
+        aoFechar();
+        return;
+      }
       void navegar(`/personagens/${criado.id}`);
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : textos.personagens.erro);
@@ -166,7 +178,7 @@ export function NovoPersonagem({ aoFechar }: { aoFechar: () => void }) {
             <Botao
               type="submit"
               variante="principal"
-              ocupado={acoes.criar.isPending}
+              ocupado={acoes.criar.isPending || acoes.copiarParaAHistoria.isPending}
               disabled={faltaIdeia}
             >
               {t.botao}

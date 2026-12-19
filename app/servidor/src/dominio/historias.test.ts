@@ -86,11 +86,31 @@ describe('histórias', () => {
     const caminhos = await preparar();
     const { id } = await criarHistoria(caminhos);
     const noPasso = await mudarHistoria(caminhos, id, {
-      rascunhoDoPassoAPasso: { passo: 'escolhas', iaCriaPersonagens: true },
+      rascunhoDoPassoAPasso: { passo: 'conceito', iaCriaPersonagens: true, ritmo: 'rapido' },
     });
-    expect(noPasso.rascunhoDoPassoAPasso).toEqual({ passo: 'escolhas', iaCriaPersonagens: true });
+    expect(noPasso.rascunhoDoPassoAPasso).toEqual({
+      passo: 'conceito',
+      iaCriaPersonagens: true,
+      ritmo: 'rapido',
+    });
     const pronta = await mudarHistoria(caminhos, id, { rascunhoDoPassoAPasso: null });
     expect(pronta.rascunhoDoPassoAPasso).toBeUndefined();
+  });
+
+  it('um historia.json antigo com passo "escolhas" ou "personagens" é lido como "conceito"/"elenco"', async () => {
+    const caminhos = await preparar();
+    const { id } = await criarHistoria(caminhos);
+    const pastaDela = (await pastaDaHistoria(caminhos, id))!;
+    const arquivo = join(pastaDela, 'historia.json');
+    const bruto = JSON.parse(await fs.readFile(arquivo, 'utf8')) as Record<string, unknown>;
+    for (const [antigo, novo] of [
+      ['escolhas', 'conceito'],
+      ['personagens', 'elenco'],
+    ] as const) {
+      bruto.rascunhoDoPassoAPasso = { passo: antigo };
+      await fs.writeFile(arquivo, JSON.stringify(bruto), 'utf8');
+      expect((await lerHistoria(caminhos, id)).rascunhoDoPassoAPasso).toEqual({ passo: novo });
+    }
   });
 
   it('escolhas mesclam por campo e null devolve o campo ao começo', async () => {

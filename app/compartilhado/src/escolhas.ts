@@ -1,4 +1,4 @@
-import { campoPorId, camposDoContoBasico, type Campo } from './campos.ts';
+import { campoPorId, camposDoConto, type Campo } from './campos.ts';
 import type { Escolha } from './esquemas/comuns.ts';
 
 /** As cinco marcas de origem da tela (05_interface.md, seção 9.2). */
@@ -24,9 +24,12 @@ export function marcaDaEscolha(escolha: Escolha): MarcaDeOrigem {
   return escolha.valor !== undefined && escolha.valor !== '' ? 'ia_decidiu' : 'ia_decide';
 }
 
-/** Os campos do passo a passo que ainda esperam a decisão da IA ("A IA decide", sem valor). */
+/**
+ * Os campos do conto que ainda esperam a decisão da IA ("A IA decide", sem valor). Valem todas as
+ * rodadas, no ritmo Rápido e no Completo (marco 2.3).
+ */
 export function camposQueAIaDecide(escolhas: Readonly<Record<string, Escolha>>): Campo[] {
-  return camposDoContoBasico().filter(
+  return camposDoConto().filter(
     (campo) => marcaDaEscolha(escolhaDoCampo(escolhas, campo)) === 'ia_decide',
   );
 }

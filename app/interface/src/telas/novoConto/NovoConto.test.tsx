@@ -1,4 +1,4 @@
-import { configPadrao, type Historia } from '@gc/compartilhado';
+import { camposDoConto, configPadrao, type Escolha, type Historia } from '@gc/compartilhado';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -95,12 +95,12 @@ describe('Novo conto', () => {
           ciume: { valor: 'Contido', origem: 'ia', justificativa: 'Combina.' },
           ponto_de_vista: { livre: true, origem: 'ia' },
         },
-        rascunhoDoPassoAPasso: { passo: 'escolhas' },
+        rascunhoDoPassoAPasso: { passo: 'conceito' },
       }),
     });
     renderizarApp(`/nova/conto/${ID}`);
     const passos = await screen.findByRole('navigation', { name: t.passosRotulo });
-    expect(passos.querySelector('[aria-current="step"]')).toHaveTextContent(t.passos.escolhas);
+    expect(passos.querySelector('[aria-current="step"]')).toHaveTextContent(t.passos.conceito);
     // Voltar a um passo feito mostra o que foi escrito
     await userEvent.click(
       screen.getByRole('button', { name: new RegExp(`^${t.passos.premissa}`) }),
@@ -185,7 +185,7 @@ describe('Biblioteca › planejamentos', () => {
     });
     renderizarApp('/');
     expect(await screen.findAllByText('Chuva')).not.toHaveLength(0);
-    expect(screen.getByText('Planejando: passo 4 de 5')).toBeInTheDocument();
+    expect(screen.getByText('Planejando: passo 8 de 9')).toBeInTheDocument();
     expect(screen.getAllByText(textos.biblioteca.semTitulo)).not.toHaveLength(0);
     expect(screen.getByText(textos.biblioteca.planejamentoPronto)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Continuar o planejamento/ })).toHaveAttribute(
@@ -208,20 +208,16 @@ describe('Biblioteca › planejamentos', () => {
 });
 
 describe('Novo conto › Resumo (escrita)', () => {
+  // Todas as perguntas respondidas: nada pendente, então o Resumo não chama a IA ao abrir.
   const historiaNoResumo = () =>
     historia({
       premissa: { valor: 'Uma carta atrasada.', origem: 'eu' },
-      escolhas: {
-        genero: { valor: 'Drama', origem: 'eu' },
-        atmosfera: { valor: 'Tensa', origem: 'eu' },
-        onde_e_quando: { valor: 'Porto', origem: 'eu' },
-        ponto_de_vista: { valor: 'Terceira pessoa', origem: 'eu' },
-        tempo_verbal: { valor: 'Passado', origem: 'eu' },
-        ritmo_romance: { valor: 'Complicado', origem: 'eu' },
-        ciume: { valor: 'Contido', origem: 'eu' },
-        conflito: { valor: 'Segredo', origem: 'eu' },
-        final: { origem: 'aberto' },
-      },
+      escolhas: Object.fromEntries(
+        camposDoConto().map((campo): [string, Escolha] => [
+          campo.id,
+          campo.id === 'final' ? { origem: 'aberto' } : { valor: 'Tensa', origem: 'eu' },
+        ]),
+      ),
       rascunhoDoPassoAPasso: { passo: 'resumo' },
     });
 

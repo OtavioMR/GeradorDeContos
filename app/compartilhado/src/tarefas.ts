@@ -26,4 +26,5 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   criar_personagem: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
   testar_voz: { grupo: 'escrita', faixa: 'rapida', estruturada: true },
   resumir_personagem: { grupo: 'leves', faixa: 'rapida', estruturada: true },
+  sugerir_acontecimentos: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
 };

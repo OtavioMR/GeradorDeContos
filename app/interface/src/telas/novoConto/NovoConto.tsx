@@ -1,4 +1,4 @@
-import { PASSOS_DO_NOVO_CONTO, modeloPorId, type GrupoDeTarefa } from '@gc/compartilhado';
+import { PASSOS_DO_RITMO, modeloPorId, type GrupoDeTarefa } from '@gc/compartilhado';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
@@ -9,16 +9,20 @@ import { useConfig } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import estilos from './NovoConto.module.css';
-import { PassoEscolhas } from './PassoEscolhas.tsx';
-import { PassoPersonagens } from './PassoPersonagens.tsx';
+import { PassoAcontecimentos } from './PassoAcontecimentos.tsx';
+import { PassoElenco } from './PassoElenco.tsx';
 import { PassoPremissa } from './PassoPremissa.tsx';
+import { PassoRodada } from './PassoRodada.tsx';
 import { PassoResumo } from './PassoResumo.tsx';
 import { PassoTamanho } from './PassoTamanho.tsx';
 import { useRascunho } from './useRascunho.ts';
 import type { Historia } from '@gc/compartilhado';
 
 const t = textos.novoConto;
-const PASSOS = PASSOS_DO_NOVO_CONTO.map((id) => ({ id, rotulo: t.passos[id] }));
+const PASSOS_DE_CADA_RITMO = {
+  rapido: PASSOS_DO_RITMO.rapido.map((id) => ({ id, rotulo: t.passos[id] })),
+  completo: PASSOS_DO_RITMO.completo.map((id) => ({ id, rotulo: t.passos[id] })),
+};
 
 function Assistente({
   inicial,
@@ -38,7 +42,7 @@ function Assistente({
 
   const temPremissa = rascunho.premissa.trim() !== '';
   // Sem premissa não há como seguir: o passo da premissa é o único que faz sentido.
-  const passo = temPremissa ? rascunho.passo : 'premissa';
+  const passo = controle.passoAtual;
 
   return (
     <div className={estilos.tela}>
@@ -59,7 +63,7 @@ function Assistente({
 
       <PassoAPasso
         rotulo={t.passosRotulo}
-        passos={PASSOS}
+        passos={PASSOS_DE_CADA_RITMO[rascunho.ritmo]}
         atual={passo}
         aoIr={(id) => mudar({ passo: id }, true)}
       />
@@ -72,9 +76,20 @@ function Assistente({
             nomeDaIAleve={nomeDaIA('leves')}
           />
         ) : null}
-        {passo === 'personagens' ? <PassoPersonagens controle={controle} /> : null}
-        {passo === 'escolhas' ? (
-          <PassoEscolhas controle={controle} nomeDaIAleve={nomeDaIA('leves')} />
+        {passo === 'conceito' || passo === 'dinamica' || passo === 'tom' || passo === 'final' ? (
+          <PassoRodada
+            key={passo}
+            controle={controle}
+            rodada={passo}
+            nomeDaIAleve={nomeDaIA('leves')}
+          />
+        ) : null}
+        {passo === 'elenco' ? <PassoElenco controle={controle} /> : null}
+        {passo === 'acontecimentos' ? (
+          <PassoAcontecimentos
+            controle={controle}
+            nomeDaIAdePlanejamento={nomeDaIA('planejamento')}
+          />
         ) : null}
         {passo === 'tamanho' ? <PassoTamanho controle={controle} /> : null}
         {passo === 'resumo' ? <PassoResumo controle={controle} /> : null}

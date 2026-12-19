@@ -12,6 +12,7 @@ import { textos } from '../textos/pt-BR.ts';
 import { Botao } from './Botao.tsx';
 import { AreaDeTexto } from './CampoDeTexto.tsx';
 import { Dica } from './Dica.tsx';
+import { Escala } from './Escala.tsx';
 import estilos from './CampoDaHistoria.module.css';
 import { MarcaDeOrigem } from './MarcaDeOrigem.tsx';
 import { Opcoes } from './Opcoes.tsx';
@@ -124,6 +125,14 @@ export function CampoDaHistoria({
           valores={valoresEscolhidos}
           multipla={campo.tipo === 'multipla'}
           aoMudar={escolherOpcoes}
+        />
+      ) : campo.tipo === 'escala' && campo.extremos ? (
+        <Escala
+          rotulo={campo.rotulo}
+          opcoes={campo.opcoes ?? []}
+          extremos={campo.extremos}
+          valor={marca === 'tanto_faz' ? undefined : escolha.valor}
+          aoMudar={(novo) => usar(novo, 'eu')}
         />
       ) : (
         <AreaDeTexto

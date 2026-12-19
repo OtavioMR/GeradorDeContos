@@ -1,4 +1,9 @@
-import { IdeiasDePremissa, TitulosSugeridos, type Ideia } from '@gc/compartilhado';
+import {
+  IdeiasDePremissa,
+  TitulosSugeridos,
+  type Ideia,
+  type RitmoDoPlanejamento,
+} from '@gc/compartilhado';
 import { Lightbulb } from 'lucide-react';
 import { useState } from 'react';
 import { Botao } from '../../componentes/Botao.tsx';
@@ -11,6 +16,7 @@ import estilos from './NovoConto.module.css';
 import type { ControleDoRascunho } from './useRascunho.ts';
 
 const t = textos.novoConto.premissa;
+const RITMOS: RitmoDoPlanejamento[] = ['completo', 'rapido'];
 
 /** Passo 1: a premissa, "Me dá ideias" e o título (05_interface.md, seção 6.3). */
 export function PassoPremissa({
@@ -31,6 +37,12 @@ export function PassoPremissa({
   const [titulosVistos, setTitulosVistos] = useState<string[]>([]);
 
   const temPremissa = rascunho.premissa.trim() !== '';
+
+  /** Rápido liga "A IA cria os coadjuvantes"; voltar ao Completo desliga o que o Rápido ligou. */
+  const escolherRitmo = (ritmo: RitmoDoPlanejamento) => {
+    if (ritmo === rascunho.ritmo) return;
+    mudar({ ritmo, iaCria: ritmo === 'rapido' }, true);
+  };
 
   const pedirIdeias = async (outras: boolean) => {
     const evitar = outras ? ideiasVistas : [];
@@ -167,14 +179,31 @@ export function PassoPremissa({
         />
       ) : null}
 
+      <fieldset className={estilos.ritmos}>
+        <legend className={estilos.legenda}>{t.ritmo.pergunta}</legend>
+        {RITMOS.map((ritmo) => (
+          <label key={ritmo} className={estilos.ritmo}>
+            <input
+              type="radio"
+              name="ritmo-do-planejamento"
+              value={ritmo}
+              checked={rascunho.ritmo === ritmo}
+              onChange={() => escolherRitmo(ritmo)}
+            />
+            <strong>{t.ritmo[ritmo].nome}</strong>
+            <span className={estilos.dica}>{t.ritmo[ritmo].explicacao}</span>
+          </label>
+        ))}
+      </fieldset>
+
       <div className={estilos.rodape}>
         {temPremissa ? null : <span className={estilos.aviso}>{t.precisaDePremissa}</span>}
         <Botao
           variante="principal"
           disabled={!temPremissa}
-          onClick={() => controle.mudar({ passo: 'personagens' }, true)}
+          onClick={() => controle.irPara(controle.proximo ?? 'resumo')}
         >
-          {t.continuar}
+          {textos.novoConto.passos[controle.proximo ?? 'resumo']}
         </Botao>
       </div>
     </div>

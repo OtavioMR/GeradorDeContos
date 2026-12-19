@@ -1,11 +1,13 @@
 import {
   TAMANHOS,
-  camposDoContoBasico,
+  camposDoConto,
   descreverPalavras,
+  nomeDoPersonagem,
   escolhaDoCampo,
   marcaDaEscolha,
   modeloPorId,
   type Campo,
+  type PassoDoNovoConto,
 } from '@gc/compartilhado';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -15,6 +17,7 @@ import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
 import { chamar } from '../../dados/cliente.ts';
 import { useConfig } from '../../dados/consultas.ts';
+import { useElenco } from '../../dados/personagens.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import estilos from './NovoConto.module.css';
 import { iaDeEscrita } from './PassoTamanho.tsx';
@@ -46,7 +49,13 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
     void decidirPendentes();
   }, [decidirPendentes]);
 
-  const todos = camposDoContoBasico().map((campo) => {
+  const elenco = useElenco(controle.idDaHistoria());
+  const nomesDoElenco = (elenco.data ?? []).map(
+    (copia) => nomeDoPersonagem(copia) || textos.personagens.semNome,
+  );
+  const acontecimentos = rascunho.acontecimentos.filter((item) => item.descricao.trim() !== '');
+
+  const todos = camposDoConto().map((campo) => {
     const escolha = escolhaDoCampo(rascunho.escolhas, campo);
     return { campo, escolha, marca: marcaDaEscolha(escolha) };
   });
@@ -65,7 +74,8 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
       : TAMANHOS[rascunho.tamanho.tipo].rotulo;
 
   const trocar = (campo: Campo) => {
-    controle.mudar({ passo: 'escolhas' }, true);
+    // No Rápido a pergunta não aparece: troca para o Completo e vai à rodada do campo.
+    controle.mudar({ ritmo: 'completo', passo: campo.rodada as PassoDoNovoConto }, true);
     setTimeout(() => {
       document.getElementById(`campo-${campo.id}`)?.scrollIntoView({ block: 'center' });
     }, 0);
@@ -127,10 +137,29 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
             <li>
               <strong>{textos.geral.rotulo(t.premissa)}</strong> {rascunho.premissa}
             </li>
+            {nomesDoElenco.length > 0 ? (
+              <li>
+                <strong>{textos.geral.rotulo(t.elenco)}</strong> {nomesDoElenco.join(', ')}
+              </li>
+            ) : null}
             {nomesDePersonagens.length > 0 ? (
               <li>
                 <strong>{textos.geral.rotulo(t.personagens)}</strong>{' '}
                 {nomesDePersonagens.join(', ')}
+              </li>
+            ) : null}
+            {acontecimentos.length > 0 ? (
+              <li>
+                <strong>{textos.geral.rotulo(t.acontecimentos)}</strong>
+                <ul className={estilos.subitens}>
+                  {acontecimentos.map((item) => (
+                    <li key={item.id}>
+                      {typeof item.momento === 'string'
+                        ? t.acontecimento(item.descricao, t.momentos[item.momento])
+                        : item.descricao}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ) : null}
             {definidos.map(({ campo, escolha }) => (
@@ -182,7 +211,7 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
       {erroAoIniciar ? <Faixa tom="erro" titulo={t.erroAoEscrever} /> : null}
 
       <div className={estilos.rodape}>
-        <Botao onClick={() => controle.mudar({ passo: 'tamanho' }, true)}>
+        <Botao onClick={() => controle.irPara(controle.anterior ?? 'tamanho')}>
           {textos.novoConto.voltar}
         </Botao>
         <Botao

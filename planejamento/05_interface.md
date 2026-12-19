@@ -625,6 +625,11 @@ Desenho resumido. Cada uma ganha o seu detalhamento visual no começo do marco c
 
 **Etapa 2:** o passo a passo do conto ganha, logo no início, a escolha entre **Rápido** (premissa, tamanho e a IA decide o resto) e **Completo**, com as rodadas **Conceito** → **Elenco** → **Dinâmica** → **Tom** → **Acontecimentos** → **Final** → **Resumo** → **Mini bíblia**. Na rodada de Tom, cada escala é um `Escala` com a frase do que significa cada ponta.
 
+**Como ficou no marco 2.3:**
+- O ritmo é escolhido no passo Premissa (**Completo** ou **Rápido**), e a barra de passos mostra 9 ou 3 passos. A premissa é um passo próprio antes da rodada Conceito; **Tamanho e IA** vem depois do Final; a Mini bíblia entra no marco 2.5 (D67).
+- Cada rodada de perguntas (Conceito, Dinâmica, Tom, Final) usa o mesmo desenho do antigo passo Escolhas, com o painel **Até agora** agrupado por rodada. Na rodada Tom, cada escala mostra a frase de cada ponta (D68).
+- Elenco com **Escolher da galeria**, **Criar personagem novo**, **Só um nome e uma descrição** e **A IA cria os coadjuvantes que faltarem** (D70). Acontecimentos com descrição, **Começo/Meio/Fim**, **Sugerir acontecimentos**, **Aceitar** e **Descartar** (D69).
+
 **Etapa 3:** **Nova série** usa as mesmas rodadas, com um passo **Formato** no começo (número de capítulos e tamanho) e o **Mapa de capítulos** depois da bíblia.
 
 ### 7.3 Bíblia (Etapa 2)

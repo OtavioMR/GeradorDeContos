@@ -269,3 +269,14 @@ Cota do Claude depois das duas chamadas: 49% na janela de 5 h e 35% na semana (i
 
 **Para acompanhar:** o resumo passou um pouco das 20 palavras; se ficar comprido demais no cartão da galeria, apertar o pedido ou cortar na tela. A tela aceita até 300 caracteres.
 
+## Marco 2.3: planejamento completo com o Claude de verdade (19/12/2026)
+
+Pelo servidor de desenvolvimento (`npm run dev`, dados de teste, guia carregado), clicando na própria tela: um conto novo no ritmo **Completo** ("Uma restauradora de livros e um carteiro aposentado trocam bilhetes escondidos num romance antigo"), com a Sabina da galeria no elenco e o Romance da rodada Tom em "Bastante". As outras perguntas ficaram em "A IA decide" e o final em aberto. IA padrão do grupo Planejamento: Sonnet.
+
+| Chamada | IA | Tempo | Tokens (entrada / saída / cache lido) | Resultado |
+|---|---|---|---|---|
+| `sugerir_acontecimentos` (Sugerir acontecimentos) | Claude Sonnet | 13,9 s | 15.005 / 1.445 / 0 | Três acontecimentos (começo, meio, fim) que nascem da ficha da Sabina: o medo de que alguém suma sem avisar, como o pai, virou "o esconderijo do livro amanhece vazio" no meio. Aceitei um e descartei outro |
+| `decidir_por_mim` (ao entrar no Resumo, 21 perguntas de todas as rodadas) | Claude Sonnet | 42,9 s | 19.497 / 5.493 / 0 | Todas as 21 respostas válidas e coerentes entre si e com o acontecimento aceito (slow burn, insegurança "muita", brigas silenciosas, Recife de hoje), cada uma com o motivo. O Resumo mostra em "O que você definiu" a premissa, a Sabina, o acontecimento (no meio) e o Romance; o resto em "O que a IA decidiu", com **Trocar** |
+
+**Para acompanhar:** decidir as 21 perguntas de uma vez leva uns 40 segundos no Sonnet com esforço alto (cinco vezes o "cerca de 10 segundos" da tela). Se incomodar, passar o `decidir_por_mim` do Resumo para o Haiku ou baixar o esforço só nessa tarefa.
+

@@ -203,15 +203,17 @@ interface Historia {
   progresso: { capitulosEscritos: number; palavras: number };
   ultimaLeitura?: { capitulo: number; posicao: number; em?: DataHora };   // "continuar de onde parei"
   rascunhoDoPassoAPasso?: {                                // para voltar ao planejamento no ponto certo
-    passo: 'premissa' | 'personagens' | 'escolhas' | 'tamanho' | 'resumo';
+    passo: 'premissa' | 'conceito' | 'elenco' | 'dinamica' | 'tom'
+         | 'acontecimentos' | 'final' | 'tamanho' | 'resumo';  // marco 2.3; 'personagens' e 'escolhas' antigos são lidos como 'elenco' e 'conceito'
     iaCriaPersonagens?: boolean;                           // "A IA cria os personagens que faltarem"
+    ritmo?: 'rapido' | 'completo';                         // sem valor: 'completo' (D67)
   };
 }
 
 interface Acontecimento {
   id: Id;
   descricao: string;                     // "um acidente de moto num dia comum"
-  momento: 'comeco' | 'meio' | 'fim' | { capitulo: number };
+  momento: 'comeco' | 'meio' | 'fim' | { capitulo: number };   // no conto, só começo, meio ou fim (D69)
   origem: Origem;
   oculto?: boolean;                      // modo surpresa (Etapa 4)
 }
@@ -238,6 +240,8 @@ interface Campo {
 ```
 
 Campos do conto básico (Etapa 1): gênero, atmosfera, onde e quando, ponto de vista, tempo verbal, ritmo do romance, ciúme, tipo de conflito, final. O resto (rodadas completas) entra na Etapa 2.
+
+**Marco 2.3:** a Dinâmica ganha como se conhecem, quem demonstra interesse primeiro, primeira demonstração, carinho, insegurança, brigas e reconciliações; o Tom, sete escalas (`tom_romance`, `tom_drama`, `tom_humor`, `tom_suspense`, `tom_melancolia`, `tom_realismo`, `tom_intensidade`) com as posições de `ESCALA_DO_TOM` (D68). `camposDoConto()` dá todas as perguntas de um conto e `camposDaRodada(rodada)` as de uma rodada.
 
 ### 5.3 Capítulos
 

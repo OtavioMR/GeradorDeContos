@@ -18,8 +18,8 @@ describe('catálogo de campos', () => {
       'ponto_de_vista',
       'tempo_verbal',
       'ritmo_romance',
-      'ciume',
       'tipo_de_conflito',
+      'ciume',
       'final',
     ]);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Historia } from '@gc/compartilhado';
-import { formatarHistoria } from './historia.ts';
+import { formatarAcontecimentos, formatarHistoria } from './historia.ts';
 
 const base: Historia = {
   formato: 1,
@@ -49,12 +49,58 @@ describe('formatarHistoria', () => {
         { nome: '  ', descricao: 'sem nome' },
         { nome: 'Caio', descricao: '' },
       ],
-      rascunhoDoPassoAPasso: { passo: 'escolhas', iaCriaPersonagens: true },
+      rascunhoDoPassoAPasso: { passo: 'conceito', iaCriaPersonagens: true },
     });
     expect(texto).toContain('Título: Chuva');
     expect(texto).toContain('- Isadora: 22, gótica, irônica');
     expect(texto).toContain('- Caio\n');
     expect(texto).not.toContain('sem nome');
     expect(texto).toContain('Personagens que faltarem: a IA cria');
+  });
+
+  it('lista as escolhas de todas as rodadas (dinâmica e tom)', () => {
+    const texto = formatarHistoria({
+      ...base,
+      escolhas: {
+        como_se_conhecem: { valor: 'Colegas de turma', origem: 'eu' },
+        tom_humor: { valor: 'Muito', origem: 'eu' },
+      },
+    });
+    expect(texto).toContain('Dinâmica do casal:');
+    expect(texto).toContain('Tom (cada escala vai de "Quase nada" a "Muito"):');
+    expect(texto).toContain(': Colegas de turma  [definido pelo leitor: não alterar]');
+    expect(texto).toContain(': Muito  [definido pelo leitor: não alterar]');
+  });
+
+  it('inclui os grandes acontecimentos, sem os ocultos', () => {
+    const texto = formatarHistoria({
+      ...base,
+      acontecimentos: [
+        { id: 'ac000001', descricao: 'Um adeus no cais.', momento: 'fim', origem: 'eu' },
+        { id: 'ac000002', descricao: 'Uma briga feia.', momento: 'meio', origem: 'ia' },
+        {
+          id: 'ac000003',
+          descricao: 'Segredo do modo surpresa.',
+          momento: 'meio',
+          origem: 'eu',
+          oculto: true,
+        },
+        { id: 'ac000004', descricao: 'Um telefonema.', momento: { capitulo: 3 }, origem: 'eu' },
+        { id: 'ac000005', descricao: 'O primeiro olhar.', momento: 'comeco', origem: 'eu' },
+      ],
+    });
+    expect(texto).toContain(
+      'Grandes acontecimentos (definidos pelo leitor: precisam acontecer, perto do momento indicado):\n' +
+        '- No começo: O primeiro olhar.\n' +
+        '- No meio: Uma briga feia. (sugerido pela IA)\n' +
+        '- No fim: Um adeus no cais.\n' +
+        '- No capítulo 3: Um telefonema.',
+    );
+    expect(texto).not.toContain('surpresa');
+  });
+
+  it('sem acontecimentos, não há o bloco', () => {
+    expect(formatarAcontecimentos([])).toBe('');
+    expect(formatarHistoria(base)).not.toContain('Grandes acontecimentos');
   });
 });

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import {
+  AcontecimentosSugeridos,
   CAMPOS_DA_FICHA,
   FalasDeTeste,
   IdeiasDePremissa,
@@ -46,6 +47,7 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'criar_personagem',
   'testar_voz',
   'resumir_personagem',
+  'sugerir_acontecimentos',
 ];
 
 /** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
@@ -198,6 +200,26 @@ export function prepararTarefaEstruturada(
 
     case 'testar_voz':
       return { esquema: FalasDeTeste, dados: { evitar: listaDeTextos(parametros.evitar) } };
+
+    case 'sugerir_acontecimentos': {
+      const atual = exigirHistoria();
+      const momentos = { comeco: 'no começo', meio: 'no meio', fim: 'no fim' } as const;
+      return {
+        esquema: AcontecimentosSugeridos,
+        dados: {
+          evitar: listaDeTextos(parametros.evitar),
+          jaEscolhidos: atual.acontecimentos
+            .filter((item) => item.oculto !== true && item.descricao.trim() !== '')
+            .map((item) => ({
+              descricao: item.descricao.trim(),
+              momento:
+                typeof item.momento === 'string'
+                  ? momentos[item.momento]
+                  : `no capítulo ${item.momento.capitulo}`,
+            })),
+        },
+      };
+    }
 
     case 'resumir_personagem':
       return { esquema: ResumoDoPersonagem, dados: {} };

@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   CAMPOS,
   Historia,
+  AcontecimentosSugeridos,
   IdeiasDePremissa,
   RespostaDeHistorias,
   RespostaDeTarefa,
   RetratoDoTrabalho,
   TitulosSugeridos,
   campoPorId,
+  camposDoConto,
   esquemaDeDecisoes,
   esquemaDeSugestoes,
   quantasSugestoes,
@@ -161,7 +163,7 @@ describe('tarefas do planejamento (IA de teste)', () => {
       atmosfera: { valor: 'Tensa', origem: 'eu' },
       ciume: { livre: true, origem: 'ia' },
     });
-    const campos = CAMPOS.filter((c) => !['atmosfera', 'ciume', 'final'].includes(c.id));
+    const campos = camposDoConto().filter((c) => !['atmosfera', 'ciume', 'final'].includes(c.id));
     const saida = esquemaDeDecisoes(campos).parse(await tarefa('decidir_por_mim', id)) as {
       decisoes: Record<string, { valor: string | string[]; justificativa: string }>;
     };
@@ -194,6 +196,41 @@ describe('tarefas do planejamento (IA de teste)', () => {
     await pedir('PATCH', `/api/historias/${id}/escolhas`, tudo);
     const nada = await pedir('POST', '/api/tarefas', { tarefa: 'decidir_por_mim', historiaId: id });
     expect(nada.statusCode).toBe(400);
+  });
+
+  it('sugerir_acontecimentos entrega 3 acontecimentos válidos e exige a história', async () => {
+    ambiente = await criarAmbiente();
+    const id = await novaHistoria();
+    const saida = AcontecimentosSugeridos.parse(
+      await tarefa('sugerir_acontecimentos', id, { evitar: ['Um velório.'] }),
+    );
+    expect(saida.acontecimentos).toHaveLength(3);
+    const semHistoria = await pedir('POST', '/api/tarefas', {
+      tarefa: 'sugerir_acontecimentos',
+      parametros: { modelo: 'falso' },
+    });
+    expect(semHistoria.statusCode).toBe(400);
+  });
+
+  it('PATCH grava os acontecimentos (lista inteira) e o ritmo do rascunho', async () => {
+    ambiente = await criarAmbiente();
+    const id = await novaHistoria();
+    const acontecimentos = [
+      { id: 'ac000001', descricao: 'Uma briga.', momento: 'meio', origem: 'eu' },
+      { id: 'ac000002', descricao: 'Um reencontro.', momento: { capitulo: 2 }, origem: 'ia' },
+    ];
+    const resposta = await pedir('PATCH', `/api/historias/${id}`, {
+      acontecimentos,
+      rascunhoDoPassoAPasso: { passo: 'acontecimentos', ritmo: 'completo' },
+    });
+    expect(resposta.statusCode).toBe(200);
+    const lida = Historia.parse((await pedir('GET', `/api/historias/${id}`)).json());
+    expect(lida.acontecimentos).toEqual(acontecimentos);
+    expect(lida.rascunhoDoPassoAPasso).toEqual({ passo: 'acontecimentos', ritmo: 'completo' });
+    // A lista inteira substitui a anterior.
+    await pedir('PATCH', `/api/historias/${id}`, { acontecimentos: [] });
+    const vazia = Historia.parse((await pedir('GET', `/api/historias/${id}`)).json());
+    expect(vazia.acontecimentos).toEqual([]);
   });
 
   it('sugerir_titulos entrega 5 títulos e exige a premissa', async () => {

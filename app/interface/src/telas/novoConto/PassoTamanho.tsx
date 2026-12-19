@@ -122,7 +122,9 @@ export function PassoTamanho({ controle }: { controle: ControleDoRascunho }) {
       </section>
 
       <div className={estilos.rodape}>
-        <Botao onClick={() => mudar({ passo: 'escolhas' }, true)}>{textos.novoConto.voltar}</Botao>
+        <Botao onClick={() => controle.irPara(controle.anterior ?? 'premissa')}>
+          {textos.novoConto.voltar}
+        </Botao>
         <Botao variante="principal" onClick={() => mudar({ passo: 'resumo' }, true)}>
           {t.continuar}
         </Botao>
