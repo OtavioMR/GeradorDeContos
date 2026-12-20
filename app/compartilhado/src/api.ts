@@ -535,6 +535,8 @@ export const RespostaDoMapa = z.object({
   /** Acontecimentos visíveis da rodada 5 (sem os ocultos), para exibir no mapa e na linha do tempo. */
   acontecimentos: z.array(Acontecimento),
   versoes: z.array(ResumoDeVersaoDoMapa),
+  /** Capítulos que já têm texto guardado: a mudança de rumo não mexe neles. */
+  capitulosComTexto: z.array(z.number().int().positive()),
   trabalhoId: Id.nullable(),
 });
 export type RespostaDoMapa = z.infer<typeof RespostaDoMapa>;
@@ -695,3 +697,25 @@ export const RespostaDeEstado = z.object({
 export type RespostaDeEstado = z.infer<typeof RespostaDeEstado>;
 
 export { CrencaErrada };
+
+/** `POST /api/historias/:id/mapa/total`: muda o número de capítulos da série. */
+export const PedidoParaMudarTotal = z.object({
+  total: z.number().int().min(MIN_CAPITULOS_DA_SERIE).max(MAX_CAPITULOS_DA_SERIE),
+  modelo: IdDoModelo.optional(),
+  instrucao: z.string().max(2000).optional(),
+  versaoEsperada: z.number().int().positive(),
+});
+export type PedidoParaMudarTotal = z.infer<typeof PedidoParaMudarTotal>;
+
+/** `trabalhoId: null` quando nada precisava de IA e a mudança já valeu. */
+export const RespostaDeMudarTotal = z.object({ trabalhoId: z.string().nullable() });
+export type RespostaDeMudarTotal = z.infer<typeof RespostaDeMudarTotal>;
+
+/** `POST /api/historias/:id/transformar-em-serie`. */
+export const PedidoParaTransformarEmSerie = z.object({
+  capitulos: z.number().int().min(MIN_CAPITULOS_DA_SERIE).max(MAX_CAPITULOS_DA_SERIE),
+  tamanho: Tamanho.optional(),
+  modelo: IdDoModelo.optional(),
+  instrucao: z.string().max(2000).optional(),
+});
+export type PedidoParaTransformarEmSerie = z.infer<typeof PedidoParaTransformarEmSerie>;

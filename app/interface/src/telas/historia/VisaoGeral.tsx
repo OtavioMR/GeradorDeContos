@@ -24,6 +24,7 @@ import { textos } from '../../textos/pt-BR.ts';
 import { Selo } from '../personagens/Selo.tsx';
 import { MenuDaHistoria } from './MenuDaHistoria.tsx';
 import { situacaoDe, tituloDe } from './situacao.ts';
+import { TransformarEmSerie } from './TransformarEmSerie.tsx';
 import estilos from './Historia.module.css';
 
 const t = textos.historia;
@@ -322,6 +323,10 @@ export function VisaoGeral() {
       ) : null}
 
       <Elenco historia={historia} />
+
+      {!serie && temTexto && info?.situacao === 'pronto' ? (
+        <TransformarEmSerie historia={historia} />
+      ) : null}
 
       <Link className={estilos.principal} to={destino}>
         {rotulo}

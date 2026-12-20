@@ -6,13 +6,20 @@ import {
   PedidoParaDividirCapitulo,
   PedidoParaGravarMapa,
   PedidoParaJuntarCapitulos,
+  PedidoParaMudarTotal,
+  PedidoParaTransformarEmSerie,
+  planoDaMudancaDeTotal,
+  type RespostaDeMudarTotal,
   PedidoParaReordenarMapa,
   type RespostaDeTarefa,
   type RespostaDoMapa,
 } from '@gc/compartilhado';
+import { lerTextoDoCapitulo } from '../dominio/capitulos.ts';
 import { ErroHistoriaNaoEncontrada, lerHistoria } from '../dominio/historias.ts';
 import {
   ErroDoMapa,
+  aplicarMudancaDeTotal,
+  capitulosComTexto,
   dividirCapituloDoMapa,
   editarCapituloDoMapa,
   gravarMapaCompleto,
@@ -71,13 +78,37 @@ export function rotasDeMapa(app: FastifyInstance, contexto: Contexto): void {
     }
   };
 
+  /** Mudar o rumo com algo escrevendo ou planejando a mesma história misturaria as versões. */
+  const exigirHistoriaParada = (historiaId: string) => {
+    const ocupada = fila
+      .listar()
+      .some(
+        (t) =>
+          t.historiaId === historiaId &&
+          t.faixa === 'longa' &&
+          (t.estado === 'rodando' ||
+            t.estado === 'na_fila' ||
+            t.estado === 'pausado' ||
+            t.estado === 'aguardando_decisao'),
+      );
+    if (ocupada) {
+      throw new ErroHttp(
+        409,
+        'ESTADO_INVALIDO',
+        'Há um trabalho em andamento nesta história. Espere terminar ou cancele em Atividade.',
+      );
+    }
+  };
+
   const ultimoTrabalhoDoMapa = (historiaId: string): string | null => {
     const doMapa = fila
       .listar()
       .filter(
         (t) =>
           t.historiaId === historiaId &&
-          (t.receita === 'gerar_mapa' || t.receita === 'replanejar_capitulo'),
+          (t.receita === 'gerar_mapa' ||
+            t.receita === 'replanejar_capitulo' ||
+            t.receita === 'replanejar_restante'),
       )
       .sort((a, b) => b.criadoEm.localeCompare(a.criadoEm));
     const ativo = doMapa.find(
@@ -98,6 +129,7 @@ export function rotasDeMapa(app: FastifyInstance, contexto: Contexto): void {
       );
       return {
         mapa,
+        capitulosComTexto: await capitulosComTexto(caminhos, historia.id),
         acontecimentos,
         versoes,
         trabalhoId: ultimoTrabalhoDoMapa(historia.id),
@@ -295,6 +327,96 @@ export function rotasDeMapa(app: FastifyInstance, contexto: Contexto): void {
         const salvo = await restaurarVersaoDoMapa(caminhos, requisicao.params.id, numero);
         avisarMudanca(requisicao.params.id, true);
         return salvo;
+      }),
+  );
+
+  app.post<{ Params: { id: string } }>('/api/historias/:id/mapa/total', (requisicao, resposta) =>
+    comErro(async () => {
+      const pedido = PedidoParaMudarTotal.safeParse(requisicao.body);
+      if (!pedido.success) {
+        throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'Esse número de capítulos não é válido.');
+      }
+      const { total, instrucao, versaoEsperada } = pedido.data;
+      conferirModelo(pedido.data.modelo);
+      const historia = await lerHistoria(caminhos, requisicao.params.id);
+      const mapa = await lerMapa(caminhos, historia.id);
+      if (!mapa) {
+        throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esta série ainda não tem mapa de capítulos.');
+      }
+      if (mapa.versao !== versaoEsperada) {
+        throw new ErroHttp(409, 'CONFLITO', 'O mapa mudou em outra janela. Recarregue antes.');
+      }
+      if (total === mapa.capitulos.length) {
+        throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'A série já tem esse número de capítulos.');
+      }
+      exigirHistoriaParada(historia.id);
+      const comTexto = await capitulosComTexto(caminhos, historia.id);
+      const plano = planoDaMudancaDeTotal(mapa.capitulos, total, comTexto);
+      if (total < plano.minimo) {
+        throw new ErroHttp(
+          409,
+          'ESTADO_INVALIDO',
+          `A série não pode ter menos de ${plano.minimo} capítulos: há capítulos escritos ou travados.`,
+        );
+      }
+      const numeros = [...plano.replanejados, ...plano.novos];
+      if (numeros.length === 0) {
+        // Só há capítulos a cortar: não precisa gastar IA.
+        await aplicarMudancaDeTotal(caminhos, historia.id, total, [], []);
+        avisarMudanca(historia.id, true);
+        const direto: RespostaDeMudarTotal = { trabalhoId: null };
+        return resposta.status(200).send(direto);
+      }
+      const modelo = pedido.data.modelo ?? historia.ia?.planejamento;
+      const trabalho = await fila.criar({
+        receita: 'replanejar_restante',
+        faixa: 'longa',
+        historiaId: historia.id,
+        parametros: {
+          total,
+          numeros,
+          ...(instrucao?.trim() ? { instrucao } : {}),
+          ...(modelo ? { modelo } : {}),
+        },
+      });
+      const corpo: RespostaDeMudarTotal = { trabalhoId: trabalho.id };
+      return resposta.status(201).send(corpo);
+    }),
+  );
+
+  app.post<{ Params: { id: string } }>(
+    '/api/historias/:id/transformar-em-serie',
+    (requisicao, resposta) =>
+      comErro(async () => {
+        const pedido = PedidoParaTransformarEmSerie.safeParse(requisicao.body);
+        if (!pedido.success) {
+          throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido para virar série não é válido.');
+        }
+        conferirModelo(pedido.data.modelo);
+        const historia = await lerHistoria(caminhos, requisicao.params.id);
+        if (historia.tipo !== 'conto') {
+          throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Esta história já é uma série.');
+        }
+        const texto = await lerTextoDoCapitulo(caminhos, historia.id, 1);
+        if (!texto || texto.corpo.trim() === '') {
+          throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Escreva o conto antes de virar série.');
+        }
+        exigirHistoriaParada(historia.id);
+        const { capitulos, tamanho, instrucao } = pedido.data;
+        const modelo = pedido.data.modelo ?? historia.ia?.planejamento;
+        const trabalho = await fila.criar({
+          receita: 'transformar_em_serie',
+          faixa: 'longa',
+          historiaId: historia.id,
+          parametros: {
+            capitulos,
+            ...(tamanho ? { tamanho } : {}),
+            ...(instrucao?.trim() ? { instrucao } : {}),
+            ...(modelo ? { modelo } : {}),
+          },
+        });
+        const corpo: RespostaDeTarefa = { trabalhoId: trabalho.id };
+        return resposta.status(201).send(corpo);
       }),
   );
 }

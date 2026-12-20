@@ -397,8 +397,15 @@ interface MapaDeCapitulos {
   versao: number;
   geradaEm?: DataHora;
   alteradaEm?: DataHora;
-  motivo?: 'gerado' | 'capitulo_refeito' | 'editado' | 'reordenado' | 'juntado' | 'dividido' | 'restaurado';
+  motivo?: 'gerado' | 'capitulo_refeito' | 'editado' | 'reordenado' | 'juntado' | 'dividido' | 'restaurado'
+    | 'total_mudado' | 'serie_criada';
   capitulos: CapituloPlanejado[];
+  // O aviso do que mudou na última troca do número de capítulos (marco 3.7)
+  mudancaDeTotal?: {
+    de: number; para: number;
+    replanejados: number[]; novos: number[]; removidos: number[];
+    versaoAnterior: number;              // para o "Desfazer"
+  };
 }
 
 interface CapituloPlanejado {

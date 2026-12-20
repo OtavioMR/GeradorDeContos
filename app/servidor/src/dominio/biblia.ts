@@ -187,15 +187,21 @@ export async function salvarNovaBibliaDaIA(
   const historia = await lerHistoria(caminhos, historiaId);
   const atual = await lerJson(caminhosDaBiblia(pasta).json, Biblia);
   const agora = agoraIso();
+  // Gerar de novo não apaga o que está travado: a IA nunca muda esses itens.
+  const travadosDe = (id: IdDaSecaoDaBiblia) =>
+    atual?.secoes.find((secao) => secao.id === id)?.itens.filter((item) => item.travado) ?? [];
   const secoes: SecaoDaBiblia[] = ordem.map((id) => ({
     id,
     titulo: TITULOS_SECOES_DA_BIBLIA[id],
-    itens: (secoesDaIA[id] ?? []).map((item) => ({
-      id: novoIdDeHistoria(),
-      texto: item.texto.trim(),
-      origem: item.origem,
-      travado: false,
-    })),
+    itens: [
+      ...travadosDe(id),
+      ...(secoesDaIA[id] ?? []).map((item) => ({
+        id: novoIdDeHistoria(),
+        texto: item.texto.trim(),
+        origem: item.origem,
+        travado: false,
+      })),
+    ],
   }));
 
   const nova: Biblia = {

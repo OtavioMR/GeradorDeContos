@@ -1,0 +1,20 @@
+<tarefa>
+O leitor gostou do conto abaixo, em <conto_ja_escrito>, e quer que ele vire uma série de {{totalCapitulos}} capítulos. O conto inteiro passa a ser o capítulo 1: ele já está pronto e não muda. O fim do conto não é o fim da série.
+
+<conto_ja_escrito>
+{{conto}}
+</conto_ja_escrito>
+
+Devolva duas coisas.
+
+1. `secoes`: a bíblia ampliada da série, com todas as seções abaixo. Fique fiel ao que está no conto e em <biblia> (quando houver) e desenvolva o que a história precisa para continuar. Marque a `origem` de cada item: `eu` se veio do leitor, `ia` se você desenvolveu, `aberto` se ficou em aberto.
+{{#each secoes}}
+- `{{this.id}}` ({{this.titulo}}): {{this.descricao}}
+{{/each}}
+
+2. `capitulos`: exatamente {{totalCapitulos}} capítulos em ordem. O capítulo 1 resume o conto como ele foi escrito, sem inventar nada. Do capítulo 2 em diante, planeje a continuação a partir de onde o conto parou, sem recapitular. Em cada um: `tituloProvisorio` (curto), `objetivo`, `cenasPrincipais` (de 2 a 6), `avancoEmocional`, `conflito`, `final` (`tipo` entre `gancho`, `decisao`, `calmo` e `revelacao`) e `acontecimentos` (sempre vazia).
+
+{{#if instrucao}}
+O que o leitor quer da continuação: {{instrucao}}
+{{/if}}
+</tarefa>

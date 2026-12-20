@@ -33,6 +33,8 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   sugerir_numero_de_capitulos: { grupo: 'leves', faixa: 'rapida', estruturada: true },
   mapa_de_capitulos: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   replanejar_capitulo: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
+  replanejar_restante: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
+  transformar_em_serie: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   registrar_continuidade: { grupo: 'continuidade', faixa: 'longa', estruturada: true },
   revisar_capitulo: { grupo: 'revisao', faixa: 'longa', estruturada: true },
 };

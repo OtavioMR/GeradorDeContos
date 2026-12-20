@@ -281,6 +281,17 @@ export function esquemaDoMapa(quantidade: number) {
 }
 
 /**
+ * `transformar_em_serie`: a bíblia ampliada (todas as seções) e o mapa, com o conto já escrito
+ * como capítulo 1.
+ */
+export function esquemaDaTransformacao(secoes: readonly IdDaSecaoDaBiblia[], quantidade: number) {
+  return z.object({
+    secoes: esquemaDaBiblia(secoes).shape.secoes,
+    capitulos: z.array(CapituloPlanejadoDaIA).length(quantidade),
+  });
+}
+
+/**
  * `registrar_continuidade`: saída estruturada de continuidade de um capítulo (03_dados.md, 7.1).
  * Usa `z.array(Texto).length(2)` em `entre` (não `z.tuple`) para compatibilidade com
  * `--json-schema` e com o `ProvedorFalso`.

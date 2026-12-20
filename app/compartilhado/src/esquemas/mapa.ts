@@ -13,6 +13,8 @@ export const MotivoDaVersaoDoMapa = z.enum([
   'juntado',
   'dividido',
   'restaurado',
+  'total_mudado',
+  'serie_criada',
 ]);
 export type MotivoDaVersaoDoMapa = z.infer<typeof MotivoDaVersaoDoMapa>;
 
@@ -42,6 +44,17 @@ export const MapaDeCapitulos = z.object({
   alteradaEm: DataHora.optional(),
   motivo: MotivoDaVersaoDoMapa.optional(),
   capitulos: z.array(CapituloPlanejado),
+  /** O aviso do que mudou na última troca do número de capítulos (03_dados.md, seção 6.2). */
+  mudancaDeTotal: z
+    .object({
+      de: z.number().int().positive(),
+      para: z.number().int().positive(),
+      replanejados: z.array(z.number().int().positive()),
+      novos: z.array(z.number().int().positive()),
+      removidos: z.array(z.number().int().positive()),
+      versaoAnterior: z.number().int().positive(),
+    })
+    .optional(),
 });
 export type MapaDeCapitulos = z.infer<typeof MapaDeCapitulos>;
 

@@ -245,7 +245,7 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Restaurar cópia | `POST /api/backups/:nome/restaurar` | 4 |
 | Personagens | `GET/POST /api/personagens`, `GET/PATCH/DELETE /api/personagens/:id` (DELETE = para a lixeira), `GET/POST /api/historias/:id/elenco`, `GET/PATCH/DELETE /api/historias/:id/elenco/:personagemId` (a cópia de uma história; DELETE = tirar da história, para a lixeira) | 2 |
 | Bíblia | `GET/PUT /api/historias/:id/biblia`, `PATCH .../biblia/itens/:item` (texto, trava), `POST .../biblia/aprovar`, `GET .../biblia/versoes` | 2 |
-| Mapa | `GET/PUT /api/historias/:id/mapa`, `PATCH .../mapa/capitulos/:numero`, `POST .../mapa/gerar`, `.../mapa/capitulos/:numero/refazer`, `.../mapa/reordenar`, `.../juntar`, `.../dividir`, `GET .../mapa/versoes[/:v]`, `POST .../mapa/versoes/:v/restaurar` | 3 |
+| Mapa | `GET/PUT /api/historias/:id/mapa`, `PATCH .../mapa/capitulos/:numero`, `POST .../mapa/gerar`, `.../mapa/capitulos/:numero/refazer`, `.../mapa/reordenar`, `.../juntar`, `.../dividir`, `GET .../mapa/versoes[/:v]`, `POST .../mapa/versoes/:v/restaurar`, `POST .../mapa/total`, `POST /api/historias/:id/transformar-em-serie` | 3 |
 | Continuidade | `GET /api/historias/:id/continuidade`, `GET/PUT .../continuidade/:n`, `POST .../continuidade/:n/gerar`, `POST .../continuidade/desatualizados/confirmar`, `POST/PATCH/DELETE .../continuidade/fatos-manuais[/:fatoId]`, `GET .../continuidade/estado` | 3 |
 | Uso | `GET /api/uso?de=&ate=` | 4 |
 

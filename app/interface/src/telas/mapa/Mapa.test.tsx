@@ -115,6 +115,7 @@ describe('Mapa de capítulos', () => {
       [`GET /api/historias/${ID}/mapa`]: {
         mapa: null,
         acontecimentos,
+        capitulosComTexto: [],
         versoes: [],
         trabalhoId: null,
       },
@@ -136,6 +137,7 @@ describe('Mapa de capítulos', () => {
       [`GET /api/historias/${ID}/mapa`]: {
         mapa: null,
         acontecimentos: [],
+        capitulosComTexto: [],
         versoes: [],
         trabalhoId: null,
       },
@@ -150,6 +152,7 @@ describe('Mapa de capítulos', () => {
       [`GET /api/historias/${ID}/mapa`]: {
         mapa: mapaBase(),
         acontecimentos,
+        capitulosComTexto: [],
         versoes: [{ versao: 1, motivo: 'gerado', capitulos: 3 }],
         trabalhoId: null,
       },
@@ -175,6 +178,7 @@ describe('Mapa de capítulos', () => {
       [`GET /api/historias/${ID}/mapa`]: {
         mapa: mapaBase(),
         acontecimentos,
+        capitulosComTexto: [],
         versoes: [{ versao: 1, motivo: 'gerado', capitulos: 3 }],
         trabalhoId: null,
       },

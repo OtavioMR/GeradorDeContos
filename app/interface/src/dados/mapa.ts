@@ -1,5 +1,6 @@
 import {
   MapaDeCapitulos,
+  RespostaDeMudarTotal,
   RespostaDeTarefa,
   RespostaDoMapa,
   type MudancaDeCapituloDoMapa,
@@ -7,6 +8,8 @@ import {
   type PedidoDeRefazerCapituloDoMapa,
   type PedidoParaDividirCapitulo,
   type PedidoParaJuntarCapitulos,
+  type PedidoParaMudarTotal,
+  type PedidoParaTransformarEmSerie,
   type PedidoParaReordenarMapa,
 } from '@gc/compartilhado';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -81,6 +84,15 @@ export function useAcoesDoMapa(historiaId: string) {
         }),
       onSuccess: recarregar,
     }),
+    mudarTotal: useMutation({
+      mutationFn: (pedido: PedidoParaMudarTotal) =>
+        chamar(`${base}/total`, {
+          metodo: 'POST',
+          corpo: pedido,
+          esquema: RespostaDeMudarTotal,
+        }),
+      onSettled: recarregar,
+    }),
     reordenar: useMutation({
       mutationFn: (pedido: PedidoParaReordenarMapa) =>
         chamar(`${base}/reordenar`, {
@@ -117,4 +129,17 @@ export function useAcoesDoMapa(historiaId: string) {
       onSuccess: recarregar,
     }),
   };
+}
+
+export function useTransformarEmSerie(historiaId: string) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: (pedido: PedidoParaTransformarEmSerie) =>
+      chamar(`/api/historias/${historiaId}/transformar-em-serie`, {
+        metodo: 'POST',
+        corpo: pedido,
+        esquema: RespostaDeTarefa,
+      }),
+    onSettled: () => void cliente.invalidateQueries({ queryKey: chaves.trabalhos }),
+  });
 }

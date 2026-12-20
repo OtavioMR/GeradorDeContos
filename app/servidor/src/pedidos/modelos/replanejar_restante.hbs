@@ -1,0 +1,34 @@
+<tarefa>
+O número de capítulos desta série mudou de {{totalAntigo}} para {{total}}. Replaneje só o que ainda não foi escrito, com base em <historia>, <biblia>, <continuidade> e no guia de preferências, redistribuindo a história para que ela termine bem no capítulo {{total}}.
+
+Planeje exatamente {{quantidade}} capítulos (números {{numeros}}) e devolva-os em `capitulos`, nessa ordem.
+
+{{#if mantidos.length}}
+Estes capítulos já estão escritos ou travados. Eles não mudam: continue a partir deles e não repita o que já aconteceu.
+{{#each mantidos}}
+- Capítulo {{this.numero}} — {{this.tituloProvisorio}}: {{this.objetivo}} (termina assim: {{this.final}})
+{{/each}}
+{{/if}}
+
+{{#if anteriores.length}}
+Plano antigo dos capítulos que serão refeitos ou que deixam de existir. Aproveite o que ainda fizer sentido, sem perder as viradas importantes:
+{{#each anteriores}}
+- Capítulo {{this.numero}} — {{this.tituloProvisorio}}: {{this.objetivo}}
+{{/each}}
+{{/if}}
+
+{{#if acontecimentos.length}}
+Estes grandes acontecimentos são obrigatórios e ainda não aconteceram. Coloque o id exato de cada um no campo `acontecimentos` de um único capítulo:
+{{#each acontecimentos}}
+- id "{{this.id}}": {{this.descricao}}
+{{/each}}
+{{/if}}
+
+{{#if instrucao}}
+Pedido do leitor para esta mudança: {{instrucao}}
+{{/if}}
+
+Para cada capítulo, defina `tituloProvisorio` (curto, sem número e sem aspas), `objetivo`, `cenasPrincipais` (de 2 a 6, concretas), `avancoEmocional`, `conflito`, `final` (`tipo` entre `gancho`, `decisao`, `calmo` e `revelacao`, sem forçar gancho) e `acontecimentos` (vazia se nenhum).
+
+Não contradiga nada que esteja marcado como definido pelo leitor ou travado na bíblia.
+</tarefa>

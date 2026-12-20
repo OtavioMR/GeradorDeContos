@@ -4,6 +4,8 @@ import {
   MAX_CAPITULOS_DA_SERIE,
   MIN_CAPITULOS_DA_SERIE,
   MapaDeCapitulos,
+  capituloProtegido,
+  planoDaMudancaDeTotal,
   type Acontecimento,
   type CapituloPlanejado,
   type CapituloPlanejadoDaIA,
@@ -15,6 +17,7 @@ import {
 import { gravarJson, lerJson } from '../armazem/json.ts';
 import type { Caminhos } from '../armazem/pasta.ts';
 import { agoraIso } from '../ia/provedor.ts';
+import { listarCapitulos } from './capitulos.ts';
 import {
   ErroHistoriaNaoEncontrada,
   atualizarHistoria,
@@ -110,8 +113,16 @@ async function sincronizarHistoriaComMapa(
       }
       return ac;
     });
+    const escritos = h.progresso.capitulosEscritos;
+    const situacao =
+      h.situacao === 'concluida' && escritos < mapa.capitulos.length
+        ? 'escrevendo'
+        : h.situacao === 'escrevendo' && escritos >= mapa.capitulos.length
+          ? 'concluida'
+          : h.situacao;
     return {
       ...h,
+      situacao,
       serie: {
         capitulosPlanejados: mapa.capitulos.length,
         ...(temExcecoes ? { tamanhoPorCapitulo } : {}),
@@ -141,23 +152,35 @@ async function persistir(
  * - descarta ids inválidos e evita duplicatas entre capítulos;
  * - garante que acontecimentos com capítulo fixo (`{ capitulo: k }`) fiquem naquele capítulo;
  * - aloca qualquer acontecimento restante (`comeco`, `meio`, `fim`) na posição correspondente.
+ *
+ * Os capítulos `intocaveis` (já escritos ou travados) guardam os acontecimentos que tinham: nada
+ * entra nem sai deles.
  */
 export function reconciliarAcontecimentosDoMapa(
   acontecimentos: readonly Acontecimento[],
   capitulos: CapituloPlanejado[],
+  intocaveis: ReadonlySet<number> = new Set(),
 ): CapituloPlanejado[] {
   const total = capitulos.length;
   if (total === 0) return capitulos;
 
   const visiveis = acontecimentos.filter((ac) => ac.oculto !== true && ac.descricao.trim() !== '');
   const porId = new Map(visiveis.map((ac) => [ac.id, ac]));
-  const resultado = capitulos.map((cap) => ({ ...cap, acontecimentos: [] as string[] }));
-  const usados = new Set<string>();
+  const resultado = capitulos.map((cap) => ({
+    ...cap,
+    acontecimentos: intocaveis.has(cap.numero) ? [...cap.acontecimentos] : ([] as string[]),
+  }));
+  const usados = new Set<string>(resultado.flatMap((cap) => cap.acontecimentos));
+  const editaveis = capitulos.flatMap((cap, i) => (intocaveis.has(cap.numero) ? [] : [i]));
+  if (editaveis.length === 0) return resultado;
+  /** O capítulo editável mais perto da posição desejada. */
+  const perto = (idx: number) =>
+    editaveis.reduce((melhor, i) => (Math.abs(i - idx) < Math.abs(melhor - idx) ? i : melhor));
 
   // 1. Acontecimentos com capítulo específico sempre caem no capítulo pedido.
   for (const ac of visiveis) {
-    if (typeof ac.momento === 'object') {
-      const idx = Math.min(Math.max(ac.momento.capitulo, 1), total) - 1;
+    if (typeof ac.momento === 'object' && !usados.has(ac.id)) {
+      const idx = perto(Math.min(Math.max(ac.momento.capitulo, 1), total) - 1);
       resultado[idx]?.acontecimentos.push(ac.id);
       usados.add(ac.id);
     }
@@ -165,6 +188,7 @@ export function reconciliarAcontecimentosDoMapa(
 
   // 2. Acontecimentos válidos sugeridos pela IA nos capítulos correspondentes.
   capitulos.forEach((cap, idx) => {
+    if (intocaveis.has(cap.numero)) return;
     for (const id of cap.acontecimentos) {
       if (!porId.has(id) || usados.has(id)) continue;
       resultado[idx]?.acontecimentos.push(id);
@@ -175,12 +199,13 @@ export function reconciliarAcontecimentosDoMapa(
   // 3. Qualquer acontecimento restante vai para começo/meio/fim.
   for (const ac of visiveis) {
     if (usados.has(ac.id)) continue;
-    const idx =
+    const idx = perto(
       ac.momento === 'comeco'
         ? 0
         : ac.momento === 'fim'
           ? total - 1
-          : Math.max(0, Math.ceil(total / 2) - 1);
+          : Math.max(0, Math.ceil(total / 2) - 1),
+    );
     resultado[idx]?.acontecimentos.push(ac.id);
     usados.add(ac.id);
   }
@@ -225,6 +250,30 @@ export async function listarVersoesDoMapa(
   return resumos.sort((a, b) => b.versao - a.versao);
 }
 
+const capituloDaIA = (
+  item: CapituloPlanejadoDaIA,
+  numero: number,
+  tamanho: Tamanho | undefined,
+): CapituloPlanejado => ({
+  numero,
+  tituloProvisorio: item.tituloProvisorio.trim(),
+  objetivo: item.objetivo.trim(),
+  cenasPrincipais: item.cenasPrincipais.map((c) => c.trim()).filter(Boolean),
+  avancoEmocional: item.avancoEmocional.trim(),
+  conflito: item.conflito.trim(),
+  final: { tipo: item.final.tipo, descricao: item.final.descricao.trim() },
+  ...(tamanho ? { tamanho } : {}),
+  acontecimentos: item.acontecimentos,
+  situacao: 'planejado',
+  travado: false,
+});
+
+/** Os capítulos com texto guardado, mesmo que a escrita tenha parado no meio. */
+export async function capitulosComTexto(caminhos: Caminhos, historiaId: string): Promise<number[]> {
+  const capitulos = await listarCapitulos(caminhos, historiaId);
+  return capitulos.filter((cap) => cap.palavras > 0).map((cap) => cap.numero);
+}
+
 /**
  * Salva um novo mapa gerado pela IA. Se já existia um mapa, preserva capítulos travados ou já
  * escritos/revisados na mesma posição e garante que todos os acontecimentos da história estejam
@@ -241,29 +290,23 @@ export async function salvarNovoMapaDaIA(
   const atual = await lerJson(caminhosDoMapa(pasta).json, MapaDeCapitulos);
   const excecoes = historia.serie?.tamanhoPorCapitulo ?? {};
 
+  const comTexto = new Set(await capitulosComTexto(caminhos, historiaId));
+  const intocaveis = new Set<number>();
   const combinados: CapituloPlanejado[] = capitulosDaIA.map((item, indice) => {
     const numero = indice + 1;
     const anterior = atual?.capitulos.find((c) => c.numero === numero);
-    if (anterior && (anterior.travado || anterior.situacao !== 'planejado')) {
+    if (anterior && capituloProtegido(anterior, comTexto)) {
+      intocaveis.add(numero);
       return anterior;
     }
-    const tamanho = anterior?.tamanho ?? excecoes[String(numero)];
-    return {
-      numero,
-      tituloProvisorio: item.tituloProvisorio.trim(),
-      objetivo: item.objetivo.trim(),
-      cenasPrincipais: item.cenasPrincipais.map((c) => c.trim()).filter(Boolean),
-      avancoEmocional: item.avancoEmocional.trim(),
-      conflito: item.conflito.trim(),
-      final: { tipo: item.final.tipo, descricao: item.final.descricao.trim() },
-      ...(tamanho ? { tamanho } : {}),
-      acontecimentos: item.acontecimentos,
-      situacao: 'planejado',
-      travado: false,
-    };
+    return capituloDaIA(item, numero, anterior?.tamanho ?? excecoes[String(numero)]);
   });
 
-  const reconciliados = reconciliarAcontecimentosDoMapa(historia.acontecimentos, combinados);
+  const reconciliados = reconciliarAcontecimentosDoMapa(
+    historia.acontecimentos,
+    combinados,
+    intocaveis,
+  );
   const agora = agoraIso();
   const novo: MapaDeCapitulos = {
     formato: 1,
@@ -707,6 +750,26 @@ export async function dividirCapituloDoMapa(
   return persistir(caminhos, pasta, historiaId, novo, true);
 }
 
+/**
+ * A versão antiga não pode desfazer a escrita: um capítulo com texto fica como está hoje. Se a
+ * versão antiga nem chega até ele, não dá para restaurar.
+ */
+function restaurarPreservando(
+  atuais: readonly CapituloPlanejado[],
+  antigos: readonly CapituloPlanejado[],
+  comTexto: ReadonlySet<number>,
+): CapituloPlanejado[] {
+  const escritos = atuais.filter((cap) => cap.situacao !== 'planejado' || comTexto.has(cap.numero));
+  if (escritos.some((cap) => cap.numero > antigos.length)) {
+    throw new ErroDoMapa(
+      'ESTADO_INVALIDO',
+      'Essa versão tem menos capítulos do que os que já foram escritos.',
+    );
+  }
+  const porNumero = new Map(escritos.map((cap) => [cap.numero, cap]));
+  return renumerar(antigos.map((cap, i) => porNumero.get(i + 1) ?? cap));
+}
+
 /** Restaura uma versão anterior como uma nova versão (`motivo: 'restaurado'`). */
 export async function restaurarVersaoDoMapa(
   caminhos: Caminhos,
@@ -732,7 +795,11 @@ export async function restaurarVersaoDoMapa(
     geradaEm: atual.geradaEm ?? agora,
     alteradaEm: agora,
     motivo: 'restaurado',
-    capitulos: renumerar(antiga.capitulos),
+    capitulos: restaurarPreservando(
+      atual.capitulos,
+      antiga.capitulos,
+      new Set(await capitulosComTexto(caminhos, historiaId)),
+    ),
   };
   return persistir(caminhos, pasta, historiaId, novo, true);
 }
@@ -780,4 +847,103 @@ export async function atualizarTamanhoNoMapa(
   else proximo.tamanho = tamanho;
   const capitulos = atual.capitulos.map((cap, i) => (i === indice ? proximo : cap));
   await gravarJson(arquivo, MapaDeCapitulos, { ...atual, capitulos });
+}
+
+/**
+ * Muda o número de capítulos da série. `numeros` e `daIA` vêm em pares: os capítulos que a IA
+ * replanejou. Quem foi escrito ou travado, inclusive enquanto a IA trabalhava, fica como está.
+ */
+export async function aplicarMudancaDeTotal(
+  caminhos: Caminhos,
+  historiaId: string,
+  total: number,
+  numeros: readonly number[],
+  daIA: readonly CapituloPlanejadoDaIA[],
+): Promise<MapaDeCapitulos> {
+  const pasta = await pastaDa(caminhos, historiaId);
+  const historia = await lerHistoria(caminhos, historiaId);
+  exigirSerie(historia);
+  const atual = await lerJson(caminhosDoMapa(pasta).json, MapaDeCapitulos);
+  if (!atual) throw new ErroDoMapa('NAO_ENCONTRADO', 'Esta série ainda não tem mapa de capítulos.');
+  const comTexto = await capitulosComTexto(caminhos, historiaId);
+  const plano = planoDaMudancaDeTotal(atual.capitulos, total, comTexto);
+  if (total < plano.minimo) {
+    throw new ErroDoMapa(
+      'ESTADO_INVALIDO',
+      `A série não pode ter menos de ${plano.minimo} capítulos: há capítulos escritos ou travados.`,
+    );
+  }
+
+  const doPedido = new Map(numeros.map((numero, i) => [numero, daIA[i]]));
+  const protegidos = new Set(comTexto);
+  const intocaveis = new Set<number>();
+  const combinados = Array.from({ length: total }, (_, i): CapituloPlanejado => {
+    const numero = i + 1;
+    const anterior = atual.capitulos[i];
+    if (anterior && capituloProtegido(anterior, protegidos)) {
+      intocaveis.add(numero);
+      return anterior;
+    }
+    const item = doPedido.get(numero);
+    if (item) return capituloDaIA(item, numero, anterior?.tamanho);
+    if (anterior) return anterior;
+    throw new ErroDoMapa('PEDIDO_INVALIDO', `Faltou planejar o capítulo ${numero}.`);
+  });
+
+  const agora = agoraIso();
+  const novo: MapaDeCapitulos = {
+    formato: 1,
+    versao: atual.versao + 1,
+    geradaEm: atual.geradaEm ?? agora,
+    alteradaEm: agora,
+    motivo: 'total_mudado',
+    capitulos: renumerar(
+      reconciliarAcontecimentosDoMapa(historia.acontecimentos, combinados, intocaveis),
+    ),
+    mudancaDeTotal: {
+      de: atual.capitulos.length,
+      para: total,
+      replanejados: plano.replanejados,
+      novos: plano.novos,
+      removidos: plano.removidos,
+      versaoAnterior: atual.versao,
+    },
+  };
+  return persistir(caminhos, pasta, historiaId, novo, true);
+}
+
+/**
+ * O primeiro mapa de um conto que virou série: o capítulo 1 é o conto já escrito, e os
+ * acontecimentos que ele tinha ficam nele.
+ */
+export async function salvarMapaDoContoTransformado(
+  caminhos: Caminhos,
+  historiaId: string,
+  daIA: readonly CapituloPlanejadoDaIA[],
+  tituloDoCapitulo1: string,
+): Promise<MapaDeCapitulos> {
+  const pasta = await pastaDa(caminhos, historiaId);
+  const historia = await lerHistoria(caminhos, historiaId);
+  exigirSerie(historia);
+  const jaAconteceu = historia.acontecimentos.map((ac) => ac.id);
+  const capitulos = daIA.map((item, i): CapituloPlanejado => {
+    const capitulo = capituloDaIA(item, i + 1, undefined);
+    if (i > 0) return { ...capitulo, acontecimentos: [] };
+    return {
+      ...capitulo,
+      tituloProvisorio: tituloDoCapitulo1.trim() || capitulo.tituloProvisorio,
+      acontecimentos: jaAconteceu,
+      situacao: 'escrito',
+    };
+  });
+  const agora = agoraIso();
+  const mapa: MapaDeCapitulos = {
+    formato: 1,
+    versao: 1,
+    geradaEm: agora,
+    alteradaEm: agora,
+    motivo: 'serie_criada',
+    capitulos,
+  };
+  return persistir(caminhos, pasta, historiaId, mapa, true);
 }

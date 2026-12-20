@@ -24,6 +24,8 @@ export const TarefaDeIA = z.enum([
   'sugerir_numero_de_capitulos',
   'mapa_de_capitulos',
   'replanejar_capitulo',
+  'replanejar_restante',
+  'transformar_em_serie',
   'registrar_continuidade',
   'revisar_capitulo',
 ]);
@@ -41,6 +43,8 @@ export const Receita = z.enum([
   'condensar_biblia',
   'gerar_mapa',
   'replanejar_capitulo',
+  'replanejar_restante',
+  'transformar_em_serie',
   'registrar_continuidade',
   'revisar_capitulo',
 ]);

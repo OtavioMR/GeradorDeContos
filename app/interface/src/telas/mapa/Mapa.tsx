@@ -1,6 +1,7 @@
 import {
   MAX_CAPITULOS_DA_SERIE,
   MIN_CAPITULOS_DA_SERIE,
+  descreverNumeros,
   type CapituloPlanejado,
 } from '@gc/compartilhado';
 import { ArrowLeft, History, RefreshCw } from 'lucide-react';
@@ -26,6 +27,7 @@ import { textos } from '../../textos/pt-BR.ts';
 import { tituloDe } from '../historia/situacao.ts';
 import { CartaoDeCapitulo } from './CartaoDeCapitulo.tsx';
 import { DialogoDividir } from './DialogoDividir.tsx';
+import { DialogoMudarTotal } from './DialogoMudarTotal.tsx';
 import { LinhaDoTempo } from './LinhaDoTempo.tsx';
 import estilos from './Mapa.module.css';
 
@@ -51,6 +53,7 @@ export function Mapa() {
   const [dividindo, setDividindo] = useState<CapituloPlanejado | null>(null);
   const [refazendo, setRefazendo] = useState<CapituloPlanejado | null>(null);
   const [instrucao, setInstrucao] = useState('');
+  const [mudandoTotal, setMudandoTotal] = useState(false);
   const [arrastandoNum, setArrastandoNum] = useState<number | null>(null);
   const [alvoNum, setAlvoNum] = useState<number | null>(null);
 
@@ -90,7 +93,9 @@ export function Mapa() {
   const trabalhoAtivo = (trabalhos ?? []).find(
     (trabalho) =>
       trabalho.historiaId === h.id &&
-      (trabalho.receita === 'gerar_mapa' || trabalho.receita === 'replanejar_capitulo') &&
+      (trabalho.receita === 'gerar_mapa' ||
+        trabalho.receita === 'replanejar_capitulo' ||
+        trabalho.receita === 'replanejar_restante') &&
       (trabalho.estado === 'rodando' ||
         trabalho.estado === 'na_fila' ||
         trabalho.estado === 'aguardando_decisao'),
@@ -213,6 +218,21 @@ export function Mapa() {
       );
   };
 
+  const confirmarTotal = ({ total, instrucao: texto }: { total: number; instrucao: string }) => {
+    if (!mapa) return;
+    void acoes.mudarTotal
+      .mutateAsync({
+        total,
+        versaoEsperada: mapa.versao,
+        modelo: modeloPadrao,
+        ...(texto ? { instrucao: texto } : {}),
+      })
+      .then(() => setMudandoTotal(false))
+      .catch(tratarErroDeEdicao);
+  };
+
+  const mudanca = mapa?.motivo === 'total_mudado' ? mapa.mudancaDeTotal : undefined;
+
   const alocarAcontecimento = (acontecimentoId: string, numeroDoCapitulo: number) => {
     if (!mapa) return;
     const alvo = capitulos.find((c) => c.numero === numeroDoCapitulo);
@@ -277,6 +297,13 @@ export function Mapa() {
                 )}
               </Botao>
             ) : null}
+            <Botao
+              variante="normal"
+              disabled={trabalhoAtivo !== undefined}
+              onClick={() => setMudandoTotal(true)}
+            >
+              {t.mudarTotal}
+            </Botao>
             <Botao variante="normal" onClick={() => setVersoesAberto(true)}>
               <History size={16} strokeWidth={1.5} aria-hidden="true" />
               {t.versoes}
@@ -324,7 +351,13 @@ export function Mapa() {
       {trabalhoAtivo ? (
         <Faixa
           tom="alerta"
-          titulo={trabalhoAtivo.receita === 'replanejar_capitulo' ? t.refazendoCapitulo : t.gerando}
+          titulo={
+            trabalhoAtivo.receita === 'replanejar_capitulo'
+              ? t.refazendoCapitulo
+              : trabalhoAtivo.receita === 'replanejar_restante'
+                ? t.replanejandoRestante
+                : t.gerando
+          }
         >
           <Botao
             variante="normal"
@@ -335,6 +368,27 @@ export function Mapa() {
             }
           >
             {t.cancelar}
+          </Botao>
+        </Faixa>
+      ) : null}
+
+      {mudanca && !trabalhoAtivo ? (
+        <Faixa tom="alerta" titulo={t.totalMudado(mudanca.de, mudanca.para)}>
+          <span>
+            {[
+              mudanca.replanejados.length > 0
+                ? t.totalReplanejados(descreverNumeros(mudanca.replanejados))
+                : '',
+              mudanca.novos.length > 0 ? t.totalNovos(descreverNumeros(mudanca.novos)) : '',
+              mudanca.removidos.length > 0
+                ? t.totalRemovidos(descreverNumeros(mudanca.removidos))
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </span>
+          <Botao variante="normal" onClick={() => restaurar(mudanca.versaoAnterior)}>
+            {t.desfazer}
           </Botao>
         </Faixa>
       ) : null}
@@ -430,6 +484,19 @@ export function Mapa() {
           </ol>
         </>
       )}
+
+      {mudandoTotal && mapa ? (
+        <DialogoMudarTotal
+          capitulos={capitulos}
+          capitulosComTexto={dados.data.capitulosComTexto}
+          modelo={modeloPadrao}
+          disponiveis={disponiveis}
+          aoMudarModelo={setModeloEscolhido}
+          ocupado={acoes.mudarTotal.isPending}
+          aoConfirmar={confirmarTotal}
+          aoFechar={() => setMudandoTotal(false)}
+        />
+      ) : null}
 
       {dividindo ? (
         <DialogoDividir

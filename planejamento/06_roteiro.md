@@ -27,7 +27,7 @@
 | 3.4 | Continuidade | Pronto (19/12/2026) |
 | 3.5 | Painel da história | Pronto (19/12/2026) |
 | 3.6 | Raio-x e revisão automática | Pronto (19/12/2026) |
-| 3.7 | Mudanças de rumo (**v0.3**) | A fazer |
+| 3.7 | Mudanças de rumo (**v0.3**) | Pronto com ressalvas (20/12/2026): falta experimentar as duas tarefas novas com uma IA de verdade |
 | 4.1 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
@@ -317,6 +317,13 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Interface: painel lateral `PainelDeRevisao.tsx` (abas **Raio-x** e **Revisão**, filtros `Abertos`/`Ignorados`/`Aplicados`, seletor de IA, **Revisar com a IA**, **Aplicar**, **Aplicar todos**, **Ignorar**, clique para rolar até a ocorrência); marcações `<mark>` no `Leitor.tsx` (`repeticao`, `vicio`, `nome`, `aviso` e foco); botão **Raio-x e revisão (N)** em `Capitulo.tsx` (mantendo a leitura ativa durante `revisar_capitulo` e com **Desfazer** via `FaixaDeVersaoNova` após `revisao_aplicada`); alternador **Revisão automática** em Configurações › Escrita (`AbaDeEscrita.tsx`).
 - Testes: `app/servidor/src/analise/raioX.test.ts`, `app/servidor/src/rotas/revisao.test.ts`, `app/interface/src/telas/capitulo/PainelDeRevisao.test.tsx`, `app/servidor/src/rotas/capitulos.test.ts` (atualizado para o passo `revisar_capitulo` quando `revisaoAutomatica` está ligada) e `e2e/revisao.spec.ts`.
 - Decisões D92 a D95 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.7):**
+- **Pronto quando:** [x] ir de 10 para 12 capítulos no meio altera só os não escritos (`servidor/src/rotas/rumo.test.ts` compara byte a byte os capítulos escritos e travados; fluxo no Edge `e2e/rumo.spec.ts` com a IA de teste).
+- **Mudar o número de capítulos:** botão no Mapa, com a prévia do que fica, é replanejado, entra e sai; tarefa `replanejar_restante`; aviso do que mudou e **Desfazer**.
+- **Conto vira série:** seção **Continuar como série** na Visão geral de um conto pronto; tarefa `transformar_em_serie` (bíblia de 12 seções + mapa) seguida do registro de continuidade do capítulo 1.
+- Ressalva: as duas tarefas novas não foram chamadas numa IA de verdade (o marco não pede, para poupar cota). Vale conferir no primeiro uso real.
+- Decisões D96 a D98 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
 
 ---
 

@@ -16,6 +16,7 @@ import {
   receitaRefazerSecaoBiblia,
 } from './trabalhos/receitas/biblia.ts';
 import { receitaGerarMapa, receitaReplanejarCapitulo } from './trabalhos/receitas/mapa.ts';
+import { receitaReplanejarRestante, receitaTransformarEmSerie } from './trabalhos/receitas/rumo.ts';
 import { receitaRegistrarContinuidade } from './trabalhos/receitas/continuidade.ts';
 import { receitaRevisarCapitulo } from './trabalhos/receitas/revisao.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
@@ -143,6 +144,12 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
         eventos.emitir(evento, dados),
       ),
       replanejar_capitulo: receitaReplanejarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      replanejar_restante: receitaReplanejarRestante(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      transformar_em_serie: receitaTransformarEmSerie(opcoes.caminhos, (evento, dados) =>
         eventos.emitir(evento, dados),
       ),
       registrar_continuidade: receitaRegistrarContinuidade(opcoes.caminhos, (evento, dados) =>
