@@ -12,6 +12,7 @@ import { Faixa } from '../../componentes/Faixa.tsx';
 import { Menu } from '../../componentes/Menu.tsx';
 import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
 import { useCapitulo } from '../../dados/capitulos.ts';
+import { useBiblia } from '../../dados/biblia.ts';
 import { useTrabalhos } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
 import { useAcoesDePersonagem, useElenco, usePersonagens } from '../../dados/personagens.ts';
@@ -95,6 +96,7 @@ export function VisaoGeral() {
   const { id } = useParams();
   const navegar = useNavigate();
   const { data: historia, isError } = useHistoria(id);
+  const bibliaDados = useBiblia(id);
   const capitulo = useCapitulo(id, 1);
   const { data: trabalhos } = useTrabalhos();
   const [menu, setMenu] = useState(false);
@@ -159,6 +161,22 @@ export function VisaoGeral() {
             </Link>
           ) : null}
         </div>
+      </section>
+
+      <section className={estilos.secao}>
+        <h2>{t.biblia}</h2>
+        <p className={estilos.legenda}>
+          {!bibliaDados.data?.biblia
+            ? t.bibliaVazia
+            : bibliaDados.data.mudouDesdeAprovacao && bibliaDados.data.versaoAprovada !== null
+              ? t.bibliaMudou(bibliaDados.data.biblia.versao, bibliaDados.data.versaoAprovada)
+              : bibliaDados.data.versaoAprovada !== null
+                ? t.bibliaAprovada(bibliaDados.data.versaoAprovada)
+                : t.bibliaNaoAprovada(bibliaDados.data.biblia.versao)}
+        </p>
+        <Link className={estilos.ligacao} to={`/historia/${historia.id}/biblia`}>
+          {t.bibliaAbrir}
+        </Link>
       </section>
 
       <Elenco historia={historia} />

@@ -280,3 +280,15 @@ Pelo servidor de desenvolvimento (`npm run dev`, dados de teste, guia carregado)
 
 **Para acompanhar:** decidir as 21 perguntas de uma vez leva uns 40 segundos no Sonnet com esforço alto (cinco vezes o "cerca de 10 segundos" da tela). Se incomodar, passar o `decidir_por_mim` do Resumo para o Haiku ou baixar o esforço só nessa tarefa.
 
+## Marco 2.4: bíblia com o Claude de verdade (19/12/2026)
+
+Pelo servidor real usando `.dados-dev/`, na história `jrcrrzo4` planejada no marco 2.3 (com guia carregado e ficha da Sabina no elenco). Também valida o item 8 de `04_ia.md` §16 (esquema grande no `--json-schema`).
+
+| Chamada | IA | Tempo | Resultado |
+|---|---|---|---|
+| `gerar_biblia` (5 seções do conto) | Claude Sonnet | 52,4 s | Concluído na primeira tentativa: `identidade(4)`, `premissa(4)`, `personagens(4)`, `dinamica(4)`, `estilo(3)`. O esquema estruturado com chaves fixas por seção passou no `--json-schema` |
+| `refazer_secao_biblia` (seção `dinamica`, com 1 item travado `p8j1o5s4` e instrução "Deixe o ciúme mais contido e silencioso.") | Claude Sonnet | 16,1 s | Concluído: o item travado permaneceu idêntico (`travado: true`, mesmo texto e id), e a seção terminou com 4 itens |
+| `condensar_biblia` (disparado ao aprovar a versão 2) | Claude Haiku | 11,1 s | Concluído: versão aprovada `2`, `resumoParaPedidos` com 5.517 caracteres |
+
+O arquivo `.dados-dev/historias/conto-novo--jrcrrzo4/biblia.md` foi gerado com 9.209 caracteres, com cabeçalho de versão/aprovação e seções em Markdown legível fora do app.
+

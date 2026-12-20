@@ -10,12 +10,18 @@ import { RegistroDeIAs } from './ia/registro.ts';
 import type { OpcoesDoFalso } from './ia/falso.ts';
 import type { ProvedorDeIA } from './ia/provedor.ts';
 import { FilaDeTrabalhos } from './trabalhos/fila.ts';
+import {
+  receitaCondensarBiblia,
+  receitaGerarBiblia,
+  receitaRefazerSecaoBiblia,
+} from './trabalhos/receitas/biblia.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
 import { receitaMudarAlgo } from './trabalhos/receitas/mudarAlgo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
 import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutomatico.ts';
 import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
+import { rotasDeBiblia } from './rotas/biblia.ts';
 import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
@@ -109,6 +115,15 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
       refazer_capitulo: receitaGerarCapitulo(opcoes.caminhos),
       mudar_algo: receitaMudarAlgo(opcoes.caminhos),
       ajuste_rapido: receitaMudarAlgo(opcoes.caminhos),
+      gerar_biblia: receitaGerarBiblia(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      refazer_secao_biblia: receitaRefazerSecaoBiblia(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      condensar_biblia: receitaCondensarBiblia(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
     },
     emitir: (evento, dados) => eventos.emitir(evento, dados),
     log: {
@@ -157,6 +172,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeGosto(app, contexto);
   rotasDeDados(app, contexto, opcoes.abrirPasta);
   rotasDeHistorias(app, contexto);
+  rotasDeBiblia(app, contexto);
   rotasDePersonagens(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeCapitulos(app, contexto);

@@ -5,12 +5,14 @@ import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
+import { Biblia, IdDaSecaoDaBiblia, ResumoDeVersaoDaBiblia } from './esquemas/biblia.ts';
 import {
   Acontecimento,
   Historia,
   PassoDoNovoConto,
   RitmoDoPlanejamento,
 } from './esquemas/historia.ts';
+import { Origem } from './esquemas/comuns.ts';
 import {
   ExemploDeFala,
   JeitoDeCriar,
@@ -400,3 +402,59 @@ export type PedidoDeElenco = z.infer<typeof PedidoDeElenco>;
 
 /** `GET /api/historias/:id/elenco`: as cópias dos personagens desta história. */
 export const RespostaDeElenco = z.array(Personagem);
+
+/** `GET /api/historias/:id/biblia` */
+export const RespostaDaBiblia = z.object({
+  biblia: Biblia.nullable(),
+  versaoAprovada: z.number().int().positive().nullable(),
+  mudouDesdeAprovacao: z.boolean(),
+  trabalhoId: Id.nullable(),
+  versoes: z.array(ResumoDeVersaoDaBiblia),
+});
+export type RespostaDaBiblia = z.infer<typeof RespostaDaBiblia>;
+
+/** `PUT /api/historias/:id/biblia`: `versaoEsperada` detecta edição em outra janela (`409`). */
+export const PedidoParaGravarBiblia = z.object({
+  biblia: Biblia,
+  versaoEsperada: z.number().int().positive(),
+});
+export type PedidoParaGravarBiblia = z.infer<typeof PedidoParaGravarBiblia>;
+
+/** `PATCH /api/historias/:id/biblia/itens/:item` */
+export const MudancaDeItemDaBiblia = z
+  .object({
+    texto: z.string().max(10_000),
+    origem: Origem,
+    travado: z.boolean(),
+    versaoEsperada: z.number().int().positive(),
+  })
+  .partial();
+export type MudancaDeItemDaBiblia = z.infer<typeof MudancaDeItemDaBiblia>;
+
+/** `POST /api/historias/:id/biblia/itens` */
+export const PedidoDeNovoItemDaBiblia = z.object({
+  secaoId: IdDaSecaoDaBiblia,
+  texto: z.string().max(10_000).default(''),
+  origem: Origem.default('eu'),
+});
+export type PedidoDeNovoItemDaBiblia = z.infer<typeof PedidoDeNovoItemDaBiblia>;
+
+/** `POST /api/historias/:id/biblia/gerar` */
+export const PedidoDeGerarBiblia = z.object({
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeGerarBiblia = z.infer<typeof PedidoDeGerarBiblia>;
+
+/** `POST /api/historias/:id/biblia/secoes/:secao/refazer` */
+export const PedidoDeRefazerSecaoDaBiblia = z.object({
+  instrucao: z.string().trim().max(2000).optional(),
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeRefazerSecaoDaBiblia = z.infer<typeof PedidoDeRefazerSecaoDaBiblia>;
+
+/** `POST /api/historias/:id/biblia/aprovar` */
+export const RespostaDeAprovarBiblia = z.object({
+  biblia: Biblia,
+  trabalhoId: Id.nullable(),
+});
+export type RespostaDeAprovarBiblia = z.infer<typeof RespostaDeAprovarBiblia>;

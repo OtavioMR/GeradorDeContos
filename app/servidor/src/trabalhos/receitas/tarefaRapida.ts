@@ -5,6 +5,7 @@ import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { nomesDaGaleria, personagemDaTarefa } from '../../dominio/personagens.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
+import { camadaDaBiblia } from '../../pedidos/biblia.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { formatarFicha } from '../../pedidos/personagem.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
@@ -59,6 +60,7 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
           ? daHistoria
           : undefined;
 
+      const camadaBiblia = historia ? await camadaDaBiblia(caminhos, historia) : undefined;
       const retomando = !info.estruturada && parcial.trim() !== '';
       const pedido = await montarPedido({
         tarefa: retomando ? 'continuar' : tarefa,
@@ -66,6 +68,7 @@ export function receitaTarefaRapida(caminhos: Caminhos): DefinicaoDeReceita {
         regras,
         dados,
         ...(camadaHistoria ? { historia: camadaHistoria } : {}),
+        ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
         ...(retomando ? { textoJaEscrito: ultimaFraseCompleta(parcial) } : {}),
       });
       const palavras = typeof dados.palavras === 'number' ? dados.palavras : undefined;

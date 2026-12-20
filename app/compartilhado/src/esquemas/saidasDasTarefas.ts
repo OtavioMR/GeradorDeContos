@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { opcoesValidas, temOpcoesFechadas, type CampoBase } from '../campos.ts';
 import { CAMPOS_DA_FICHA } from '../ficha.ts';
 import { TipoDeFinal } from './capitulo.ts';
-import type { Escolha } from './comuns.ts';
+import { Origem, type Escolha } from './comuns.ts';
+import type { IdDaSecaoDaBiblia } from './biblia.ts';
 import { MomentoDoConto } from './historia.ts';
 
 /**
@@ -196,3 +197,36 @@ export const AcontecimentosSugeridos = z.object({
   acontecimentos: z.array(AcontecimentoSugerido).length(3),
 });
 export type AcontecimentosSugeridos = z.infer<typeof AcontecimentosSugeridos>;
+
+/** Um item de bíblia devolvido pela IA. */
+export const ItemDaBibliaDaIA = z.object({
+  texto: Texto.describe('Um a três parágrafos curtos em Markdown simples'),
+  origem: Origem.describe(
+    'eu se veio do leitor, ia se a IA desenvolveu, aberto se ficou em aberto',
+  ),
+});
+export type ItemDaBibliaDaIA = z.infer<typeof ItemDaBibliaDaIA>;
+
+/**
+ * `gerar_biblia`: bíblia estruturada com chaves fixas por seção (compatível com `--json-schema`
+ * e com o provedor falso). Sem `minLength` grande para o provedor falso passar.
+ */
+export function esquemaDaBiblia(secoes: readonly IdDaSecaoDaBiblia[]) {
+  const forma: Record<string, z.ZodType> = {};
+  for (const secao of secoes) {
+    forma[secao] = z.array(ItemDaBibliaDaIA).min(1);
+  }
+  return z.object({ secoes: z.object(forma) });
+}
+
+/** `refazer_secao_biblia`: novos itens não travados para uma seção. */
+export const SecaoDaBibliaDaIA = z.object({
+  itens: z.array(ItemDaBibliaDaIA).min(1),
+});
+export type SecaoDaBibliaDaIA = z.infer<typeof SecaoDaBibliaDaIA>;
+
+/** `condensar_biblia`: versão curta da bíblia aprovada para pedidos que passem do teto. */
+export const BibliaCondensada = z.object({
+  resumo: Texto.describe('Versão condensada da bíblia em Markdown, mantendo os fatos essenciais'),
+});
+export type BibliaCondensada = z.infer<typeof BibliaCondensada>;

@@ -18,6 +18,9 @@ export const TarefaDeIA = z.enum([
   'testar_voz',
   'resumir_personagem',
   'sugerir_acontecimentos',
+  'gerar_biblia',
+  'refazer_secao_biblia',
+  'condensar_biblia',
 ]);
 export type TarefaDeIA = z.infer<typeof TarefaDeIA>;
 
@@ -28,6 +31,9 @@ export const Receita = z.enum([
   'mudar_algo',
   'ajuste_rapido',
   'tarefa_rapida',
+  'gerar_biblia',
+  'refazer_secao_biblia',
+  'condensar_biblia',
 ]);
 export type Receita = z.infer<typeof Receita>;
 

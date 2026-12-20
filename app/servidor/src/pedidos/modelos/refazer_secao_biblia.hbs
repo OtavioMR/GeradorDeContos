@@ -1,0 +1,16 @@
+<tarefa>
+Refaça apenas a seção "{{tituloDaSecao}}" ({{secaoId}}) da bíblia desta história, mantendo coerência com <historia> e com o restante da bíblia em <biblia>.
+
+{{#if travados.length}}
+Os itens abaixo estão TRAVADOS e o app vai preservá-los exatamente como estão. NÃO os repita, NÃO os contradiga e gere apenas os novos itens complementares/substitutos para os itens não travados:
+{{#each travados}}
+- {{this}}
+{{/each}}
+{{/if}}
+
+{{#if instrucao}}
+Pedido do leitor para esta seção: "{{instrucao}}"
+{{/if}}
+
+Escreva de 1 a 4 itens curtos e concretos (1 a 3 parágrafos curtos em Markdown simples cada), marcando a origem ("eu", "ia" ou "aberto"). Não inclua itens que apenas repitam os itens travados.
+</tarefa>

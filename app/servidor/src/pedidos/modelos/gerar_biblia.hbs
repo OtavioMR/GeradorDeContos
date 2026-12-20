@@ -1,0 +1,16 @@
+<tarefa>
+Crie a bíblia desta história com base em <historia> e no guia de preferências.
+
+Preencha exatamente estas seções no formato pedido:
+{{#each secoes}}
+- {{this.id}} ({{this.titulo}}): {{this.descricao}}
+{{/each}}
+
+Para cada seção, escreva de 1 a 4 itens curtos e concretos (cada item com 1 a 3 parágrafos curtos em Markdown simples, sem repetir o título da seção).
+Marque a origem de cada item corretamente:
+- "eu" quando o conteúdo vier diretamente da premissa, do elenco, dos acontecimentos ou de escolhas definidas pelo leitor;
+- "ia" quando você desenvolveu ou decidiu aquele detalhe;
+- "aberto" quando o ponto ficou explicitamente em aberto.
+
+Não contradiga nada que esteja marcado como definido pelo leitor. Se um personagem for inspirado no leitor, use somente as características fornecidas.
+</tarefa>

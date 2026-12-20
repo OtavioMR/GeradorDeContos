@@ -19,7 +19,7 @@
 | 2.1 | Galeria e ficha de personagens | Pronto (19/12/2026) |
 | 2.2 | Voz dos personagens | Pronto (19/12/2026) |
 | 2.3 | Planejamento completo por rodadas | Pronto (19/12/2026) |
-| 2.4 | Bíblia | A fazer |
+| 2.4 | Bíblia | Pronto (19/12/2026) |
 | 2.5 | Mini bíblia no conto (**v0.2**) | A fazer |
 | 3.1 | Nova série | A fazer |
 | 3.2 | Mapa de capítulos | A fazer |
@@ -246,6 +246,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Ficam para depois: a **Mini bíblia** depois do Resumo (2.4 e 2.5); o modo surpresa (4.4); o momento por capítulo (séries, 3.x); agrupar o Resumo por rodada, que ficou uma lista longa com 20 e tantas respostas da IA.
 - Pendência à mão: a checagem de design da seção 14 de 05_interface (zoom de 200%, "reduzir movimento", só teclado, Narrador) nos passos novos. Telas vistas no app nos dois temas.
 - Decisões D67 a D70 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta.
+
+**Como ficou (marco 2.4):**
+- **Pronto quando:** [x] refazer uma seção preserva os itens travados (garantido no código por `aplicarSecaoRefeita`, testado no servidor, no fluxo `e2e/biblia.spec.ts` e com o Claude Sonnet em `jrcrrzo4`); [x] a escrita usa a versão aprovada (`lerBibliaAprovada` + `camadaDaBiblia` na camada 5 `<biblia>` de `gerarCapitulo.ts`, `mudarAlgo.ts` e `tarefaRapida.ts`, testado em `pedidos/biblia.test.ts`); [x] o `biblia.md` abre fora do app (gerado em toda gravação com Markdown limpo, conferido nos testes, no E2E e em `.dados-dev/historias/conto-novo--jrcrrzo4/biblia.md`).
+- Dados: `app/compartilhado/src/esquemas/biblia.ts` (`Biblia`, `SecaoDaBiblia`, `ItemDaBiblia`, `IDS_SECOES_DA_BIBLIA`, `IDS_SECOES_DO_CONTO`); `biblia.json`, `biblia.md` e `biblia.versoes/vNNN.json` em `app/servidor/src/dominio/biblia.ts`. No conto entram as 5 seções curtas; o esquema já aceita as 12 da série (D73).
+- IA: tarefas `gerar_biblia`, `refazer_secao_biblia` e `condensar_biblia` com receitas próprias (`trabalhos/receitas/biblia.ts`) e modelos em `pedidos/modelos/`. Aprovar dispara `condensar_biblia` em segundo plano na faixa rápida (D71). Edição manual usa versionamento de sessão e travar/destravar não invalida a aprovação (D72).
+- Rotas: `app/servidor/src/rotas/biblia.ts` (`GET/PUT /api/historias/:id/biblia`, `POST/PATCH/DELETE .../itens`, `POST .../aprovar`, `POST .../gerar`, `POST .../secoes/:secao/refazer`, `GET .../versoes`, `GET .../versoes/:v`, `POST .../versoes/:v/restaurar`).
+- Interface: tela `/historia/:id/biblia` (`telas/biblia/Biblia.tsx` e `Biblia.module.css`) com estado vazio, geração/refação em andamento, índice das seções, edição com salvamento automático e `409`, `MarcaDeOrigem`, **Travar/Destravar**, **Adicionar/Remover** (com Desfazer), **Refazer seção** com instrução, faixa de aviso quando muda após aprovação e diálogo **Versões** com **Usar esta versão**. Seção **Bíblia** na Visão geral da história (`VisaoGeral.tsx`).
+- Decisões D71 a D73 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta (conforme autorização do usuário).
 
 ---
 
