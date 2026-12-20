@@ -756,3 +756,20 @@ export const PedidoParaTransformarEmSerie = z.object({
   instrucao: z.string().max(2000).optional(),
 });
 export type PedidoParaTransformarEmSerie = z.infer<typeof PedidoParaTransformarEmSerie>;
+
+/** Os formatos de `POST /api/exportar`. */
+export const FORMATOS_DE_EXPORTACAO = ['docx', 'pdf', 'epub', 'md', 'txt'] as const;
+export const FormatoDeExportacao = z.enum(FORMATOS_DE_EXPORTACAO);
+export type FormatoDeExportacao = z.infer<typeof FormatoDeExportacao>;
+
+/**
+ * `POST /api/exportar`: devolve o arquivo (não JSON). Sem `capitulos`, vão todos os que têm texto.
+ * `biblia` junta a bíblia ao fim do arquivo; sozinha (com `capitulos: []`), exporta só a bíblia.
+ */
+export const PedidoDeExportar = z.object({
+  historiaId: Id,
+  capitulos: z.array(z.number().int().positive()).max(2000).optional(),
+  biblia: z.boolean().optional(),
+  formato: FormatoDeExportacao,
+});
+export type PedidoDeExportar = z.infer<typeof PedidoDeExportar>;

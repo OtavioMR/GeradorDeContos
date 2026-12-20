@@ -67,3 +67,38 @@ export async function chamar<T>(caminho: string, opcoes: OpcoesDoPedido<T> = {})
   }
   return conferido.data;
 }
+
+/** Faz um pedido `POST` que devolve um arquivo (a exportação) e entrega os bytes com o nome sugerido. */
+export async function baixar(
+  caminho: string,
+  corpo: unknown,
+): Promise<{ arquivo: Blob; nome: string | undefined }> {
+  let resposta: Response;
+  try {
+    resposta = await fetch(caminho, {
+      method: 'POST',
+      headers: { [CABECALHO_DA_CHAVE]: lerChave(), 'content-type': 'application/json' },
+      body: JSON.stringify(corpo),
+    });
+  } catch {
+    throw new ErroDeApi(0, 'SEM_CONEXAO', textos.erros.semConexao);
+  }
+  if (!resposta.ok) {
+    const erro = ErroDaApi.safeParse(await resposta.json().catch(() => undefined));
+    if (erro.success) {
+      const { codigo, mensagem, acoes } = erro.data.erro;
+      throw new ErroDeApi(resposta.status, codigo, mensagem, acoes);
+    }
+    throw new ErroDeApi(resposta.status, 'ERRO_DESCONHECIDO', textos.erros.generico);
+  }
+  const sugerido = /filename\*=UTF-8''([^;]+)/i.exec(
+    resposta.headers.get('content-disposition') ?? '',
+  );
+  let nome: string | undefined;
+  try {
+    nome = sugerido?.[1] ? decodeURIComponent(sugerido[1]) : undefined;
+  } catch {
+    nome = undefined;
+  }
+  return { arquivo: await resposta.blob(), nome };
+}

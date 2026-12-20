@@ -689,6 +689,7 @@ Abas: **Relações** (um pequeno gráfico por par de personagens, com proximidad
 - **Modo surpresa:** acontecimentos ocultos aparecem na bíblia como "Uma surpresa planejada para o capítulo 9", sem o conteúdo.
 - **Como ficou no marco 4.4:** no passo Acontecimentos, a seção **Modo surpresa** tem **Planejar surpresas** (ou **Planejar mais**), a lista "Uma surpresa planejada para o capítulo N" (num conto, "para o começo/meio/fim do conto") com **Tirar**, e nada do conteúdo. O Resumo só conta quantas são. Na bíblia, a seção **Surpresas** mostra o mesmo até o capítulo ser escrito; depois mostra o que era, com "Revelada no capítulo N".
 - **Exportar:** diálogo com o que exportar (história inteira, capítulos, bíblia) e o formato (texto, Markdown, documento do Word, PDF, e-book).
+- **Como ficou no marco 4.5:** o diálogo tem **O que exportar** (a história inteira ou o conto; **Alguns capítulos**, com a lista para marcar; **Só a bíblia**; e o alternador "Incluir a bíblia no fim do arquivo"), **Formato** (Word, PDF, e-book, Markdown, texto, com uma frase sobre cada um) e **Exportar** / **Cancelar**. Enquanto gera, o botão diz "Gerando o arquivo…"; ao terminar, o diálogo fecha e um aviso diz o nome do arquivo (na pasta de downloads). Abre pelo menu `⋯` da história (**Exportar…**) e pelo botão **Exportar** do fim do capítulo (**Word, PDF, e-book…**, com aquele capítulo já marcado).
 
 ---
 

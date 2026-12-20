@@ -30,6 +30,8 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 
 **20/12/2026: marco 4.2 (Ajustes num trecho) pronto.** Ao selecionar um trecho do capítulo, uma barrinha oferece **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom** e **Mudar esta fala**; o resultado entra como versão nova, com **Desfazer**.
 
+**20/12/2026: marco 4.5 (Exportação completa) pronto.** O botão **Exportar…** (menu da história e fim do capítulo) abre um diálogo: escolha o que sair (a história toda, alguns capítulos ou só a bíblia) e o formato (Word, PDF, e-book, Markdown ou texto). Os arquivos usam as fontes do app. Ressalva: falta abrir o .docx e o .epub no Word e num leitor de e-book de verdade.
+
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.
 
 ## Documentos

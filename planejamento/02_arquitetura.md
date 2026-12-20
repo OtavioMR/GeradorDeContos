@@ -240,7 +240,7 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Trabalhos | `GET /api/trabalhos`, `GET /api/trabalhos/:id`, `GET /api/trabalhos/:id/eventos` (SSE), `POST .../pausar`, `.../continuar`, `.../cancelar`, `.../decidir` | 1 |
 | IAs | `GET /api/ia` (programas, modelos, cota), `POST /api/ia/testar`, `POST /api/ia/cota/atualizar` | 1 |
 | Análise e revisão | `GET .../capitulos/:n/raio-x`, `POST .../capitulos/:n/revisar`, `POST .../capitulos/:n/revisao/aplicar`, `POST .../capitulos/:n/revisao/:avisoId/ignorar` | 3 |
-| Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, formato }` (md e txt são feitos na própria janela, D49) | 4 (docx, pdf, epub) |
+| Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, biblia?, formato }` (`docx`, `pdf`, `epub`, `md`, `txt`); devolve o arquivo, sem gravar nada (D113 a D115). Os botões rápidos de `.md` e `.txt` de um capítulo continuam na janela (D49) | 4 (feito no 4.5) |
 | Dados e lixeira | `GET /api/dados` (pasta, cópias, lixeira), `POST /api/dados/copias`, `POST /api/dados/abrir`, `POST /api/lixeira/:id/restaurar`, `DELETE /api/lixeira` (esvaziar) | 1 |
 | Restaurar cópia | `POST /api/backups/:nome/restaurar` | 4 |
 | Personagens | `GET/POST /api/personagens`, `GET/PATCH/DELETE /api/personagens/:id` (DELETE = para a lixeira), `GET/POST /api/historias/:id/elenco`, `GET/PATCH/DELETE /api/historias/:id/elenco/:personagemId` (a cópia de uma história; DELETE = tirar da história, para a lixeira) | 2 |

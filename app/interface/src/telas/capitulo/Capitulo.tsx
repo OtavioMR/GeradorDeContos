@@ -693,6 +693,7 @@ function Corpo({
             <AcoesDaLeitura
               key={info.versaoAtual}
               historiaId={historia.id}
+              tipoDaHistoria={historia.tipo}
               numero={numero}
               titulo={titulo}
               texto={dados.texto}

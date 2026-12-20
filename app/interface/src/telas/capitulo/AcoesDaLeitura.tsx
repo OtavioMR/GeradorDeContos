@@ -1,4 +1,4 @@
-import { IDS_DOS_AJUSTES, type CapituloInfo } from '@gc/compartilhado';
+import { IDS_DOS_AJUSTES, type CapituloInfo, type Historia } from '@gc/compartilhado';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
@@ -7,6 +7,7 @@ import { useAvisos } from '../../componentes/Aviso.tsx';
 import { useAcoesDoCapitulo } from '../../dados/capitulos.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import { exportar, textoSimples } from '../../utilidades/exportar.ts';
+import { DialogoDeExportar } from '../historia/DialogoDeExportar.tsx';
 import estilos from './Capitulo.module.css';
 
 const t = textos.ajustes;
@@ -14,6 +15,7 @@ const t = textos.ajustes;
 /** O que vem ao fim do capítulo: próximo capítulo (séries), refazer, copiar, exportar, mudar algo, ajustes e avaliação. */
 export function AcoesDaLeitura({
   historiaId,
+  tipoDaHistoria,
   numero,
   titulo,
   texto,
@@ -21,6 +23,7 @@ export function AcoesDaLeitura({
   proximoCapitulo,
 }: {
   historiaId: string;
+  tipoDaHistoria: Historia['tipo'];
   numero: number;
   titulo: string;
   texto: string;
@@ -30,6 +33,7 @@ export function AcoesDaLeitura({
   const navegar = useNavigate();
   const acoes = useAcoesDoCapitulo(historiaId, numero);
   const avisar = useAvisos();
+  const [maisFormatos, setMaisFormatos] = useState(false);
   const [pedido, setPedido] = useState('');
   const [painel, setPainel] = useState<'refazer' | 'exportar' | undefined>(undefined);
   const [instrucao, setInstrucao] = useState('');
@@ -82,7 +86,16 @@ export function AcoesDaLeitura({
         <div className={estilos.linhaDeAcoes}>
           <Botao onClick={() => exportar(titulo, texto, 'md')}>{t.markdown}</Botao>
           <Botao onClick={() => exportar(titulo, texto, 'txt')}>{t.textoSimples}</Botao>
+          <Botao onClick={() => setMaisFormatos(true)}>{t.maisFormatos}</Botao>
         </div>
+      ) : null}
+
+      {maisFormatos ? (
+        <DialogoDeExportar
+          historia={{ id: historiaId, tipo: tipoDaHistoria }}
+          capitulo={numero}
+          aoFechar={() => setMaisFormatos(false)}
+        />
       ) : null}
 
       {painel === 'refazer' ? (

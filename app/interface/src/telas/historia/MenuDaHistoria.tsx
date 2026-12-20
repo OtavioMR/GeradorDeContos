@@ -1,4 +1,4 @@
-import { CORES_DE_CAPA, RespostaDeCapitulo, type Historia } from '@gc/compartilhado';
+import { CORES_DE_CAPA, type Historia } from '@gc/compartilhado';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
@@ -6,10 +6,9 @@ import { Botao } from '../../componentes/Botao.tsx';
 import { CampoDeTexto } from '../../componentes/CampoDeTexto.tsx';
 import { Dialogo } from '../../componentes/Dialogo.tsx';
 import { Menu } from '../../componentes/Menu.tsx';
-import { chamar } from '../../dados/cliente.ts';
 import { useAcoesDaHistoria } from '../../dados/historias.ts';
 import { textos } from '../../textos/pt-BR.ts';
-import { exportar } from '../../utilidades/exportar.ts';
+import { DialogoDeExportar } from './DialogoDeExportar.tsx';
 import { tituloDe } from './situacao.ts';
 import estilos from './Historia.module.css';
 
@@ -33,20 +32,10 @@ export function MenuDaHistoria({
   const acoes = useAcoesDaHistoria();
   const avisar = useAvisos();
   const navegar = useNavigate();
-  const [dialogo, setDialogo] = useState<'renomear' | 'cor' | undefined>();
+  const [dialogo, setDialogo] = useState<'renomear' | 'cor' | 'exportar' | undefined>();
   const [titulo, setTitulo] = useState('');
   const { id } = historia;
   const falhou = () => avisar({ texto: t.erro });
-
-  const exportarComo = (formato: 'md' | 'txt') => {
-    void chamar(`/api/historias/${id}/capitulos/1`, { esquema: RespostaDeCapitulo }).then(
-      ({ capitulo, texto }) => {
-        if (!texto.trim()) return avisar({ texto: t.semTexto });
-        exportar(capitulo?.titulo || tituloDe(historia), texto, formato);
-      },
-      falhou,
-    );
-  };
 
   // `mutateAsync`: o aviso precisa aparecer mesmo que a capa já tenha saído da estante.
   const paraALixeira = () => {
@@ -114,8 +103,7 @@ export function MenuDaHistoria({
           },
           { rotulo: t.cor, aoEscolher: () => setDialogo('cor') },
           { rotulo: t.duplicar, aoEscolher: duplicar },
-          { rotulo: t.exportarMd, aoEscolher: () => exportarComo('md') },
-          { rotulo: t.exportarTxt, aoEscolher: () => exportarComo('txt') },
+          { rotulo: t.exportar, aoEscolher: () => setDialogo('exportar') },
           { rotulo: historia.arquivada ? t.desarquivar : t.arquivar, aoEscolher: arquivar },
           { rotulo: t.lixeira, aoEscolher: paraALixeira },
         ]}
@@ -138,6 +126,10 @@ export function MenuDaHistoria({
             </div>
           </form>
         </Dialogo>
+      ) : null}
+
+      {dialogo === 'exportar' ? (
+        <DialogoDeExportar historia={historia} aoFechar={() => setDialogo(undefined)} />
       ) : null}
 
       {dialogo === 'cor' ? (

@@ -15,12 +15,20 @@ export function nomeDoArquivo(titulo: string, formato: 'md' | 'txt'): string {
   return `${limpo || 'conto'}.${formato}`;
 }
 
-export function exportar(titulo: string, corpo: string, formato: 'md' | 'txt'): void {
-  const conteudo = formato === 'md' ? textoMarkdown(titulo, corpo) : textoSimples(titulo, corpo);
-  const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/plain;charset=utf-8' }));
+/** Entrega um arquivo ao navegador, que o guarda na pasta de downloads. */
+export function baixarArquivo(arquivo: Blob, nome: string): void {
+  const url = URL.createObjectURL(arquivo);
   const link = document.createElement('a');
   link.href = url;
-  link.download = nomeDoArquivo(titulo, formato);
+  link.download = nome;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export function exportar(titulo: string, corpo: string, formato: 'md' | 'txt'): void {
+  const conteudo = formato === 'md' ? textoMarkdown(titulo, corpo) : textoSimples(titulo, corpo);
+  baixarArquivo(
+    new Blob([conteudo], { type: 'text/plain;charset=utf-8' }),
+    nomeDoArquivo(titulo, formato),
+  );
 }

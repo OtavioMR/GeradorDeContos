@@ -7,10 +7,13 @@ export interface EntradaDoZip {
   nome: string;
   conteudo: Buffer;
   modificadoEm: Date;
+  /** Guardar sem comprimir (o `mimetype` de um e-book precisa ser assim). */
+  guardar?: boolean;
 }
 
 const UTF8 = 0x0800;
 const DEFLATE = 8;
+const GUARDADO = 0;
 const VERSAO = 20;
 
 function dataDoDos(data: Date): { hora: number; dia: number } {
@@ -28,14 +31,14 @@ export function montarZip(entradas: EntradaDoZip[]): Buffer {
 
   for (const entrada of entradas) {
     const nome = Buffer.from(entrada.nome, 'utf8');
-    const comprimido = deflateRawSync(entrada.conteudo);
+    const comprimido = entrada.guardar ? entrada.conteudo : deflateRawSync(entrada.conteudo);
     const { hora, dia } = dataDoDos(entrada.modificadoEm);
 
     // Os campos comuns aos dois cabeçalhos, a partir de "versão necessária".
     const comum = Buffer.alloc(26);
     comum.writeUInt16LE(VERSAO, 0);
     comum.writeUInt16LE(UTF8, 2);
-    comum.writeUInt16LE(DEFLATE, 4);
+    comum.writeUInt16LE(entrada.guardar ? GUARDADO : DEFLATE, 4);
     comum.writeUInt16LE(hora, 6);
     comum.writeUInt16LE(dia, 8);
     comum.writeUInt32LE(crc32(entrada.conteudo), 10);

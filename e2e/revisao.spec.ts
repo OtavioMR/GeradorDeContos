@@ -24,9 +24,10 @@ test('Raio-x acha as repetições do capítulo gigante e painel de revisão func
   });
 
   // Escreve o capítulo 1 com a IA de teste
-  await api.criar<{ trabalhoId: string }>(`/api/historias/${historia.id}/capitulos/1/escrever`, {
-    modelo: 'falso',
-  });
+  const { trabalhoId } = await api.criar<{ trabalhoId: string }>(
+    `/api/historias/${historia.id}/capitulos/1/escrever`,
+    { modelo: 'falso' },
+  );
 
   // Aguarda o capítulo ficar pronto antes de substituir pelo capítulo gigante real
   await expect
@@ -40,6 +41,15 @@ test('Raio-x acha as repetições do capítulo gigante e painel de revisão func
       { timeout: 20_000 },
     )
     .toBe('pronto');
+  // O capítulo fica "pronto" antes de o trabalho acabar; só então o texto deixa de mudar.
+  await expect
+    .poll(
+      async () =>
+        (await api.get<{ trabalho: { estado: string } }>(`/api/trabalhos/${trabalhoId}`)).trabalho
+          .estado,
+      { timeout: 20_000 },
+    )
+    .toBe('concluido');
 
   const capAtual = await api.get<{ texto: string }>(`/api/historias/${historia.id}/capitulos/1`);
   const gigante = await fs.readFile(

@@ -57,6 +57,7 @@ await build({
 });
 for (const [de, para] of [
   ['app/servidor/src/pedidos/modelos', 'modelos'],
+  ['app/servidor/src/exportacao/fontes', 'fontes'],
   ['app/interface/dist', 'interface'],
 ]) {
   rmSync(join(destino, para), { recursive: true, force: true });

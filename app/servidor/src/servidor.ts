@@ -28,6 +28,7 @@ import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
 import { rotasDeBiblia } from './rotas/biblia.ts';
 import { rotasDeMapa } from './rotas/mapa.ts';
+import { rotasDeExportar } from './rotas/exportar.ts';
 import { rotasDeContinuidade } from './rotas/continuidade.ts';
 import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
@@ -212,6 +213,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeHistorias(app, contexto);
   rotasDeBiblia(app, contexto);
   rotasDeMapa(app, contexto);
+  rotasDeExportar(app, contexto);
   rotasDeContinuidade(app, contexto);
   rotasDePersonagens(app, contexto);
   rotasDeIA(app, contexto);

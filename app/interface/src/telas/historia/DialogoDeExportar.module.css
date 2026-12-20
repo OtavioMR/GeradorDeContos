@@ -1,0 +1,49 @@
+.formulario {
+  display: flex;
+  text-align: left;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.capitulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  max-height: 14rem;
+  margin: 0;
+  padding: var(--esp-3);
+  overflow-y: auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.legenda {
+  padding: 0 var(--esp-2);
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.capitulo {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  font-size: var(--texto-ui);
+}
+
+.rotulo {
+  margin: 0 0 calc(-1 * var(--esp-2));
+  font-size: var(--texto-legenda);
+  font-weight: 500;
+}
+
+.dica {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}

@@ -32,7 +32,8 @@
 | 4.2 | Ajustes num trecho | Pronto com ressalvas (20/12/2026): falta experimentar `reescrever_trecho` com uma IA de verdade |
 | 4.3 | Aprender com o uso | Pronto com ressalvas (20/12/2026): falta experimentar `generalizar_preferencia` com uma IA de verdade |
 | 4.4 | Modo surpresa | Pronto com ressalvas (20/12/2026): falta experimentar `planejar_surpresas` com uma IA de verdade |
-| 4.5 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+| 4.5 | Exportação completa | Pronto com ressalvas (20/12/2026): falta abrir o `.docx` e o `.epub` no Word e num leitor de e-book de verdade |
+| 4.6 e 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
 
@@ -339,7 +340,7 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 | **4.2 Ajustes num trecho** (pronto) | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
 | **4.3 Aprender com o uso** (pronto) | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
 | **4.4 Modo surpresa** (pronto) | Acontecimentos ocultos planejados pela IA |
-| **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
+| **4.5 Exportação completa** (pronto) | Documento do Word, PDF e e-book, com a tipografia do app |
 | **4.6 Dados completos** | Cópia manual, salvar em outro lugar, restaurar; tela de uso (tempo e cota por mês) |
 | **4.7 Polimento** | Desempenho com séries longas, acessibilidade final, revisão de todos os textos; publicação v1.0 |
 
@@ -373,6 +374,15 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - **Na bíblia:** seção **Surpresas** com "Uma surpresa planejada para o capítulo N" até o capítulo ser escrito; depois, o conteúdo e "Revelada no capítulo N".
 - Ressalva: `planejar_surpresas` não foi chamada numa IA de verdade (o marco não pede, para poupar cota), e não dá para garantir que a IA nunca deixe escapar a surpresa no plano de cenas. Vale conferir no primeiro uso real.
 - Decisões D108 a D112 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
+
+**Como ficou (marco 4.5):**
+- **Pronto quando:** [x] exportações geradas e conferidas sem IA (`servidor/src/rotas/exportar.test.ts`: zips e XML bem formados, `mimetype` do e-book guardado primeiro, PDF aberto de volta com o `pdf-lib`; fluxo no Edge `e2e/exportacao.spec.ts`); o PDF foi aberto no Edge e olhado página a página; telas conferidas nos dois temas.
+- **Rota:** `POST /api/exportar` com `{ historiaId, capitulos?, biblia?, formato }` devolve o arquivo na hora (nada é gravado em disco). Sem `capitulos`, vão todos os que têm texto; `capitulos: []` com `biblia: true` exporta só a bíblia (os itens ocultos do modo surpresa não vão, como no `biblia.md`). Formatos: `docx`, `pdf`, `epub`, `md`, `txt`. Código em `servidor/src/exportacao/` (`documento.ts` lê o disco e separa em partes e blocos; um gerador por formato).
+- **Tipografia do app:** títulos em IM Fell English, texto em Alegreya, notas e subtítulos em Alegreya Sans. No **PDF** (A5, texto justificado, número de página no pé, capa) e no **e-book** (um arquivo por capítulo, índice, CSS) as fontes vão dentro do arquivo; no **Word** (A4, estilos de título, capa sem número) o documento aponta para as fontes e o Word usa a Georgia se elas não estiverem instaladas. As fontes ficam em `servidor/src/exportacao/fontes/` e `npm run publicar` copia a pasta.
+- **Interface:** o diálogo **Exportar** (`telas/historia/DialogoDeExportar.tsx`) tem o que exportar (a história inteira ou o conto, alguns capítulos com lista, só a bíblia; "incluir a bíblia no fim"), o formato e a dica do formato. Abre pelo menu `⋯` da história (**Exportar…**) e, no fim do capítulo, por **Exportar › Word, PDF, e-book…** (já com aquele capítulo marcado); os botões rápidos de `.md` e `.txt` do capítulo continuam.
+- Ressalva: o Word e um leitor de e-book não estão instalados aqui; os arquivos foram conferidos pela estrutura (XML, zip, ordem dos elementos do formato) e o PDF visualmente, mas nunca abertos no Word nem num leitor de EPUB.
+- Aproveitei para consertar uma corrida em `e2e/revisao.spec.ts`: o capítulo fica "pronto" antes de o trabalho acabar, e o teste mexia no texto cedo demais (falhava quase sempre, 409). Agora espera o trabalho concluir.
+- Decisões D113 a D115 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
 
 ---
 
