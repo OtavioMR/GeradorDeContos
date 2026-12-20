@@ -128,9 +128,14 @@ export function IndiceDeCapitulos({
 
         <div className={estilos.gavetaRodape}>
           {historia.tipo === 'serie' ? (
-            <Link to={`/historia/${historia.id}/mapa`} onClick={aoFechar}>
-              {t.abrirMapa}
-            </Link>
+            <>
+              <Link to={`/historia/${historia.id}/mapa`} onClick={aoFechar}>
+                {t.abrirMapa}
+              </Link>
+              <Link to={`/historia/${historia.id}/continuidade`} onClick={aoFechar}>
+                {t.abrirPainel}
+              </Link>
+            </>
           ) : null}
           <Link to={`/historia/${historia.id}`} onClick={aoFechar}>
             {t.visaoGeral}

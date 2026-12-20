@@ -25,7 +25,7 @@
 | 3.2 | Mapa de capítulos | Pronto (19/12/2026) |
 | 3.3 | Escrita em série | Pronto (19/12/2026) |
 | 3.4 | Continuidade | Pronto (19/12/2026) |
-| 3.5 | Painel da história | A fazer |
+| 3.5 | Painel da história | Pronto (19/12/2026) |
 | 3.6 | Raio-x e revisão automática | A fazer |
 | 3.7 | Mudanças de rumo (**v0.3**) | A fazer |
 | 4.1 a 4.7 | Refinamentos (**v1.0**) | A fazer |
@@ -303,6 +303,12 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Servidor: `app/servidor/src/dominio/continuidade.ts` (`continuidade/NN.json`, `continuidade/fatos-manuais.json`, `calcularEstadoDaHistoria`, marcação de registros posteriores como desatualizados e limpeza), `app/servidor/src/pedidos/continuidade.ts` (camada 6 `<continuidade>` com estado atual + 2 últimos registros + linha do tempo), `resumirCenasAntigas` e cortes de segurança em `app/servidor/src/pedidos/orcamento.ts`, modelo `registrar_continuidade.hbs` e instruções `temContinuidade` nos modelos de escrita/planejamento, receita avulsa `trabalhos/receitas/continuidade.ts`, integração em `gerarCapitulo.ts`/`mudarAlgo.ts`/`rotas/capitulos.ts`, e rotas em `app/servidor/src/rotas/continuidade.ts`.
 - Interface: `dados/continuidade.ts`, tela `/historia/:id/continuidade` (`Continuidade.tsx` e `Continuidade.module.css`) com abas **Registros** (editáveis, marca "Corrigido por você", **Refazer registro**, aviso de registros posteriores desatualizados), **Fatos fixos** (manuais e vindos dos capítulos) e **Estado atual**, filtros de `registrar_continuidade` em `dados/capitulos.ts` e `BarraDeEscrita.tsx`, e seção **Continuidade** em `VisaoGeral.tsx`.
 - Decisões D86 a D89 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.5):**
+- **Pronto quando:** [x] o painel mostra a evolução de uma relação em três capítulos reais (validado na série real `c64prup2` "A Chave da Varanda" em `.dados-dev/`, com 3 capítulos curtos escritos pelo Claude Sonnet: `Isadora e Caio` evoluiu de proximidade `2/5`, confiança `1/5`, tensão `4/5` no cap. 1 para `3/5, 2/5, 3/5` no cap. 2 e `4/5, 4/5, 2/5` no cap. 3, exibindo `Próximos e confiantes`, gráfico de 3 capítulos, matriz completa de `Quem sabe o quê`, `Pontas soltas` e `Fatos fixos`; registrado em [08](08_testes_realizados.md)).
+- Interface: `/historia/:id/continuidade` ganhou as 5 abas completas de [05_interface.md](05_interface.md) §7.5 (`Relações`, `Quem sabe o quê`, `Pontas soltas`, `Fatos fixos`, `Registros`) e barra de resumo no topo (`Até o capítulo N`, `Período atual`, `Próximo passo`); `GraficoDeRelacao.tsx` (SVG próprio sem dependência externa, linhas e marcadores distintos por métrica usando apenas tokens de `tokens.css`, inspeção por capítulo, estado atual calculado e tabela alternável), `PainelRelacoes.tsx` (com filtro por personagem), `PainelQuemSabe.tsx` (tabela 4 estados: `Sabe`, `Suspeita`, `Acredita errado` com crença, `Não sabe` + cartões de situação dos personagens com lista recolhível de saberes), `PainelPontasSoltas.tsx` (filtros `Abertas`/`Resolvidas`/`Todas` e atalho **Ver capítulo N** para `Registros`), filtro por tipo em **Fatos fixos**, e links em `VisaoGeral.tsx`, `BuscaRapida.tsx` e `IndiceDeCapitulos.tsx`.
+- Testes: `app/interface/src/telas/continuidade/Continuidade.test.tsx` (estados vazio, erro e cheio com 3 capítulos, inspeção do gráfico, matriz 4 estados, pontas soltas, fatos fixos e edição de registro) e `e2e/continuidade.spec.ts` no Edge.
+- Decisões D90 e D91 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

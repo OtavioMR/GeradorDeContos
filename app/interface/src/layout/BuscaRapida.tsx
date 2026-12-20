@@ -61,6 +61,9 @@ function Painel({ aoFechar }: { aoFechar: () => void }) {
       .filter((h) => h.tipo === 'serie')
       .map((h) => ({ rotulo: t.mapa(tituloDe(h)), fazer: ir(`/historia/${h.id}/mapa`) })),
     ...historias
+      .filter((h) => h.tipo === 'serie')
+      .map((h) => ({ rotulo: t.painel(tituloDe(h)), fazer: ir(`/historia/${h.id}/continuidade`) })),
+    ...historias
       .filter((h) => h.progresso.capitulosEscritos > 0)
       .map((h) => ({ rotulo: t.ler(tituloDe(h)), fazer: ir(`/historia/${h.id}/capitulo/1`) })),
     ...personagens

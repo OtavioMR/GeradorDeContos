@@ -5,8 +5,8 @@ import {
   type PedidoParaSalvarRegistro,
   type RegistroDeContinuidade,
 } from '@gc/compartilhado';
-import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useState, type KeyboardEvent } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
@@ -16,10 +16,19 @@ import { useAcoesDaContinuidade, useContinuidade } from '../../dados/continuidad
 import { useHistoria } from '../../dados/historias.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import { tituloDe } from '../historia/situacao.ts';
+import { PainelPontasSoltas } from './PainelPontasSoltas.tsx';
+import { PainelQuemSabe } from './PainelQuemSabe.tsx';
+import { PainelRelacoes } from './PainelRelacoes.tsx';
 import estilos from './Continuidade.module.css';
 
 const t = textos.continuidade;
-type Aba = 'registros' | 'fatos' | 'estado';
+type Aba = 'relacoes' | 'quem_sabe' | 'pontas' | 'fatos' | 'registros';
+const ABAS_ORDEM: readonly Aba[] = ['relacoes', 'quem_sabe', 'pontas', 'fatos', 'registros'];
+
+function lerAbaInicial(valor: string | null): Aba {
+  if (valor && ABAS_ORDEM.includes(valor as Aba)) return valor as Aba;
+  return 'relacoes';
+}
 
 function paraRascunho(reg: RegistroDeContinuidade): PedidoParaSalvarRegistro {
   return {
@@ -566,19 +575,24 @@ function EditorDeRegistro({
   );
 }
 
-/** Tela de continuidade da história (`/historia/:id/continuidade`). */
+/** Painel da história: continuidade (`/historia/:id/continuidade`, 05_interface.md, 7.5). */
 export function Continuidade() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const avisar = useAvisos();
   const historia = useHistoria(id);
   const capitulos = useCapitulos(id);
   const continuidade = useContinuidade(id);
   const acoes = useAcoesDaContinuidade(id ?? '');
-  const [aba, setAba] = useState<Aba>('registros');
-  const [selecionado, setSelecionado] = useState<number | undefined>(undefined);
+  const [aba, setAba] = useState<Aba>(() => lerAbaInicial(params.get('aba')));
+  const [selecionado, setSelecionado] = useState<number | undefined>(() => {
+    const cap = Number(params.get('capitulo'));
+    return Number.isInteger(cap) && cap > 0 ? cap : undefined;
+  });
   const [novoFato, setNovoFato] = useState('');
   const [novoTipo, setNovoTipo] = useState<TipoDeFatoFixo>('outro');
   const [novoCapitulo, setNovoCapitulo] = useState('');
+  const [filtroTipoFato, setFiltroTipoFato] = useState<TipoDeFatoFixo | ''>('');
 
   if (historia.isError || continuidade.isError) {
     return <Faixa tom="erro" titulo={t.naoAchei} />;
@@ -632,7 +646,40 @@ export function Continuidade() {
       .then(() => avisar({ texto: t.fatosManuais.removido }));
   };
 
-  const fatosDeCapitulos = dados.estado.fatosFixos.filter((f) => !f.manual);
+  const abrirRegistro = (capitulo: number) => {
+    setSelecionado(capitulo);
+    setAba('registros');
+  };
+
+  const navegarAbas = (evento: KeyboardEvent<HTMLButtonElement>) => {
+    const atualIdx = ABAS_ORDEM.indexOf(aba);
+    if (evento.key === 'ArrowRight') {
+      const proximo = ABAS_ORDEM[(atualIdx + 1) % ABAS_ORDEM.length]!;
+      setAba(proximo);
+      document.getElementById(`aba-${proximo}`)?.focus();
+      evento.preventDefault();
+    } else if (evento.key === 'ArrowLeft') {
+      const anterior = ABAS_ORDEM[(atualIdx - 1 + ABAS_ORDEM.length) % ABAS_ORDEM.length]!;
+      setAba(anterior);
+      document.getElementById(`aba-${anterior}`)?.focus();
+      evento.preventDefault();
+    }
+  };
+
+  const fatosManuaisFiltrados = filtroTipoFato
+    ? dados.fatosManuais.filter((f) => f.tipo === filtroTipoFato)
+    : dados.fatosManuais;
+  const fatosDeCapitulos = dados.estado.fatosFixos.filter(
+    (f) => !f.manual && (!filtroTipoFato || f.tipo === filtroTipoFato),
+  );
+
+  const rotulosAbas: Record<Aba, string> = {
+    relacoes: t.abas.relacoes,
+    quem_sabe: t.abas.quemSabe,
+    pontas: t.abas.pontasSoltas,
+    fatos: t.abas.fatosFixos,
+    registros: t.abas.registros,
+  };
 
   return (
     <div className={estilos.tela}>
@@ -642,6 +689,26 @@ export function Continuidade() {
         </Link>
         <TituloDeTela>{t.titulo(tituloDe(historia.data))}</TituloDeTela>
       </header>
+
+      {dados.estado.ateCapitulo > 0 ? (
+        <div className={estilos.resumoBarra}>
+          <span className={`${estilos.resumoItem} ${estilos.valorTabular}`}>
+            <strong>{t.resumoBarra.ateCapitulo(dados.estado.ateCapitulo)}</strong>
+          </span>
+          {dados.estado.periodoAtual ? (
+            <span className={estilos.resumoItem}>
+              <span>{`${t.resumoBarra.periodoAtual}:`}</span>
+              <strong>{dados.estado.periodoAtual}</strong>
+            </span>
+          ) : null}
+          {dados.estado.proximoPasso ? (
+            <span className={estilos.resumoItem}>
+              <span>{`${t.resumoBarra.proximoPasso}:`}</span>
+              <strong>{dados.estado.proximoPasso}</strong>
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {desatualizados.length > 0 ? (
         <Faixa
@@ -658,90 +725,53 @@ export function Continuidade() {
         </Faixa>
       ) : null}
 
-      <div className={estilos.abas} role="tablist" aria-label={t.titulo(tituloDe(historia.data))}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={aba === 'registros'}
-          className={`${estilos.aba} ${aba === 'registros' ? estilos.abaAtiva : ''}`}
-          onClick={() => setAba('registros')}
-        >
-          {t.abas.registros}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={aba === 'fatos'}
-          className={`${estilos.aba} ${aba === 'fatos' ? estilos.abaAtiva : ''}`}
-          onClick={() => setAba('fatos')}
-        >
-          {t.abas.fatosFixos}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={aba === 'estado'}
-          className={`${estilos.aba} ${aba === 'estado' ? estilos.abaAtiva : ''}`}
-          onClick={() => setAba('estado')}
-        >
-          {t.abas.estado}
-        </button>
+      <div className={estilos.abas} role="tablist" aria-label={t.abasRotulo}>
+        {ABAS_ORDEM.map((chave) => (
+          <button
+            key={chave}
+            id={`aba-${chave}`}
+            type="button"
+            role="tab"
+            aria-selected={aba === chave}
+            aria-controls={`painel-${chave}`}
+            className={`${estilos.aba} ${aba === chave ? estilos.abaAtiva : ''}`}
+            onClick={() => setAba(chave)}
+            onKeyDown={navegarAbas}
+          >
+            {rotulosAbas[chave]}
+          </button>
+        ))}
       </div>
 
-      {aba === 'registros' ? (
-        numeros.length === 0 ? (
-          <div className={estilos.vazio}>
-            <h2>{t.vazioTitulo}</h2>
-            <p className={estilos.legenda}>{t.vazioTexto}</p>
-          </div>
-        ) : (
-          <div className={estilos.gradeRegistros}>
-            <ul className={estilos.listaCapitulos}>
-              {numeros.map((n) => {
-                const reg = regPorCapitulo.get(n);
-                return (
-                  <li key={n}>
-                    <button
-                      type="button"
-                      className={`${estilos.itemCapitulo} ${capituloAtivo === n ? estilos.itemCapituloAtivo : ''}`}
-                      onClick={() => setSelecionado(n)}
-                    >
-                      <strong>{t.capitulo(n)}</strong>
-                      <div className={estilos.selosLinha}>
-                        {!reg ? <span className={estilos.selo}>{t.semRegistro}</span> : null}
-                        {reg?.corrigidoPorMim ? (
-                          <span className={`${estilos.selo} ${estilos.seloDourado}`}>
-                            {t.corrigidoPorVoce}
-                          </span>
-                        ) : null}
-                        {reg?.desatualizadoDesde ? (
-                          <span className={`${estilos.selo} ${estilos.seloAlerta}`}>
-                            {t.desatualizadoSelo}
-                          </span>
-                        ) : null}
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+      {aba === 'relacoes' ? (
+        <section id="painel-relacoes" role="tabpanel" aria-labelledby="aba-relacoes">
+          <PainelRelacoes relacoes={dados.estado.relacoes} />
+        </section>
+      ) : null}
 
-            {capituloAtivo !== undefined ? (
-              <EditorDeRegistro
-                key={`${capituloAtivo}-${regPorCapitulo.get(capituloAtivo)?.geradoEm ?? 'vazio'}-${regPorCapitulo.get(capituloAtivo)?.corrigidoPorMim ? '1' : '0'}`}
-                historiaId={historia.data.id}
-                capitulo={capituloAtivo}
-                registro={regPorCapitulo.get(capituloAtivo)}
-                registrando={ocupado}
-                aoRegistrar={() => registrar(capituloAtivo)}
-              />
-            ) : null}
-          </div>
-        )
+      {aba === 'quem_sabe' ? (
+        <section id="painel-quem_sabe" role="tabpanel" aria-labelledby="aba-quem_sabe">
+          <PainelQuemSabe estado={dados.estado} />
+        </section>
+      ) : null}
+
+      {aba === 'pontas' ? (
+        <section id="painel-pontas" role="tabpanel" aria-labelledby="aba-pontas">
+          <PainelPontasSoltas
+            abertas={dados.estado.pendenciasAbertas}
+            resolvidas={dados.estado.pendenciasResolvidas}
+            aoVerCapitulo={abrirRegistro}
+          />
+        </section>
       ) : null}
 
       {aba === 'fatos' ? (
-        <>
+        <section
+          id="painel-fatos"
+          role="tabpanel"
+          aria-labelledby="aba-fatos"
+          className={estilos.secaoPainel}
+        >
           <form className={estilos.formularioFato} onSubmit={criarFatoManual}>
             <h2>{t.fatosManuais.titulo}</h2>
             <p className={estilos.legenda}>{t.fatosManuais.explica}</p>
@@ -792,13 +822,33 @@ export function Continuidade() {
             </div>
           </form>
 
-          {dados.fatosManuais.length === 0 ? (
+          {dados.estado.fatosFixos.length > 0 ? (
+            <div className={estilos.barraFiltro}>
+              <label className={estilos.campoInline}>
+                <span className={estilos.rotulo}>{t.fatosManuais.filtrarTipo}</span>
+                <select
+                  className={estilos.select}
+                  value={filtroTipoFato}
+                  onChange={(e) => setFiltroTipoFato(e.target.value as TipoDeFatoFixo | '')}
+                >
+                  <option value="">{t.fatosManuais.todosTipos}</option>
+                  {TipoDeFatoFixo.options.map((tipo) => (
+                    <option key={tipo} value={tipo}>
+                      {t.tiposDeFato[tipo]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
+
+          {fatosManuaisFiltrados.length === 0 ? (
             <p className={estilos.legenda}>{t.fatosManuais.vazio}</p>
           ) : (
             <ul className={estilos.lista}>
-              {dados.fatosManuais.map((fato) => (
+              {fatosManuaisFiltrados.map((fato) => (
                 <li key={fato.id} className={estilos.itemLista}>
-                  <div>
+                  <div className={estilos.itemCorpo}>
                     <strong>{fato.fato}</strong>
                     <div className={estilos.selosLinha}>
                       <span className={`${estilos.selo} ${estilos.seloDourado}`}>
@@ -828,7 +878,7 @@ export function Continuidade() {
               <ul className={estilos.lista}>
                 {fatosDeCapitulos.map((fato) => (
                   <li key={`${fato.capitulo ?? 0}-${fato.id}`} className={estilos.itemLista}>
-                    <div>
+                    <div className={estilos.itemCorpo}>
                       <span>{fato.fato}</span>
                       <div className={estilos.selosLinha}>
                         <span className={estilos.selo}>{t.tiposDeFato[fato.tipo]}</span>
@@ -844,124 +894,61 @@ export function Continuidade() {
               </ul>
             )}
           </section>
-        </>
+        </section>
       ) : null}
 
-      {aba === 'estado' ? (
-        dados.estado.ateCapitulo === 0 && dados.estado.fatosFixos.length === 0 ? (
-          <div className={estilos.vazio}>
-            <p className={estilos.legenda}>{t.estadoAtual.vazio}</p>
-          </div>
-        ) : (
-          <>
-            {dados.estado.periodoAtual || dados.estado.proximoPasso ? (
-              <section className={estilos.cartaoEstado}>
-                {dados.estado.periodoAtual ? (
-                  <p>
-                    <strong>{`${t.estadoAtual.periodoAtual}: `}</strong>
-                    {dados.estado.periodoAtual}
-                  </p>
-                ) : null}
-                {dados.estado.proximoPasso ? (
-                  <p>
-                    <strong>{`${t.estadoAtual.proximoPasso}: `}</strong>
-                    {dados.estado.proximoPasso}
-                  </p>
-                ) : null}
-              </section>
-            ) : null}
-
-            <section className={estilos.cartaoEstado}>
-              <h2>{t.estadoAtual.personagens}</h2>
-              {dados.estado.personagens.length === 0 ? (
-                <p className={estilos.legenda}>{t.estadoAtual.vazio}</p>
-              ) : (
-                <ul className={estilos.lista}>
-                  {dados.estado.personagens.map((p) => (
-                    <li key={p.nome} className={estilos.itemLista}>
-                      <div>
-                        <strong>{p.nome}</strong>
-                        <p className={estilos.legenda}>{p.estadoEmocional}</p>
-                        {p.sabeAgora.length > 0 ? (
-                          <p className={estilos.legenda}>
-                            {`${t.estadoAtual.sabe}: ${p.sabeAgora.join('; ')}`}
-                          </p>
-                        ) : null}
-                        {p.esconde.length > 0 ? (
-                          <p className={estilos.legenda}>
-                            {`${t.estadoAtual.esconde}: ${p.esconde.join('; ')}`}
-                          </p>
-                        ) : null}
-                      </div>
+      {aba === 'registros' ? (
+        <section id="painel-registros" role="tabpanel" aria-labelledby="aba-registros">
+          {numeros.length === 0 ? (
+            <div className={estilos.vazio}>
+              <h2>{t.vazioTitulo}</h2>
+              <p className={estilos.legenda}>{t.vazioTexto}</p>
+            </div>
+          ) : (
+            <div className={estilos.gradeRegistros}>
+              <ul className={estilos.listaCapitulos}>
+                {numeros.map((n) => {
+                  const reg = regPorCapitulo.get(n);
+                  return (
+                    <li key={n}>
+                      <button
+                        type="button"
+                        className={`${estilos.itemCapitulo} ${capituloAtivo === n ? estilos.itemCapituloAtivo : ''}`}
+                        onClick={() => setSelecionado(n)}
+                      >
+                        <strong>{t.capitulo(n)}</strong>
+                        <div className={estilos.selosLinha}>
+                          {!reg ? <span className={estilos.selo}>{t.semRegistro}</span> : null}
+                          {reg?.corrigidoPorMim ? (
+                            <span className={`${estilos.selo} ${estilos.seloDourado}`}>
+                              {t.corrigidoPorVoce}
+                            </span>
+                          ) : null}
+                          {reg?.desatualizadoDesde ? (
+                            <span className={`${estilos.selo} ${estilos.seloAlerta}`}>
+                              {t.desatualizadoSelo}
+                            </span>
+                          ) : null}
+                        </div>
+                      </button>
                     </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+                  );
+                })}
+              </ul>
 
-            <section className={estilos.cartaoEstado}>
-              <h2>{t.estadoAtual.relacoes}</h2>
-              {dados.estado.relacoes.length === 0 ? (
-                <p className={estilos.legenda}>{t.estadoAtual.vazio}</p>
-              ) : (
-                <ul className={estilos.lista}>
-                  {dados.estado.relacoes.map((r) => (
-                    <li key={r.entre.join('||')} className={estilos.itemLista}>
-                      <div>
-                        <strong>{`${r.entre[0]} e ${r.entre[1]}`}</strong>
-                        <p className={estilos.legenda}>
-                          {t.estadoAtual.escala(r.proximidade, r.confianca, r.tensao)}
-                        </p>
-                        {r.nota ? <p className={estilos.legenda}>{r.nota}</p> : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className={estilos.cartaoEstado}>
-              <h2>{t.estadoAtual.pendencias}</h2>
-              {dados.estado.pendenciasAbertas.length === 0 ? (
-                <p className={estilos.legenda}>{t.estadoAtual.semPendencias}</p>
-              ) : (
-                <ul className={estilos.lista}>
-                  {dados.estado.pendenciasAbertas.map((pend) => (
-                    <li key={pend.id} className={estilos.itemLista}>
-                      <span>{pend.descricao}</span>
-                      <span className={estilos.selo}>
-                        {t.fatosManuais.capituloOrigem(pend.desde)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section className={estilos.cartaoEstado}>
-              <h2>{t.estadoAtual.fatosFixos}</h2>
-              {dados.estado.fatosFixos.length === 0 ? (
-                <p className={estilos.legenda}>{t.estadoAtual.semFatos}</p>
-              ) : (
-                <ul className={estilos.lista}>
-                  {dados.estado.fatosFixos.map((f) => (
-                    <li key={`${f.manual ? 'm' : 'c'}-${f.id}`} className={estilos.itemLista}>
-                      <span>{f.fato}</span>
-                      <div className={estilos.selosLinha}>
-                        {f.manual ? (
-                          <span className={`${estilos.selo} ${estilos.seloDourado}`}>
-                            {t.fatosManuais.manualSelo}
-                          </span>
-                        ) : null}
-                        <span className={estilos.selo}>{t.tiposDeFato[f.tipo]}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
-        )
+              {capituloAtivo !== undefined ? (
+                <EditorDeRegistro
+                  key={`${capituloAtivo}-${regPorCapitulo.get(capituloAtivo)?.geradoEm ?? 'vazio'}-${regPorCapitulo.get(capituloAtivo)?.corrigidoPorMim ? '1' : '0'}`}
+                  historiaId={historia.data.id}
+                  capitulo={capituloAtivo}
+                  registro={regPorCapitulo.get(capituloAtivo)}
+                  registrando={ocupado}
+                  aoRegistrar={() => registrar(capituloAtivo)}
+                />
+              ) : null}
+            </div>
+          )}
+        </section>
       ) : null}
     </div>
   );

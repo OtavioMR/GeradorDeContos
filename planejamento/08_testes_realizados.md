@@ -292,3 +292,20 @@ Pelo servidor real usando `.dados-dev/`, na história `jrcrrzo4` planejada no ma
 
 O arquivo `.dados-dev/historias/conto-novo--jrcrrzo4/biblia.md` foi gerado com 9.209 caracteres, com cabeçalho de versão/aprovação e seções em Markdown legível fora do app.
 
+---
+
+## Marco 3.5: Painel da história com 3 capítulos reais (19/12/2026)
+
+Série de teste criada em `.dados-dev/` (`c64prup2`, "A Chave da Varanda", 3 capítulos curtos, total de 4.043 palavras), escrita em sequência com o Claude Sonnet (`claude-sonnet-5-5`), gerando `plano_de_cenas`, `escrever_capitulo_curto` e `registrar_continuidade` em cada capítulo. Cota do Claude na janela de 5 h passou de 84% para 91%; semanal manteve-se em 40%.
+
+| Capítulo | Palavras | Tempo (`plano` / `escrita` / `continuidade`) | Registro e evolução de `Isadora e Caio` |
+|---|---|---|---|
+| 1 | 1.385 | 29,4 s / 36,0 s / 30,5 s | Proximidade `2/5`, Confiança `1/5`, Tensão `4/5` (desconfiança inicial na chegada) |
+| 2 | 1.320 | 30,7 s / 32,6 s / 30,2 s | Proximidade `3/5`, Confiança `2/5`, Tensão `3/5` (acham a chave e o envelope) |
+| 3 | 1.338 | 44,6 s / 34,5 s / 50,9 s | Proximidade `4/5`, Confiança `4/5`, Tensão `2/5` (`Próximos e confiantes`, verdade dita) |
+
+**Conferência visual no Edge (`.dados-dev/`, temas escuro e claro, 1280×860, 900×800 e 640×430):**
+- **Relações:** exibiu 5 pares (`Isadora e Caio` em 3 capítulos, `Isadora e Tia Marta` nos caps. 1 e 3, mais 3 pares de 1 capítulo), com gráfico de linhas distintas, inspeção por capítulo e bom contraste nos dois temas.
+- **Quem sabe o quê:** exibiu 11 segredos consolidados nas 4 colunas (`Isadora`, `Caio`, `Tia Marta`, `Renato`), incluindo `Acredita errado` ("Acredita: O diário ainda está desaparecido e a chave da varanda se perdeu há anos.") e atualização de `Sabe` após revelações, além dos cartões de situação dos 4 personagens.
+- **Pontas soltas e Fatos fixos:** 2 pontas abertas e 7 resolvidas ao longo dos 3 capítulos; 36 fatos fixos extraídos dos capítulos. A inspeção visual levou ao ajuste de alinhamento do botão **Ver capítulo** em textos longos e ao recolhimento da lista `O que sabe` acima de 5 itens nos cartões de personagens.
+

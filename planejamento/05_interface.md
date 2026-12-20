@@ -667,6 +667,12 @@ Lista vertical de cartões de capítulo (número, título provisório, objetivo,
 
 Abas: **Relações** (um pequeno gráfico por par de personagens, com proximidade, confiança e tensão ao longo dos capítulos; seguir o skill de visualização de dados ao construir), **Quem sabe o quê** (tabela de fatos por personagem: sabe, suspeita, acredita errado, não sabe), **Pontas soltas**, **Fatos fixos** (com **Novo fato**) e **Registros** (um por capítulo, editáveis).
 
+**Como ficou no marco 3.5:**
+- `/historia/:id/continuidade` traz barra de resumo fixa no topo (`Até o capítulo N`, `Período atual`, `Próximo passo`) e as 5 abas com navegação por setas (`Relações`, `Quem sabe o quê`, `Pontas soltas`, `Fatos fixos`, `Registros`), com atalhos na Visão geral, Busca rápida (`Ctrl+K`) e rodapé do Índice de capítulos.
+- **Relações:** filtro por personagem e grade de cartões (`GraficoDeRelacao.tsx`) com indicador do estado atual (`Próximos e confiantes`, `Próximos, mas tensos`, `Tensos`, `Afastados`, `Próximos`, `Em equilíbrio`), gráfico SVG próprio com traço e marcador distintos por métrica, seleção por capítulo para ver a nota e botão **Ver valores em tabela**.
+- **Quem sabe o quê:** tabela de fatos com os 4 estados (`Sabe`, `Suspeita`, `Acredita errado` exibindo a crença, `Não sabe`) com ícone e texto, seguida dos cartões de **Situação dos personagens**.
+- **Pontas soltas:** filtros **Abertas** / **Resolvidas** / **Todas** e atalho **Ver capítulo N** direto para o registro correspondente. **Fatos fixos** ganhou filtro por tipo.
+
 ### 7.6 Etapa 4
 
 - **Menu de seleção** no texto: selecionar um trecho mostra uma barrinha flutuante: **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom**, **Mudar esta fala**.

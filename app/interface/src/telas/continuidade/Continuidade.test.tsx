@@ -1,11 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Historia, RespostaDaContinuidade } from '@gc/compartilhado';
-import * as Tooltip from '@radix-ui/react-tooltip';
 import { ProvedorDeAvisos } from '../../componentes/Aviso.tsx';
+import { ProvedorDeDicas } from '../../componentes/Dica.tsx';
 import { Continuidade } from './Continuidade.tsx';
 
 const historiaMock: Historia = {
@@ -26,7 +26,7 @@ const historiaMock: Historia = {
   tamanho: { tipo: 'normal' },
   serie: { capitulosPlanejados: 6 },
   biblia: { existe: true, aprovada: true, versaoAprovada: 1 },
-  progresso: { capitulosEscritos: 1, palavras: 3000 },
+  progresso: { capitulosEscritos: 3, palavras: 9000 },
   ia: {},
 };
 
@@ -69,7 +69,7 @@ const cheioMock: RespostaDaContinuidade = {
       relacoes: [
         {
           entre: ['Isadora', 'Caio'],
-          proximidade: 3,
+          proximidade: 2,
           confianca: 2,
           tensao: 4,
           nota: 'Desconfiança inicial.',
@@ -88,6 +88,54 @@ const cheioMock: RespostaDaContinuidade = {
       fatosFixos: [{ id: 'fato0001', fato: 'Bilhete guardado no bolso do casaco', tipo: 'objeto' }],
       proximoPasso: 'Isadora confronta Caio.',
     },
+    {
+      formato: 1,
+      capitulo: 2,
+      geradoEm: '2026-12-19T22:15:00-03:00',
+      corrigidoPorMim: false,
+      periodo: 'Sábado de manhã',
+      resumoFactual: 'Os dois discutiram na cozinha.',
+      resumoCurto: 'Discussão na cozinha.',
+      personagens: [],
+      relacoes: [
+        {
+          entre: ['Isadora', 'Caio'],
+          proximidade: 3,
+          confianca: 1,
+          tensao: 5,
+          nota: 'Tensão no auge.',
+        },
+      ],
+      revelado: [],
+      escondido: [],
+      pendencias: [],
+      fatosFixos: [],
+      proximoPasso: 'Buscar a segunda chave.',
+    },
+    {
+      formato: 1,
+      capitulo: 3,
+      geradoEm: '2026-12-19T22:30:00-03:00',
+      corrigidoPorMim: false,
+      periodo: 'Sábado à noite',
+      resumoFactual: 'Caio mostrou a carta antiga para Isadora.',
+      resumoCurto: 'Caio mostrou a carta.',
+      personagens: [],
+      relacoes: [
+        {
+          entre: ['Isadora', 'Caio'],
+          proximidade: 4,
+          confianca: 4,
+          tensao: 2,
+          nota: 'Reconciliação na varanda.',
+        },
+      ],
+      revelado: [],
+      escondido: [],
+      pendencias: [],
+      fatosFixos: [],
+      proximoPasso: 'Abrir o cofre juntos.',
+    },
   ],
   fatosManuais: [
     {
@@ -98,36 +146,80 @@ const cheioMock: RespostaDaContinuidade = {
     },
   ],
   estado: {
-    ateCapitulo: 1,
-    periodoAtual: 'Sexta à noite',
-    proximoPasso: 'Isadora confronta Caio.',
+    ateCapitulo: 3,
+    periodoAtual: 'Sábado à noite',
+    proximoPasso: 'Abrir o cofre juntos.',
     personagens: [
       {
         nome: 'Isadora',
-        estadoEmocional: 'alerta',
-        sabeAgora: ['Há alguém na casa'],
+        estadoEmocional: 'aliviada',
+        sabeAgora: ['Há alguém na casa', 'Caio não queimou a carta'],
         esconde: ['Leu o bilhete'],
-        ultimoCapitulo: 1,
+        ultimaMudanca: 'Voltou a confiar em Caio',
+        ultimoCapitulo: 3,
+      },
+      {
+        nome: 'Caio',
+        estadoEmocional: 'cauteloso',
+        sabeAgora: ['A carta está segura'],
+        esconde: ['Perdeu a cópia da chave'],
+        ultimoCapitulo: 3,
+      },
+      {
+        nome: 'Helena',
+        estadoEmocional: 'curiosa',
+        sabeAgora: [],
+        esconde: [],
+        ultimoCapitulo: 3,
       },
     ],
     relacoes: [
       {
         entre: ['Isadora', 'Caio'],
-        proximidade: 3,
-        confianca: 2,
-        tensao: 4,
-        nota: 'Desconfiança inicial.',
-        ultimoCapitulo: 1,
+        proximidade: 4,
+        confianca: 4,
+        tensao: 2,
+        nota: 'Reconciliação na varanda.',
+        ultimoCapitulo: 3,
         historico: [
-          { capitulo: 1, proximidade: 3, confianca: 2, tensao: 4, nota: 'Desconfiança inicial.' },
+          { capitulo: 1, proximidade: 2, confianca: 2, tensao: 4, nota: 'Desconfiança inicial.' },
+          { capitulo: 2, proximidade: 3, confianca: 1, tensao: 5, nota: 'Tensão no auge.' },
+          {
+            capitulo: 3,
+            proximidade: 4,
+            confianca: 4,
+            tensao: 2,
+            nota: 'Reconciliação na varanda.',
+          },
+        ],
+      },
+      {
+        entre: ['Isadora', 'Helena'],
+        proximidade: 2,
+        confianca: 2,
+        tensao: 3,
+        nota: 'Contato distante.',
+        ultimoCapitulo: 3,
+        historico: [
+          { capitulo: 3, proximidade: 2, confianca: 2, tensao: 3, nota: 'Contato distante.' },
         ],
       },
     ],
-    escondido: [],
+    escondido: [
+      {
+        fato: 'A chave reserva está no jardim',
+        quemSabe: ['Caio'],
+        quemSuspeita: ['Isadora'],
+        quemAcreditaErrado: [{ quem: 'Helena', acredita: 'A chave foi jogada no rio' }],
+        ultimoCapitulo: 3,
+      },
+    ],
     pendenciasAbertas: [
       { id: 'pend0001', descricao: 'Descobrir quem deixou o bilhete', estado: 'aberta', desde: 1 },
     ],
-    pendenciasResolvidas: [],
+    pendenciasResolvidas: [
+      { id: 'pend0002', descricao: 'Encontrar a carta antiga', estado: 'resolvida', desde: 1 },
+    ],
     fatosFixos: [
       {
         id: 'fato0001',
@@ -140,24 +232,26 @@ const cheioMock: RespostaDaContinuidade = {
     ],
     linhaDoTempo: [
       { capitulo: 1, periodo: 'Sexta à noite', resumoCurto: 'Isadora achou o bilhete.' },
+      { capitulo: 2, periodo: 'Sábado de manhã', resumoCurto: 'Discussão na cozinha.' },
+      { capitulo: 3, periodo: 'Sábado à noite', resumoCurto: 'Caio mostrou a carta.' },
     ],
   },
   trabalhoId: null,
 };
 
-function renderizar() {
+function renderizar(rota = '/historia/ser12345/continuidade') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <Tooltip.Provider>
+      <ProvedorDeDicas>
         <ProvedorDeAvisos>
-          <MemoryRouter initialEntries={['/historia/ser12345/continuidade']}>
+          <MemoryRouter initialEntries={[rota]}>
             <Routes>
               <Route path="/historia/:id/continuidade" element={<Continuidade />} />
             </Routes>
           </MemoryRouter>
         </ProvedorDeAvisos>
-      </Tooltip.Provider>
+      </ProvedorDeDicas>
     </QueryClientProvider>,
   );
 }
@@ -184,7 +278,10 @@ function mockFetch(dados: RespostaDaContinuidade) {
       >;
       const base = atual.registros[0]!;
       const salvo = { ...base, ...body, corrigidoPorMim: true };
-      atual = { ...atual, registros: [salvo] };
+      atual = {
+        ...atual,
+        registros: atual.registros.map((r) => (r.capitulo === 1 ? salvo : r)),
+      };
       return Promise.resolve(
         new Response(JSON.stringify({ registro: salvo, estado: atual.estado }), { status: 200 }),
       );
@@ -234,19 +331,78 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Continuidade', () => {
-  it('exibe estado vazio quando não há registros', async () => {
+describe('Painel da história (Continuidade)', () => {
+  it('exibe estados vazios nas abas quando não há registros', async () => {
     mockFetch(vazioMock);
+    const usuario = userEvent.setup();
     renderizar();
-    expect(await screen.findByText('Nenhum registro de continuidade ainda')).toBeInTheDocument();
+
+    expect(await screen.findByText('Nenhuma relação registrada ainda')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('tab', { name: 'Quem sabe o quê' }));
+    expect(screen.getByText('Nenhum fato escondido registrado ainda')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('tab', { name: 'Pontas soltas' }));
+    expect(screen.getByText('Nenhuma ponta solta registrada')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('tab', { name: 'Registros' }));
+    expect(screen.getByText('Nenhum registro de continuidade ainda')).toBeInTheDocument();
   });
 
-  it('permite editar registro, gerenciar fatos manuais e consultar estado atual', async () => {
+  it('mostra erro se a história falhar ao carregar', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 404 }));
+    renderizar();
+    expect(await screen.findByText('Não achei essa história.')).toBeInTheDocument();
+  });
+
+  it('mostra gráfico de relações em 3 capítulos, matriz de quem sabe o quê, pontas soltas, fatos fixos e registros editáveis', async () => {
     mockFetch(cheioMock);
     const usuario = userEvent.setup();
     renderizar();
 
+    // Aba Relações (padrão)
+    expect(await screen.findByText('Isadora e Caio')).toBeInTheDocument();
+    expect(screen.getByText('Próximos e confiantes')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Evolução de Isadora e Caio em 3 capítulos' }),
+    ).toBeInTheDocument();
+
+    // Inspeção do capítulo 2 no gráfico e tabela de valores
+    await usuario.click(screen.getByRole('button', { name: 'Ver detalhes do capítulo 2' }));
+    expect(
+      screen.getByText('Capítulo 2: proximidade 3/5, confiança 1/5, tensão 5/5'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Tensão no auge.')).toBeInTheDocument();
+
+    await usuario.click(screen.getAllByRole('button', { name: 'Ver valores em tabela' })[0]!);
+    expect(screen.getByText('Desconfiança inicial.')).toBeInTheDocument();
+
+    // Filtro por personagem
+    await usuario.selectOptions(screen.getByLabelText('Filtrar por personagem'), 'Helena');
+    expect(screen.queryByText('Isadora e Caio')).not.toBeInTheDocument();
+    expect(screen.getByText('Isadora e Helena')).toBeInTheDocument();
+
+    // Aba Quem sabe o quê (4 estados + situação dos personagens)
+    await usuario.click(screen.getByRole('tab', { name: 'Quem sabe o quê' }));
+    const tabela = screen.getByRole('table', { name: 'Tabela de fatos por personagem' });
+    expect(within(tabela).getByText('A chave reserva está no jardim')).toBeInTheDocument();
+    expect(within(tabela).getByText('Sabe')).toBeInTheDocument();
+    expect(within(tabela).getByText('Suspeita')).toBeInTheDocument();
+    expect(within(tabela).getByText('Acredita errado')).toBeInTheDocument();
+    expect(within(tabela).getByText('Acredita: A chave foi jogada no rio')).toBeInTheDocument();
+    expect(screen.getByText('Voltou a confiar em Caio')).toBeInTheDocument();
+
+    // Aba Pontas soltas (abertas, resolvidas e atalho para capítulo)
+    await usuario.click(screen.getByRole('tab', { name: 'Pontas soltas' }));
+    expect(screen.getByText('Descobrir quem deixou o bilhete')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Resolvidas (1)' }));
+    expect(screen.getByText('Encontrar a carta antiga')).toBeInTheDocument();
+    await usuario.click(screen.getByRole('button', { name: 'Abertas (1)' }));
+    await usuario.click(screen.getByRole('button', { name: 'Ver capítulo 1' }));
+
+    // Levou para Registros no capítulo 1 e permite corrigir
     const campoResumo = await screen.findByLabelText('Resumo curto (linha do tempo)');
+    expect(campoResumo).toHaveValue('Isadora achou o bilhete.');
     await usuario.clear(campoResumo);
     await usuario.type(campoResumo, 'Resumo atualizado.');
     await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }));
@@ -254,14 +410,11 @@ describe('Continuidade', () => {
       expect(screen.getAllByText('Corrigido por você').length).toBeGreaterThan(0),
     );
 
+    // Aba Fatos fixos
     await usuario.click(screen.getByRole('tab', { name: 'Fatos fixos' }));
     expect(await screen.findByText('O relógio parou às 23h15.')).toBeInTheDocument();
     await usuario.type(screen.getByLabelText('Descrição do fato'), 'A porta dos fundos range.');
     await usuario.click(screen.getByRole('button', { name: 'Adicionar fato' }));
     expect(await screen.findByText('A porta dos fundos range.')).toBeInTheDocument();
-
-    await usuario.click(screen.getByRole('tab', { name: 'Estado atual' }));
-    expect(await screen.findByText('Descobrir quem deixou o bilhete')).toBeInTheDocument();
-    expect(screen.getByText('A porta dos fundos range.')).toBeInTheDocument();
   });
 });
