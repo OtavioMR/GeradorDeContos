@@ -3,7 +3,13 @@ import type { RespostaDaContinuidade } from '@gc/compartilhado';
 import { lerConfig } from '../dominio/config.ts';
 import { atualizarHistoria, criarHistoria } from '../dominio/historias.ts';
 import { criarServidor } from '../servidor.ts';
-import { pastaTemporaria, removerPasta } from '../testes/ajudas.ts';
+import {
+  CHAVE_DE_TESTE,
+  HOST_DE_TESTE,
+  PORTA_DE_TESTE,
+  pastaTemporaria,
+  removerPasta,
+} from '../testes/ajudas.ts';
 import { prepararPasta } from '../armazem/pasta.ts';
 import type { ProvedorDeIA } from '../ia/provedor.ts';
 import { ProvedorFalso } from '../ia/falso.ts';
@@ -30,16 +36,16 @@ async function montarApp() {
   };
   const criado = await criarServidor({
     caminhos,
-    chave: 'chave-teste',
-    porta: () => 4399,
+    chave: CHAVE_DE_TESTE,
+    porta: () => PORTA_DE_TESTE,
     desenvolvimento: true,
-    provedores: { falso: espiado },
+    provedores: { falso: espiado, claude: falso, agy: falso },
     esperaDeDesligamentoMs: false,
   });
   await criado.app.ready();
   limpar.push(async () => {
     await criado.app.close();
-    await removerPasta(pasta);
+    await removerPasta(pasta).catch(() => undefined);
   });
   const config = await lerConfig(caminhos);
   config.ia.porGrupo.escrita = 'falso';
@@ -50,7 +56,7 @@ async function montarApp() {
   await criado.app.inject({
     method: 'PATCH',
     url: '/api/config',
-    headers: { 'x-chave': 'chave-teste' },
+    headers: { 'x-chave': CHAVE_DE_TESTE, host: HOST_DE_TESTE },
     payload: { ia: config.ia },
   });
   const historia = await criarHistoria(caminhos, {
@@ -82,7 +88,7 @@ async function esperarTrabalho(
 describe('rotas de continuidade', () => {
   it('registra continuidade ao escrever capítulo de série, permite corrigir e envia no capítulo seguinte', async () => {
     const { app, fila, historia, pedidosRecebidos } = await montarApp();
-    const headers = { 'x-chave': 'chave-teste' };
+    const headers = { 'x-chave': CHAVE_DE_TESTE, host: HOST_DE_TESTE };
 
     // Escrever capítulo 1
     const r1 = await app.inject({

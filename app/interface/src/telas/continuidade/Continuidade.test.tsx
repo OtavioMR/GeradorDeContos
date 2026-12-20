@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Historia, RespostaDaContinuidade } from '@gc/compartilhado';
+import * as Tooltip from '@radix-ui/react-tooltip';
 import { ProvedorDeAvisos } from '../../componentes/Aviso.tsx';
 import { Continuidade } from './Continuidade.tsx';
 
@@ -148,13 +149,15 @@ function renderizar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <ProvedorDeAvisos>
-        <MemoryRouter initialEntries={['/historia/ser12345/continuidade']}>
-          <Routes>
-            <Route path="/historia/:id/continuidade" element={<Continuidade />} />
-          </Routes>
-        </MemoryRouter>
-      </ProvedorDeAvisos>
+      <Tooltip.Provider>
+        <ProvedorDeAvisos>
+          <MemoryRouter initialEntries={['/historia/ser12345/continuidade']}>
+            <Routes>
+              <Route path="/historia/:id/continuidade" element={<Continuidade />} />
+            </Routes>
+          </MemoryRouter>
+        </ProvedorDeAvisos>
+      </Tooltip.Provider>
     </QueryClientProvider>,
   );
 }

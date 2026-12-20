@@ -190,7 +190,10 @@ describe('escrita em série (marco 3.3)', () => {
       const t2 = await esperarTrabalho(app, RespostaDeTarefa.parse(esc2.json()).trabalhoId);
       expect(t2.estado).toBe('concluido');
 
-      const chamadasCap2 = espiao.chamadas.slice(espiaoAntesCap2);
+      const chamadasCap2 = espiao.chamadas
+        .slice(espiaoAntesCap2)
+        .filter((c) => !c.mensagem.includes('Registre a continuidade factual'));
+      expect(chamadasCap2.length).toBeGreaterThan(0);
       expect(chamadasCap2.every((c) => c.mensagem.includes('<capitulo_anterior>'))).toBe(true);
       const cap2 = RespostaDeCapitulo.parse(
         (
