@@ -15,6 +15,7 @@ import {
   receitaGerarBiblia,
   receitaRefazerSecaoBiblia,
 } from './trabalhos/receitas/biblia.ts';
+import { receitaGerarMapa, receitaReplanejarCapitulo } from './trabalhos/receitas/mapa.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
 import { receitaMudarAlgo } from './trabalhos/receitas/mudarAlgo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
@@ -22,6 +23,7 @@ import { CINCO_MINUTOS_EM_MS, DesligamentoAutomatico } from './desligamentoAutom
 import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
 import { rotasDeBiblia } from './rotas/biblia.ts';
+import { rotasDeMapa } from './rotas/mapa.ts';
 import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
@@ -124,6 +126,12 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
       condensar_biblia: receitaCondensarBiblia(opcoes.caminhos, (evento, dados) =>
         eventos.emitir(evento, dados),
       ),
+      gerar_mapa: receitaGerarMapa(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      replanejar_capitulo: receitaReplanejarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
     },
     emitir: (evento, dados) => eventos.emitir(evento, dados),
     log: {
@@ -173,6 +181,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeDados(app, contexto, opcoes.abrirPasta);
   rotasDeHistorias(app, contexto);
   rotasDeBiblia(app, contexto);
+  rotasDeMapa(app, contexto);
   rotasDePersonagens(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeCapitulos(app, contexto);

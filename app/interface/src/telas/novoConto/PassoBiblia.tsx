@@ -68,7 +68,7 @@ export function PassoBiblia({ controle }: { controle: ControleDoRascunho }) {
       }
     }
     const id = historiaId ?? (await controle.garantirSalvo());
-    void navegar(`/historia/${id}`);
+    void navegar(`/historia/${id}/mapa`);
   };
 
   const comecar = async (modo: ModoDeInicioDoCapitulo, aprovarAntes: boolean) => {

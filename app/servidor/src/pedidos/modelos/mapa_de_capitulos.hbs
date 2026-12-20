@@ -1,0 +1,36 @@
+<tarefa>
+Monte o mapa completo de capítulos desta série com base em <historia>, em <biblia> e no guia de preferências.
+
+Crie exatamente {{totalCapitulos}} capítulos em ordem, do capítulo 1 ao {{totalCapitulos}}.
+{{#if excecoes.length}}
+Estes capítulos têm tamanhos diferentes do padrão (respeite o fôlego e o peso dramático de cada um):
+{{#each excecoes}}
+- Capítulo {{this.numero}}: {{this.tamanho}}
+{{/each}}
+{{/if}}
+
+{{#if acontecimentos.length}}
+Estes grandes acontecimentos são obrigatórios. Coloque o id exato de cada um no campo `acontecimentos` do capítulo onde ele deve ocorrer (cada id em apenas um capítulo):
+{{#each acontecimentos}}
+- id "{{this.id}}" ({{this.quando}}): {{this.descricao}}
+{{/each}}
+{{/if}}
+
+{{#if preservados.length}}
+Estes capítulos já estão escritos ou travados e o app vai preservá-los exatamente como estão. Mantenha coerência com eles ao planejar os demais:
+{{#each preservados}}
+- Capítulo {{this.numero}} — {{this.tituloProvisorio}}: {{this.objetivo}}
+{{/each}}
+{{/if}}
+
+Para cada capítulo, defina:
+- `tituloProvisorio`: curto, sem número e sem aspas;
+- `objetivo`: o que precisa acontecer no capítulo (1 ou 2 frases concretas);
+- `cenasPrincipais`: de 2 a 6 cenas em ordem, concretas e com lugar/ação claros;
+- `avancoEmocional`: o que muda entre os personagens até o fim do capítulo;
+- `conflito`: a principal tensão ou obstáculo do capítulo;
+- `final`: `{ tipo, descricao }`, variando naturalmente entre `gancho`, `decisao`, `calmo` e `revelacao` (sem forçar gancho artificial em todo capítulo);
+- `acontecimentos`: lista com os ids dos acontecimentos obrigatórios que caem neste capítulo (vazia se nenhum).
+
+Não contradiga nada que esteja marcado como definido pelo leitor ou travado na bíblia.
+</tarefa>

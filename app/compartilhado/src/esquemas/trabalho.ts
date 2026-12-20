@@ -22,6 +22,8 @@ export const TarefaDeIA = z.enum([
   'refazer_secao_biblia',
   'condensar_biblia',
   'sugerir_numero_de_capitulos',
+  'mapa_de_capitulos',
+  'replanejar_capitulo',
 ]);
 export type TarefaDeIA = z.infer<typeof TarefaDeIA>;
 
@@ -35,6 +37,8 @@ export const Receita = z.enum([
   'gerar_biblia',
   'refazer_secao_biblia',
   'condensar_biblia',
+  'gerar_mapa',
+  'replanejar_capitulo',
 ]);
 export type Receita = z.infer<typeof Receita>;
 

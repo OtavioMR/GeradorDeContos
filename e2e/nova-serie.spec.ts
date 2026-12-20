@@ -81,7 +81,9 @@ test('criar uma série de 10 capítulos com um capítulo gigante no meio', async
   await foto(page, 'nova-serie-biblia');
 
   const historiaId = /\/nova\/serie\/([a-z0-9]{8})$/.exec(page.url())?.[1] ?? '';
-  await page.getByRole('button', { name: 'Aprovar bíblia' }).click();
+  await page.getByRole('button', { name: 'Aprovar e ir para o mapa' }).click();
+  await expect(page).toHaveURL(new RegExp(`/historia/${historiaId}/mapa$`));
+  await page.getByRole('link', { name: 'Voltar para a história' }).click();
   await expect(page).toHaveURL(new RegExp(`/historia/${historiaId}$`));
   await expect(page.getByText('Série de 10 capítulos')).toBeVisible();
   await expect(page.getByText('capítulo 5 (Gigante)')).toBeVisible();

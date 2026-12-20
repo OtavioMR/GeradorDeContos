@@ -244,3 +244,37 @@ export const NumeroDeCapitulosSugerido = z.object({
   ),
 });
 export type NumeroDeCapitulosSugerido = z.infer<typeof NumeroDeCapitulosSugerido>;
+
+/** Um capítulo planejado devolvido por `mapa_de_capitulos` ou `replanejar_capitulo`. */
+export const CapituloPlanejadoDaIA = z.object({
+  tituloProvisorio: Texto.max(160).describe('Título provisório curto, sem aspas nem número'),
+  objetivo: Texto.max(800).describe(
+    'O que precisa acontecer neste capítulo, em uma ou duas frases',
+  ),
+  cenasPrincipais: z
+    .array(Texto.max(400))
+    .min(2)
+    .max(10)
+    .describe('Lista das principais cenas do capítulo, em ordem'),
+  avancoEmocional: Texto.max(600).describe(
+    'O que muda emocionalmente entre os personagens neste capítulo',
+  ),
+  conflito: Texto.max(600).describe('O principal conflito ou tensão do capítulo'),
+  final: z.object({
+    tipo: TipoDeFinal.describe(
+      'Como o capítulo termina: varie entre gancho, decisao, calmo e revelacao',
+    ),
+    descricao: Texto.max(400).describe('O que acontece no último momento do capítulo'),
+  }),
+  acontecimentos: z
+    .array(z.string())
+    .describe('Ids dos acontecimentos obrigatórios da rodada 5 que caem neste capítulo'),
+});
+export type CapituloPlanejadoDaIA = z.infer<typeof CapituloPlanejadoDaIA>;
+
+/** `mapa_de_capitulos`: exatamente `quantidade` capítulos planejados em ordem. */
+export function esquemaDoMapa(quantidade: number) {
+  return z.object({
+    capitulos: z.array(CapituloPlanejadoDaIA).length(quantidade),
+  });
+}

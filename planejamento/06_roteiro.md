@@ -22,7 +22,7 @@
 | 2.4 | Bíblia | Pronto (19/12/2026) |
 | 2.5 | Mini bíblia no conto (**v0.2**) | Pronto (19/12/2026); publicação (`npm run publicar`) não rodada nesta sessão |
 | 3.1 | Nova série | Pronto (19/12/2026) |
-| 3.2 | Mapa de capítulos | A fazer |
+| 3.2 | Mapa de capítulos | Pronto (19/12/2026) |
 | 3.3 | Escrita em série | A fazer |
 | 3.4 | Continuidade | A fazer |
 | 3.5 | Painel da história | A fazer |
@@ -283,6 +283,13 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Servidor: `criarHistoria` aceita `tipo: 'serie'` e `capitulosPlanejados`; `mudarHistoria` limpa exceções acima do total ao reduzir capítulos; `simplificarTitulo` usa `'serie-nova'` quando vazio; `formatarHistoria` leva o formato da série e os tamanhos diferentes por capítulo na camada 4; modelo `sugerir_numero_de_capitulos.hbs` e preparo em `tarefasEstruturadas.ts`.
 - Interface: rotas `/nova/serie` e `/nova/serie/:id` reutilizando `NovoConto` (`tipo="serie"`), novo `PassoFormato.tsx` (atalhos 6/10/20/30, campo numérico 2–100, **A IA sugere**, tamanho padrão, exceções por capítulo e seletor de IA), acontecimentos com **Capítulo específico**, Resumo e Bíblia (12 seções) adaptados para série, botão **Nova série** na Biblioteca e na Busca rápida, progresso e título de série em `situacao.ts`, `Capa.tsx` e `VisaoGeral.tsx`.
 - Decisões D76 a D78 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.2):**
+- **Pronto quando:** [x] reordenar e dividir mantém os acontecimentos nos capítulos certos (garantido no código em `reconciliarAcontecimentosDoMapa`, `reordenarMapa`, `juntarCapitulosDoMapa`, `dividirCapituloDoMapa`, `aplicarCapituloRefeito` e `sincronizarHistoriaComMapa`, testado em `app/servidor/src/dominio/mapa.test.ts`, `app/servidor/src/rotas/mapa.test.ts`, `app/interface/src/telas/mapa/Mapa.test.tsx` e no fluxo completo no Edge `e2e/mapa.spec.ts`).
+- Compartilhado: `app/compartilhado/src/esquemas/mapa.ts` (`MapaDeCapitulos`, `CapituloPlanejado`, `MotivoDaVersaoDoMapa`, `ResumoDeVersaoDoMapa`), tarefas e receitas `mapa_de_capitulos` (faixa longa) e `replanejar_capitulo` (faixa rápida), `CapituloPlanejadoDaIA` e `esquemaDoMapa`, além dos contratos de API do mapa (`RespostaDoMapa`, `MudancaDeCapituloDoMapa`, pedidos de reordenar/juntar/dividir/refazer).
+- Servidor: `app/servidor/src/dominio/mapa.ts` (`mapa.json` e `mapa.versoes/vNNN.json`), modelos `mapa_de_capitulos.hbs` e `replanejar_capitulo.hbs`, receitas em `app/servidor/src/trabalhos/receitas/mapa.ts` e rotas em `app/servidor/src/rotas/mapa.ts`.
+- Interface: tela `/historia/:id/mapa` (`Mapa.tsx`, `LinhaDoTempo.tsx`, `CartaoDeCapitulo.tsx`, `DialogoDividir.tsx`, `Mapa.module.css`) com estado vazio, linha do tempo horizontal com losangos dourados nos grandes acontecimentos (e alocação rápida de acontecimentos soltos), cartões editáveis com salvamento automático e `409 CONFLITO`, reordenação por arrastar e pelo teclado (setas na alça e **Mover para cima/baixo** no menu `⋯`), juntar, dividir com escolha de parte para cada acontecimento, refazer um capítulo (`replanejar_capitulo`), travas e histórico de versões com **Usar esta versão** / **Desfazer**. Ligado em `VisaoGeral.tsx`, `PassoBiblia.tsx` (agora aprova a bíblia da série e abre o mapa) e `BuscaRapida.tsx`.
+- Decisões D79 a D82 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

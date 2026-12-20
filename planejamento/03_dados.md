@@ -395,6 +395,9 @@ No conto único a bíblia é curta: identidade, premissa, personagens, dinâmica
 interface MapaDeCapitulos {
   formato: 1;
   versao: number;
+  geradaEm?: DataHora;
+  alteradaEm?: DataHora;
+  motivo?: 'gerado' | 'capitulo_refeito' | 'editado' | 'reordenado' | 'juntado' | 'dividido' | 'restaurado';
   capitulos: CapituloPlanejado[];
 }
 

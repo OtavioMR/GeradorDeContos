@@ -15,6 +15,7 @@ import { Menu } from '../../componentes/Menu.tsx';
 import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
 import { useCapitulo } from '../../dados/capitulos.ts';
 import { useBiblia } from '../../dados/biblia.ts';
+import { useMapa } from '../../dados/mapa.ts';
 import { useTrabalhos } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
 import { useAcoesDePersonagem, useElenco, usePersonagens } from '../../dados/personagens.ts';
@@ -99,6 +100,7 @@ export function VisaoGeral() {
   const navegar = useNavigate();
   const { data: historia, isError } = useHistoria(id);
   const bibliaDados = useBiblia(id);
+  const mapaDados = useMapa(historia?.tipo === 'serie' ? id : undefined);
   const capitulo = useCapitulo(id, 1);
   const { data: trabalhos } = useTrabalhos();
   const [menu, setMenu] = useState(false);
@@ -118,6 +120,7 @@ export function VisaoGeral() {
   const serie = historia.tipo === 'serie';
   const paraOCapitulo = `/historia/${historia.id}/capitulo/1`;
   const paraABiblia = `/historia/${historia.id}/biblia`;
+  const paraOMapa = `/historia/${historia.id}/mapa`;
   const paraOPlanejamento = serie ? `/nova/serie/${historia.id}` : `/nova/conto/${historia.id}`;
   const excecoesDeTamanho = Object.entries(historia.serie?.tamanhoPorCapitulo ?? {}).sort(
     ([a], [b]) => Number(a) - Number(b),
@@ -127,7 +130,9 @@ export function VisaoGeral() {
     : planejando
       ? [paraOPlanejamento, t.continuarPlanejamento]
       : serie
-        ? [paraABiblia, t.abrirBiblia]
+        ? historia.biblia.aprovada
+          ? [paraOMapa, t.mapaAbrir]
+          : [paraABiblia, t.abrirBiblia]
         : [paraOCapitulo, t.escrever];
 
   return (
@@ -214,6 +219,20 @@ export function VisaoGeral() {
           {t.bibliaAbrir}
         </Link>
       </section>
+
+      {serie ? (
+        <section className={estilos.secao}>
+          <h2>{t.mapa}</h2>
+          <p className={estilos.legenda}>
+            {mapaDados.data?.mapa
+              ? t.mapaResumo(mapaDados.data.mapa.capitulos.length, mapaDados.data.mapa.versao)
+              : t.mapaVazio}
+          </p>
+          <Link className={estilos.ligacao} to={paraOMapa}>
+            {t.mapaAbrir}
+          </Link>
+        </section>
+      ) : null}
 
       <Elenco historia={historia} />
 

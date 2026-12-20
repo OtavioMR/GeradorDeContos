@@ -3,6 +3,7 @@ export * from './esquemas/config.ts';
 export * from './esquemas/regras.ts';
 export * from './esquemas/historia.ts';
 export * from './esquemas/biblia.ts';
+export * from './esquemas/mapa.ts';
 export * from './esquemas/personagem.ts';
 export * from './esquemas/capitulo.ts';
 export * from './esquemas/trabalho.ts';

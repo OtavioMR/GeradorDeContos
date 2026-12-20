@@ -1,0 +1,40 @@
+<tarefa>
+Refaça apenas o planejamento do capítulo {{numero}} de {{totalCapitulos}} do mapa desta série, mantendo coerência com <historia>, <biblia> e com os outros capítulos.
+
+Versão atual do capítulo {{numero}} ({{tamanho}}):
+- Título provisório: {{atual.tituloProvisorio}}
+- Objetivo: {{atual.objetivo}}
+- Conflito: {{atual.conflito}}
+
+{{#if acontecimentos.length}}
+Acontecimentos obrigatórios que continuam neste capítulo (mantenha estes ids no campo `acontecimentos` e encaixe-os nas cenas):
+{{#each acontecimentos}}
+- id "{{this.id}}": {{this.descricao}}
+{{/each}}
+{{/if}}
+
+{{#if anterior}}
+Capítulo anterior (capítulo {{anterior.numero}} — {{anterior.tituloProvisorio}}):
+Objetivo: {{anterior.objetivo}}
+Final ({{anterior.finalTipo}}): {{anterior.finalDescricao}}
+{{/if}}
+
+{{#if proximo}}
+Próximo capítulo (capítulo {{proximo.numero}} — {{proximo.tituloProvisorio}}):
+Objetivo: {{proximo.objetivo}}
+Conflito: {{proximo.conflito}}
+{{/if}}
+
+{{#if outros.length}}
+Resumo dos demais capítulos (evite repetir os mesmos eventos):
+{{#each outros}}
+- Cap. {{this.numero}} ({{this.tituloProvisorio}}): {{this.objetivo}}
+{{/each}}
+{{/if}}
+
+{{#if instrucao}}
+Pedido do leitor para este capítulo: "{{instrucao}}"
+{{/if}}
+
+Responda apenas com o novo capítulo no formato pedido (`tituloProvisorio`, `objetivo`, `cenasPrincipais`, `avancoEmocional`, `conflito`, `final`, `acontecimentos`).
+</tarefa>

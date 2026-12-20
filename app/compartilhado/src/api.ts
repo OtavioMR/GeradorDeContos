@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
-import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
+import { CapituloInfo, PlanoDeCenas, TipoDeFinal } from './esquemas/capitulo.ts';
 import { Biblia, IdDaSecaoDaBiblia, ResumoDeVersaoDaBiblia } from './esquemas/biblia.ts';
+import { MapaDeCapitulos, ResumoDeVersaoDoMapa } from './esquemas/mapa.ts';
 import {
   Acontecimento,
   ConfigDaSerie,
@@ -468,3 +469,78 @@ export const RespostaDeAprovarBiblia = z.object({
   trabalhoId: Id.nullable(),
 });
 export type RespostaDeAprovarBiblia = z.infer<typeof RespostaDeAprovarBiblia>;
+
+/** `GET /api/historias/:id/mapa` */
+export const RespostaDoMapa = z.object({
+  mapa: MapaDeCapitulos.nullable(),
+  /** Acontecimentos visíveis da rodada 5 (sem os ocultos), para exibir no mapa e na linha do tempo. */
+  acontecimentos: z.array(Acontecimento),
+  versoes: z.array(ResumoDeVersaoDoMapa),
+  trabalhoId: Id.nullable(),
+});
+export type RespostaDoMapa = z.infer<typeof RespostaDoMapa>;
+
+/** `PUT /api/historias/:id/mapa`: `versaoEsperada` detecta edição em outra janela (`409`). */
+export const PedidoParaGravarMapa = z.object({
+  mapa: MapaDeCapitulos,
+  versaoEsperada: z.number().int().positive(),
+});
+export type PedidoParaGravarMapa = z.infer<typeof PedidoParaGravarMapa>;
+
+/** `PATCH /api/historias/:id/mapa/capitulos/:numero`: edita um capítulo (travar não muda a versão). */
+export const MudancaDeCapituloDoMapa = z
+  .object({
+    tituloProvisorio: z.string().max(160),
+    objetivo: z.string().max(2000),
+    cenasPrincipais: z.array(z.string().max(600)).max(20),
+    avancoEmocional: z.string().max(1000),
+    conflito: z.string().max(1000),
+    final: z.object({ tipo: TipoDeFinal, descricao: z.string().max(600) }),
+    /** `null` volta ao tamanho padrão da série. */
+    tamanho: Tamanho.nullable(),
+    acontecimentos: z.array(Id),
+    travado: z.boolean(),
+    versaoEsperada: z.number().int().positive(),
+  })
+  .partial();
+export type MudancaDeCapituloDoMapa = z.infer<typeof MudancaDeCapituloDoMapa>;
+
+/** `POST /api/historias/:id/mapa/gerar` */
+export const PedidoDeGerarMapa = z.object({
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeGerarMapa = z.infer<typeof PedidoDeGerarMapa>;
+
+/** `POST /api/historias/:id/mapa/capitulos/:numero/refazer` */
+export const PedidoDeRefazerCapituloDoMapa = z.object({
+  instrucao: z.string().trim().max(2000).optional(),
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeRefazerCapituloDoMapa = z.infer<typeof PedidoDeRefazerCapituloDoMapa>;
+
+/** `POST /api/historias/:id/mapa/reordenar`: lista com todos os números de capítulo na nova ordem. */
+export const PedidoParaReordenarMapa = z.object({
+  ordem: z.array(z.number().int().positive()).min(2),
+  versaoEsperada: z.number().int().positive().optional(),
+});
+export type PedidoParaReordenarMapa = z.infer<typeof PedidoParaReordenarMapa>;
+
+/** `POST /api/historias/:id/mapa/juntar`: junta `numero` com `numero + 1`. */
+export const PedidoParaJuntarCapitulos = z.object({
+  numero: z.number().int().positive(),
+  versaoEsperada: z.number().int().positive().optional(),
+});
+export type PedidoParaJuntarCapitulos = z.infer<typeof PedidoParaJuntarCapitulos>;
+
+/** `POST /api/historias/:id/mapa/dividir`: divide o capítulo `numero` em dois. */
+export const PedidoParaDividirCapitulo = z.object({
+  numero: z.number().int().positive(),
+  /** Quantas cenas ficam na parte 1 (o restante vai para a parte 2). */
+  corteCenas: z.number().int().nonnegative().optional(),
+  tituloParte2: z.string().trim().max(160).optional(),
+  objetivoParte2: z.string().trim().max(2000).optional(),
+  /** Ids dos acontecimentos deste capítulo que vão para a parte 2 (os outros ficam na parte 1). */
+  acontecimentosParte2: z.array(Id).optional(),
+  versaoEsperada: z.number().int().positive().optional(),
+});
+export type PedidoParaDividirCapitulo = z.infer<typeof PedidoParaDividirCapitulo>;
