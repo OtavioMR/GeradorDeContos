@@ -10,6 +10,7 @@ import {
   palavrasAlvoDoTamanho,
   type PlanoDeCenas,
   type Trabalho,
+  surpresasDoCapitulo,
 } from '@gc/compartilhado';
 import type { Caminhos } from '../../armazem/pasta.ts';
 import {
@@ -178,6 +179,12 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
         ...(camadaContinuidade ? { continuidade: camadaContinuidade } : {}),
         ...(camadaAnterior ? { capituloAnterior: camadaAnterior } : {}),
       };
+      const totalDeCapitulos =
+        historia.tipo === 'serie' ? (historia.serie?.capitulosPlanejados ?? 1) : 1;
+      const surpresas = surpresasDoCapitulo(historia.acontecimentos, capitulo, totalDeCapitulos)
+        .map((item) => item.descricao.trim())
+        .join('\n');
+      const temSurpresa = surpresas !== '';
       const temCapituloAnterior = Boolean(camadaAnterior);
       const temContinuidade = Boolean(camadaContinuidade);
 
@@ -200,6 +207,8 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
             palavras: meta,
             temCapituloAnterior,
             temContinuidade,
+            temSurpresa,
+            surpresas,
             ...(capituloDoMapa ? { capituloDoMapa } : {}),
             ...pedidoDoLeitor(p),
           },
@@ -237,6 +246,8 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
             maximo: TAMANHOS.curto.maximo,
             temCapituloAnterior,
             temContinuidade,
+            temSurpresa,
+            surpresas,
           },
         });
         return {
@@ -304,6 +315,8 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
           temTextoAnterior: jaEscrito !== '',
           temCapituloAnterior,
           temContinuidade,
+          temSurpresa,
+          surpresas,
         },
       });
       return {

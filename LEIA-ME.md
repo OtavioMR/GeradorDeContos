@@ -26,6 +26,8 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 
 **20/12/2026: marco 4.3 (Aprender com o uso) pronto.** Depois de um **Mudar algo**, o app propõe uma regra curta para você editar e **guardar como preferência** em Meu gosto; a nova aba **Avaliações** reúne os capítulos que você avaliou, e dá para mandar os seus comentários junto nos pedidos de escrita (desligado até você ligar).
 
+**20/12/2026: marco 4.4 (Modo surpresa) pronto.** No passo **Acontecimentos** há o **Modo surpresa**: a IA planeja reviravoltas que ficam escondidas (você vê só "Uma surpresa planejada para o capítulo N"), entram no pedido apenas no capítulo delas, e a bíblia revela o que eram depois que o capítulo é escrito.
+
 **20/12/2026: marco 4.2 (Ajustes num trecho) pronto.** Ao selecionar um trecho do capítulo, uma barrinha oferece **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom** e **Mudar esta fala**; o resultado entra como versão nova, com **Desfazer**.
 
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.

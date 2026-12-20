@@ -16,6 +16,7 @@ import { Opcoes } from '../../componentes/Opcoes.tsx';
 import { useTarefaRapida } from '../../dados/tarefas.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import estilos from './NovoConto.module.css';
+import { ModoSurpresa } from './ModoSurpresa.tsx';
 import type { ControleDoRascunho } from './useRascunho.ts';
 
 const t = textos.novoConto.acontecimentos;
@@ -46,8 +47,18 @@ export function PassoAcontecimentos({
   controle: ControleDoRascunho;
   nomeDaIAdePlanejamento: string;
 }) {
-  const { rascunho, mudar } = controle;
-  const { acontecimentos } = rascunho;
+  const { rascunho } = controle;
+  // As surpresas (modo surpresa) ficam escondidas: só `ModoSurpresa` mexe nelas.
+  const acontecimentos = rascunho.acontecimentos.filter((item) => item.oculto !== true);
+  const surpresas = rascunho.acontecimentos.filter((item) => item.oculto === true);
+  /** Quem mexe na lista visível não pode perder as surpresas escondidas. */
+  const mudar = (parte: Parameters<ControleDoRascunho['mudar']>[0], naHora?: boolean) =>
+    controle.mudar(
+      parte.acontecimentos
+        ? { ...parte, acontecimentos: [...parte.acontecimentos, ...surpresas] }
+        : parte,
+      naHora,
+    );
   const tarefa = useTarefaRapida(AcontecimentosSugeridos);
   const [sugestoes, setSugestoes] = useState<AcontecimentoSugerido[] | null>(null);
   const [vistas, setVistas] = useState<string[]>([]);
@@ -266,6 +277,8 @@ export function PassoAcontecimentos({
           </div>
         </section>
       ) : null}
+
+      <ModoSurpresa controle={controle} nomeDaIAdePlanejamento={nomeDaIAdePlanejamento} />
 
       <div className={estilos.rodape}>
         <Botao onClick={() => controle.irPara(controle.anterior ?? 'premissa')}>

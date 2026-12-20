@@ -317,3 +317,8 @@
     border-bottom-color: var(--bordo);
   }
 }
+
+.surpresas {
+  max-width: 48rem;
+  margin-block-start: var(--esp-6);
+}

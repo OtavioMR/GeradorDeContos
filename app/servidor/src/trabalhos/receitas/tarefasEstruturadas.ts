@@ -6,6 +6,8 @@ import {
   IdeiasDePremissa,
   NumeroDeCapitulosSugerido,
   PreferenciaProposta,
+  SurpresasPlanejadas,
+  capituloDoAcontecimento,
   PAPEIS,
   ResumoDoPersonagem,
   TAMANHOS,
@@ -54,6 +56,7 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'sugerir_acontecimentos',
   'sugerir_numero_de_capitulos',
   'generalizar_preferencia',
+  'planejar_surpresas',
 ];
 
 /** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
@@ -222,6 +225,41 @@ export function prepararTarefaEstruturada(
                 typeof item.momento === 'string'
                   ? momentos[item.momento]
                   : `no capítulo ${item.momento.capitulo}`,
+            })),
+        },
+      };
+    }
+
+    case 'planejar_surpresas': {
+      const atual = exigirHistoria();
+      if (!atual.premissa.valor?.trim()) {
+        throw new ErroDePedidoDeTarefa('Escreva a premissa antes de planejar surpresas.');
+      }
+      const serie = atual.tipo === 'serie';
+      const total = serie ? (atual.serie?.capitulosPlanejados ?? 1) : 1;
+      const pedidas = Number(parametros.quantas);
+      const quantas = Number.isInteger(pedidas) ? Math.min(3, Math.max(1, pedidas)) : 2;
+      const momentos = { comeco: 'no começo', meio: 'no meio', fim: 'no fim' } as const;
+      const quando = (momento: (typeof atual.acontecimentos)[number]['momento']) =>
+        serie
+          ? `no capítulo ${capituloDoAcontecimento(momento, total)}`
+          : typeof momento === 'string'
+            ? momentos[momento]
+            : 'no meio';
+      return {
+        esquema: SurpresasPlanejadas,
+        dados: {
+          serie,
+          capitulos: total,
+          quantas,
+          evitar: listaDeTextos(parametros.evitar),
+          // As surpresas que já existem também entram: a IA que planeja é quem pode saber delas.
+          jaExistem: atual.acontecimentos
+            .filter((item) => item.descricao.trim() !== '')
+            .map((item) => ({
+              descricao: item.descricao.trim(),
+              momento: quando(item.momento),
+              surpresa: item.oculto === true,
             })),
         },
       };

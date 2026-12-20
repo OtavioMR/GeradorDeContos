@@ -31,7 +31,8 @@
 | 4.1 | Comparar versões | Pronto (20/12/2026) |
 | 4.2 | Ajustes num trecho | Pronto com ressalvas (20/12/2026): falta experimentar `reescrever_trecho` com uma IA de verdade |
 | 4.3 | Aprender com o uso | Pronto com ressalvas (20/12/2026): falta experimentar `generalizar_preferencia` com uma IA de verdade |
-| 4.4 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+| 4.4 | Modo surpresa | Pronto com ressalvas (20/12/2026): falta experimentar `planejar_surpresas` com uma IA de verdade |
+| 4.5 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
 
@@ -337,7 +338,7 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 | **4.1 Comparar versões** (pronto) | Lado a lado, parágrafo por parágrafo |
 | **4.2 Ajustes num trecho** (pronto) | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
 | **4.3 Aprender com o uso** (pronto) | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
-| **4.4 Modo surpresa** | Acontecimentos ocultos planejados pela IA |
+| **4.4 Modo surpresa** (pronto) | Acontecimentos ocultos planejados pela IA |
 | **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
 | **4.6 Dados completos** | Cópia manual, salvar em outro lugar, restaurar; tela de uso (tempo e cota por mês) |
 | **4.7 Polimento** | Desempenho com séries longas, acessibilidade final, revisão de todos os textos; publicação v1.0 |
@@ -364,6 +365,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - **Avaliações nos pedidos (opcional):** com `escrita.usarAvaliacoesNosPedidos` ligado (começa desligado; também em Configurações › Escrita), os 8 comentários mais recentes (até 240 caracteres cada, só os que têm comentário) vão no fim da camada de regras dos pedidos de escrita do capítulo, do plano de cenas, do Mudar algo e dos ajustes de trecho (`dominio/avaliacoes.ts`, `avaliacoes` em `montarPedido`).
 - Ressalva: `generalizar_preferencia` não foi chamada numa IA de verdade (o marco não pede, para poupar cota). Vale conferir no primeiro uso real.
 - Decisões D103 a D107 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
+
+**Como ficou (marco 4.4):**
+- **Pronto quando:** [x] o marco funciona com o provedor falso (`servidor/src/rotas/surpresas.test.ts`, `interface/src/telas/novoConto/ModoSurpresa.test.tsx` e o fluxo no Edge `e2e/surpresa.spec.ts`); telas conferidas nos dois temas.
+- **Planejar:** no passo **Acontecimentos** (Rodada 5) há uma seção **Modo surpresa** com **Planejar surpresas**. A tarefa `planejar_surpresas` (grupo Planejamento, faixa rápida) recebe a premissa, o elenco, as escolhas, o número de capítulos e o que já está planejado, e devolve 1 a 3 reviravoltas (`SurpresasPlanejadas`: descrição, capítulo e momento). O app guarda cada uma como `Acontecimento` com `oculto: true` e `origem: 'ia'`; a tela mostra só "Uma surpresa planejada para o capítulo N" (no conto, "para o começo/meio/fim do conto"), com **Tirar**. O Resumo só conta quantas são.
+- **Na escrita:** a surpresa de um capítulo só vai no pedido do plano de cenas e da escrita dele (`surpresasDoCapitulo`, camada `surpresas` nos modelos `plano_de_cenas`, `escrever_cena` e `escrever_capitulo_curto`); nunca na camada da história, na bíblia, no mapa nem nos outros capítulos. O plano de cenas é instruído a não contar o conteúdo nos objetivos.
+- **Na bíblia:** seção **Surpresas** com "Uma surpresa planejada para o capítulo N" até o capítulo ser escrito; depois, o conteúdo e "Revelada no capítulo N".
+- Ressalva: `planejar_surpresas` não foi chamada numa IA de verdade (o marco não pede, para poupar cota), e não dá para garantir que a IA nunca deixe escapar a surpresa no plano de cenas. Vale conferir no primeiro uso real.
+- Decisões D108 a D112 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
 
 ---
 

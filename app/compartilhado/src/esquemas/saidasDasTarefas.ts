@@ -199,6 +199,31 @@ export const AcontecimentosSugeridos = z.object({
 });
 export type AcontecimentosSugeridos = z.infer<typeof AcontecimentosSugeridos>;
 
+/**
+ * `planejar_surpresas` (modo surpresa, 04_ia.md): reviravoltas que ficam escondidas de mim até
+ * aparecerem no texto. Numa série vale o `capitulo`; num conto, o `momento`.
+ */
+export const SurpresaPlanejada = z.object({
+  descricao: Texto.max(300).describe(
+    'A reviravolta numa ou duas frases: o que acontece e por que muda a leitura da história',
+  ),
+  capitulo: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .describe('Série: o número do capítulo em que a surpresa aparece. Conto: sempre 1'),
+  momento: MomentoDoConto.describe(
+    'Conto: onde cai (comeco, meio ou fim). Série: onde cai dentro do capítulo',
+  ),
+});
+export type SurpresaPlanejada = z.infer<typeof SurpresaPlanejada>;
+
+export const SurpresasPlanejadas = z.object({
+  surpresas: z.array(SurpresaPlanejada).min(1).max(3),
+});
+export type SurpresasPlanejadas = z.infer<typeof SurpresasPlanejadas>;
+
 /** Um item de bíblia devolvido pela IA. */
 export const ItemDaBibliaDaIA = z.object({
   texto: Texto.describe('Um a três parágrafos curtos em Markdown simples'),

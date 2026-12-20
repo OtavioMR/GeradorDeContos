@@ -687,6 +687,7 @@ Abas: **Relações** (um pequeno gráfico por par de personagens, com proximidad
 - **Guardar como preferência?** depois de um "Mudar algo": um aviso com **[Guardar]** **[Agora não]**, mostrando a regra proposta para eu editar.
 - **Como ficou no marco 4.3:** a faixa aparece no topo do capítulo quando o Mudar algo termina, com o que pedi, **Tipo** (Fazer/Evitar) e a regra em campos editáveis; **Guardar** leva a regra a Meu gosto (aviso com **Ver**) e **Agora não** encerra a pergunta. Meu gosto ganhou a aba **Avaliações** (resumo, filtro por nota, cada capítulo com nota, comentário, data e **Abrir**) e o alternador **Usar meus comentários nos pedidos à IA**.
 - **Modo surpresa:** acontecimentos ocultos aparecem na bíblia como "Uma surpresa planejada para o capítulo 9", sem o conteúdo.
+- **Como ficou no marco 4.4:** no passo Acontecimentos, a seção **Modo surpresa** tem **Planejar surpresas** (ou **Planejar mais**), a lista "Uma surpresa planejada para o capítulo N" (num conto, "para o começo/meio/fim do conto") com **Tirar**, e nada do conteúdo. O Resumo só conta quantas são. Na bíblia, a seção **Surpresas** mostra o mesmo até o capítulo ser escrito; depois mostra o que era, com "Revelada no capítulo N".
 - **Exportar:** diálogo com o que exportar (história inteira, capítulos, bíblia) e o formato (texto, Markdown, documento do Word, PDF, e-book).
 
 ---

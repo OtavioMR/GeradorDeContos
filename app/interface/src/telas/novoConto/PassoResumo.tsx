@@ -52,7 +52,10 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
   const nomesDoElenco = (elenco.data ?? []).map(
     (copia) => nomeDoPersonagem(copia) || textos.personagens.semNome,
   );
-  const acontecimentos = rascunho.acontecimentos.filter((item) => item.descricao.trim() !== '');
+  const acontecimentos = rascunho.acontecimentos.filter(
+    (item) => item.oculto !== true && item.descricao.trim() !== '',
+  );
+  const totalDeSurpresas = rascunho.acontecimentos.filter((item) => item.oculto === true).length;
 
   const todos = camposDoConto().map((campo) => {
     const escolha = escolhaDoCampo(rascunho.escolhas, campo);
@@ -181,6 +184,14 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
             {nomesDoElenco.length > 0 ? (
               <li>
                 <strong>{textos.geral.rotulo(t.elenco)}</strong> {nomesDoElenco.join(', ')}
+              </li>
+            ) : null}
+            {totalDeSurpresas > 0 ? (
+              <li>
+                <strong>
+                  {textos.geral.rotulo(textos.novoConto.acontecimentos.surpresa.titulo)}
+                </strong>{' '}
+                {textos.novoConto.acontecimentos.surpresa.noResumo(totalDeSurpresas)}
               </li>
             ) : null}
             {nomesDePersonagens.length > 0 ? (

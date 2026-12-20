@@ -39,4 +39,5 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   revisar_capitulo: { grupo: 'revisao', faixa: 'longa', estruturada: true },
   reescrever_trecho: { grupo: 'escrita', faixa: 'rapida', estruturada: false },
   generalizar_preferencia: { grupo: 'leves', faixa: 'rapida', estruturada: true },
+  planejar_surpresas: { grupo: 'planejamento', faixa: 'rapida', estruturada: true },
 };

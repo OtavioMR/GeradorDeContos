@@ -6,5 +6,8 @@ Tamanho: cerca de {{palavras}} palavras (entre {{minimo}} e {{maximo}}).
 {{#if temTextoAnterior}}Comece exatamente depois da última frase de <texto_ja_escrito>, sem repetir nem resumir.{{else}}Esta é a primeira cena: abra o capítulo sem recapitular nada.{{#if temCapituloAnterior}} Continue naturalmente a partir do final de <capitulo_anterior>, sem resumir nem contradizer o capítulo anterior.{{/if}}{{/if}}
 {{#if ultima}}Esta é a última cena. Encerre o capítulo com {{tipoDeFinal}}: {{descricaoDoFinal}}.{{else}}Termine num ponto natural de passagem para a cena {{proxima}}. Não encerre o capítulo.{{/if}}
 {{#if temContinuidade}}Respeite rigorosamente <continuidade>: fatos fixos, objetos, ferimentos, promessas, o que cada personagem sabe ou acredita errado e o estado atual das relações.{{/if}}
+{{#if temSurpresa}}Modo surpresa: o leitor não sabe disto e deve descobrir no texto, sem aviso. Se esta cena é a da surpresa (ou a última cena, se o plano não diz), faça acontecer de modo natural, mostrando em vez de explicar. Nas cenas anteriores, só pistas sutis; nunca anuncie nem antecipe.
+{{surpresas}}
+{{/if}}
 {{#if pedidoPontual}}Pedido do leitor para este capítulo: "{{pedidoPontual}}"{{/if}}
 </tarefa>

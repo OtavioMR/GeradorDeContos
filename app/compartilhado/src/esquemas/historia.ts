@@ -29,6 +29,30 @@ export const MOMENTOS_DO_CONTO = ['comeco', 'meio', 'fim'] as const;
 export const MomentoDoConto = z.enum(MOMENTOS_DO_CONTO);
 export type MomentoDoConto = z.infer<typeof MomentoDoConto>;
 
+/** O capítulo onde um acontecimento cai: o marcado, ou o começo, meio e fim da série (1 num conto). */
+export function capituloDoAcontecimento(
+  momento: Acontecimento['momento'],
+  totalDeCapitulos: number,
+): number {
+  const total = Math.max(1, totalDeCapitulos);
+  if (typeof momento === 'object') return Math.min(Math.max(momento.capitulo, 1), total);
+  return momento === 'comeco' ? 1 : momento === 'fim' ? total : Math.max(1, Math.ceil(total / 2));
+}
+
+/** As surpresas planejadas (modo surpresa) para um capítulo. */
+export function surpresasDoCapitulo(
+  acontecimentos: readonly Acontecimento[],
+  capitulo: number,
+  totalDeCapitulos: number,
+): Acontecimento[] {
+  return acontecimentos.filter(
+    (item) =>
+      item.oculto === true &&
+      item.descricao.trim() !== '' &&
+      capituloDoAcontecimento(item.momento, totalDeCapitulos) === capitulo,
+  );
+}
+
 /** Limites e atalhos para o número de capítulos de uma série (01_produto.md, seção 5.1). */
 export const MIN_CAPITULOS_DA_SERIE = 2;
 export const MAX_CAPITULOS_DA_SERIE = 100;

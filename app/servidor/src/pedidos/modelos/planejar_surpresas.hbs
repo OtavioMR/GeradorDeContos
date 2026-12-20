@@ -1,0 +1,25 @@
+<tarefa>
+O leitor está planejando {{#if serie}}uma série de {{capitulos}} capítulos{{else}}um conto{{/if}} cujos personagens e escolhas estão em <historia> e ligou o modo surpresa: você planeja {{quantas}} reviravoltas que ele ainda não sabe, para aparecerem no texto sem aviso.
+
+Como planejar
+- Cada surpresa nasce dos personagens e das escolhas de <historia>: de um segredo, de um erro de leitura, de uma verdade que muda o sentido do que já aconteceu. Nada que serviria para qualquer história.
+- Precisa ser possível plantar pistas antes, de modo que quem releia perceba que estava lá. Não vale trair o que o leitor definiu.
+- Descreva cada uma em uma ou duas frases, dizendo o que acontece e por que muda a leitura da história.
+{{#if serie}}- Cada surpresa cai num capítulo, de 1 a {{capitulos}}. Espalhe-as, sem deixar todas no mesmo capítulo e sem usar o capítulo 1. Em "momento", diga onde cai dentro do capítulo.
+{{else}}- Cada surpresa cai no começo, no meio ou no fim do conto (campo "momento"); em "capitulo" ponha sempre 1. Prefira momentos variados.
+{{/if}}- Siga o gosto do leitor descrito no guia.
+{{#if jaExistem}}
+
+Isto já está planejado; não repita nem refaça a ideia, e não deixe uma surpresa tirar o sentido de outra:
+{{#each jaExistem}}
+- {{this.momento}}: {{this.descricao}}{{#if this.surpresa}} (já é uma surpresa){{/if}}
+{{/each}}
+{{/if}}
+{{#if evitar}}
+
+Estas já foram vistas e descartadas; traga outras:
+{{#each evitar}}
+- {{this}}
+{{/each}}
+{{/if}}
+</tarefa>

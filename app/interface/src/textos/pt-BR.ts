@@ -316,6 +316,7 @@ export const textos = {
       revisar_capitulo: 'Revisão do capítulo',
       reescrever_trecho: 'Reescrita de trecho',
       generalizar_preferencia: 'Regra de preferência',
+      planejar_surpresas: 'Planejamento de surpresas',
     },
     decisao: {
       cotaTitulo: 'A cota da IA acabou',
@@ -844,6 +845,20 @@ export const textos = {
       motivo: (texto: string) => `Motivo: ${texto}`,
       noMomento: (momento: string) => `Momento: ${momento}`,
       semSugestoes: 'Não sobrou nenhuma sugestão. Peça outras.',
+      surpresa: {
+        titulo: 'Modo surpresa',
+        dica: 'A IA planeja reviravoltas que você só descobre lendo. Elas ficam escondidas: aqui você vê só onde caem.',
+        planejar: 'Planejar surpresas',
+        planejarMais: 'Planejar mais surpresas',
+        planejadaNoCapitulo: (n: number) => `Uma surpresa planejada para o capítulo ${n}`,
+        planejadaNoMomento: (momento: string) => `Uma surpresa planejada para ${momento} do conto`,
+        momentos: { comeco: 'o começo', meio: 'o meio', fim: 'o fim' },
+        tirar: (n: number) => `Tirar a surpresa ${n}`,
+        vazio: 'Nenhuma surpresa planejada. É opcional.',
+        limite: 'Já são surpresas suficientes para esta história.',
+        noResumo: (n: number) =>
+          n === 1 ? '1 surpresa planejada (escondida)' : `${n} surpresas planejadas (escondidas)`,
+      },
     },
     tamanho: {
       titulo: 'Tamanho',
@@ -1265,6 +1280,14 @@ export const textos = {
     voltar: 'Voltar para a história',
     carregando: 'Abrindo a bíblia…',
     naoAchei: 'Não achei essa história.',
+    surpresas: {
+      titulo: 'Surpresas',
+      dica: 'Reviravoltas que a IA planejou e você ainda não leu. O conteúdo só aparece depois que o capítulo é escrito.',
+      escondida: (n: number) => `Uma surpresa planejada para o capítulo ${n}`,
+      escondidaNoConto: (momento: string) => `Uma surpresa planejada para ${momento} do conto`,
+      revelada: (n: number) => `Revelada no capítulo ${n}`,
+      reveladaNoConto: 'Revelada no conto',
+    },
     versaoAprovada: (versao: number) => `Versão ${versao}, aprovada`,
     versaoNaoAprovada: (versao: number) => `Versão ${versao}, não aprovada`,
     versaoMudou: (versao: number, aprovada: number) =>

@@ -1,10 +1,12 @@
-import type {
-  IdDaSecaoDaBiblia,
-  IdDoModelo,
-  ItemDaBiblia,
-  MarcaDeOrigem as Marca,
-  Origem,
-  SecaoDaBiblia,
+import {
+  capituloDoAcontecimento,
+  type Historia,
+  type IdDaSecaoDaBiblia,
+  type IdDoModelo,
+  type ItemDaBiblia,
+  type MarcaDeOrigem as Marca,
+  type Origem,
+  type SecaoDaBiblia,
 } from '@gc/compartilhado';
 import { ArrowLeft, History, Lock, Plus, RefreshCw, Trash2, Unlock } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -636,6 +638,56 @@ export function PainelDaBiblia({
   );
 }
 
+/**
+ * Modo surpresa: as surpresas planejadas aparecem sem o conteúdo ("Uma surpresa planejada para o
+ * capítulo 9") até o capítulo delas ser escrito; depois disso a tela mostra o que era.
+ */
+function Surpresas({ historia }: { historia: Historia }) {
+  const lista = historia.acontecimentos.filter((item) => item.oculto === true);
+  if (lista.length === 0) return null;
+  const serie = historia.tipo === 'serie';
+  const total = serie ? (historia.serie?.capitulosPlanejados ?? 1) : 1;
+  const s = t.surpresas;
+  return (
+    <section
+      className={`${estilos.painelSecao} ${estilos.surpresas}`}
+      aria-labelledby="biblia-surpresas"
+    >
+      <h2 id="biblia-surpresas" className={estilos.tituloSecao}>
+        {s.titulo}
+      </h2>
+      <p className={estilos.dicaArquivo}>{s.dica}</p>
+      <ul className={estilos.listaItens}>
+        {lista.map((item) => {
+          const capitulo = capituloDoAcontecimento(item.momento, total);
+          const revelada = historia.progresso.capitulosEscritos >= capitulo;
+          const onde = serie
+            ? s.escondida(capitulo)
+            : s.escondidaNoConto(
+                { comeco: 'o começo', meio: 'o meio', fim: 'o fim' }[
+                  typeof item.momento === 'string' ? item.momento : 'meio'
+                ],
+              );
+          return (
+            <li key={item.id} className={estilos.item}>
+              {revelada ? (
+                <>
+                  <p>{item.descricao}</p>
+                  <span className={estilos.dicaArquivo}>
+                    {serie ? s.revelada(capitulo) : s.reveladaNoConto}
+                  </span>
+                </>
+              ) : (
+                <p>{onde}</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 /** Tela da bíblia da história (05_interface.md, seção 7.3). */
 export function Biblia() {
   const { id } = useParams();
@@ -656,6 +708,7 @@ export function Biblia() {
         {...(h.ia?.planejamento ? { modeloSugerido: h.ia.planejamento } : {})}
         titulo={t.titulo(tituloDe(h))}
       />
+      <Surpresas historia={h} />
     </div>
   );
 }
