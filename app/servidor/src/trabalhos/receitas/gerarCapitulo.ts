@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  RegistroDeContinuidadeDaIA,
   TAMANHOS,
   Tamanho,
   cenasDoTamanho,
@@ -18,6 +19,7 @@ import {
   recalcularProgressoDaHistoria,
   salvarCapitulo,
 } from '../../dominio/capitulos.ts';
+import { gravarRegistroDaIA, lerRegistroDeContinuidade } from '../../dominio/continuidade.ts';
 import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { lerMapa, marcarCapituloNoMapa } from '../../dominio/mapa.ts';
@@ -31,9 +33,13 @@ import {
   nomeDoFinal,
 } from '../../pedidos/capitulo.ts';
 import { camadaDaBiblia } from '../../pedidos/biblia.ts';
+import { camadaDaContinuidade } from '../../pedidos/continuidade.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
+import { montarPedidoDeContinuidade } from './continuidade.ts';
 import type { DefinicaoDeReceita, PassoPlanejado } from '../receita.ts';
+
+type Emitir = (evento: string, dados: unknown) => void;
 
 /** O que a rota guarda nos parâmetros do trabalho que escreve um capítulo. */
 export const ParametrosDaEscrita = z.object({
@@ -50,6 +56,8 @@ export const ParametrosDaEscrita = z.object({
   /** "Refazer": escreve de novo um capítulo pronto, com uma instrução opcional. */
   refazer: z.boolean().optional(),
   instrucao: z.string().optional(),
+  /** Séries: registra a continuidade ao fim da escrita sem atrasar o estado pronto do capítulo. */
+  registrarContinuidade: z.boolean().optional(),
 });
 export type ParametrosDaEscrita = z.infer<typeof ParametrosDaEscrita>;
 
@@ -89,7 +97,7 @@ function passosDeEscrita(p: ParametrosDaEscrita): PassoPlanejado[] {
 }
 
 /** `gerar_capitulo` e `continuar_capitulo` (04_ia.md, seções 8 e 11.2). */
-export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
+export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): DefinicaoDeReceita {
   return {
     passos(trabalho) {
       const p = lerParametros(trabalho);
@@ -97,7 +105,15 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       if (p.fazerPlano || p.soPlano) {
         passos.push({ rotulo: 'Planejando as cenas', tarefa: 'plano_de_cenas' });
       }
-      if (!p.soPlano) passos.push(...passosDeEscrita(p));
+      if (!p.soPlano) {
+        passos.push(...passosDeEscrita(p));
+        if (p.registrarContinuidade) {
+          passos.push({
+            rotulo: 'Registrando a continuidade',
+            tarefa: 'registrar_continuidade',
+          });
+        }
+      }
       return passos;
     },
 
@@ -105,6 +121,20 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       const p = lerParametros(trabalho);
       const capitulo = trabalho.capitulo ?? 1;
       const historiaId = trabalho.historiaId ?? '';
+
+      if (passo.tarefa === 'registrar_continuidade') {
+        const partes: string[] = [];
+        if (p.textoInicial?.trim()) partes.push(p.textoInicial.trim());
+        for (const item of trabalho.passos) {
+          if (item.tarefa === 'plano_de_cenas' || item.tarefa === 'registrar_continuidade') {
+            continue;
+          }
+          const texto = anteriores.get(item.numero)?.trim();
+          if (texto) partes.push(texto);
+        }
+        return montarPedidoDeContinuidade(caminhos, historiaId, capitulo, partes.join(SEPARADOR));
+      }
+
       const [guia, regras, historia, plano] = await Promise.all([
         lerGuia(caminhos),
         lerRegras(caminhos),
@@ -113,9 +143,10 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       ]);
       const meta = palavrasAlvoDoTamanho(p.tamanho);
       const total = cenasDoPlano(p.tamanho);
-      const [camadaHistoria, camadaBiblia, camadaAnterior] = await Promise.all([
+      const [camadaHistoria, camadaBiblia, camadaContinuidade, camadaAnterior] = await Promise.all([
         camadaDaHistoria(caminhos, historia),
         camadaDaBiblia(caminhos, historia),
+        camadaDaContinuidade(caminhos, historiaId, capitulo),
         camadaDoCapituloAnterior(caminhos, historiaId, capitulo),
       ]);
       const base = {
@@ -123,9 +154,11 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
         regras,
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
+        ...(camadaContinuidade ? { continuidade: camadaContinuidade } : {}),
         ...(camadaAnterior ? { capituloAnterior: camadaAnterior } : {}),
       };
       const temCapituloAnterior = Boolean(camadaAnterior);
+      const temContinuidade = Boolean(camadaContinuidade);
 
       if (passo.tarefa === 'plano_de_cenas') {
         let capituloDoMapa: string | undefined;
@@ -145,6 +178,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
             cenas: total,
             palavras: meta,
             temCapituloAnterior,
+            temContinuidade,
             ...(capituloDoMapa ? { capituloDoMapa } : {}),
             ...pedidoDoLeitor(p),
           },
@@ -181,6 +215,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
             minimo: TAMANHOS.curto.minimo,
             maximo: TAMANHOS.curto.maximo,
             temCapituloAnterior,
+            temContinuidade,
           },
         });
         return {
@@ -247,6 +282,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
           maximo: Math.round(alvo * 1.15),
           temTextoAnterior: jaEscrito !== '',
           temCapituloAnterior,
+          temContinuidade,
         },
       });
       return {
@@ -265,7 +301,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       if (p.soPlano) return `O plano do capítulo ${capitulo} ficou pronto`;
       let palavras = 0;
       for (const passo of trabalho.passos) {
-        if (passo.tarefa !== 'plano_de_cenas')
+        if (passo.tarefa !== 'plano_de_cenas' && passo.tarefa !== 'registrar_continuidade')
           palavras += contarPalavras(textos.get(passo.numero) ?? '');
       }
       return `O capítulo ${capitulo} ficou pronto (${palavras.toLocaleString('pt-BR')} palavras)`;
@@ -305,11 +341,13 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       if (p.soPlano) return;
 
       // 2. O texto do capítulo: as cenas prontas e a que está pela metade.
+      const ehProsa = (tarefa: Trabalho['passos'][number]['tarefa']) =>
+        tarefa !== 'plano_de_cenas' && tarefa !== 'registrar_continuidade';
       const partes: string[] = [];
       if (p.textoInicial?.trim()) partes.push(p.textoInicial.trim());
       let cenasDoTrabalho = 0;
-      for (const passo of trabalho.passos) {
-        if (passo.tarefa === 'plano_de_cenas') continue;
+      const passosDeProsa = trabalho.passos.filter((passo) => ehProsa(passo.tarefa));
+      for (const passo of passosDeProsa) {
         const texto = (textos.get(passo.numero) ?? '').trim();
         if (texto === '') continue;
         partes.push(texto);
@@ -320,13 +358,15 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
 
       const plano = await lerPlano(caminhos, historiaId, capitulo);
       const historia = await lerHistoria(caminhos, historiaId);
-      const terminou = trabalho.estado === 'concluido';
-      const passoDeEscrita = [...trabalho.passos].reverse().find((passo) => passo.modelo);
+      const prosaTerminou =
+        trabalho.estado === 'concluido' ||
+        (passosDeProsa.length > 0 && passosDeProsa.every((passo) => passo.estado === 'concluido'));
+      const passoDeEscrita = [...passosDeProsa].reverse().find((passo) => passo.modelo);
       const modelo = passoDeEscrita?.modelo ? modeloPorId(passoDeEscrita.modelo) : undefined;
       await salvarCapitulo(caminhos, historiaId, capitulo, {
         titulo: plano?.titulo ?? historia.titulo,
         corpo,
-        situacao: terminou ? 'pronto' : 'incompleto',
+        situacao: prosaTerminou ? 'pronto' : 'incompleto',
         trabalho: trabalho.id,
         motivo: p.textoInicial ? 'continuado' : p.refazer ? 'refeito' : 'gerado',
         ...(p.instrucao ? { instrucao: p.instrucao } : {}),
@@ -340,8 +380,26 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       await recalcularProgressoDaHistoria(caminhos, historiaId, {
         tituloFallback: historia.tipo === 'conto' ? plano?.titulo : undefined,
       });
-      if (terminou && historia.tipo === 'serie') {
+      if (prosaTerminou && historia.tipo === 'serie') {
         await marcarCapituloNoMapa(caminhos, historiaId, capitulo, 'escrito');
+      }
+
+      // 4. Registro de continuidade (séries): salvo quando o passo termina, sem bloquear o texto.
+      const passoDeContinuidade = trabalho.passos.find(
+        (passo) => passo.tarefa === 'registrar_continuidade',
+      );
+      if (passoDeContinuidade?.estado === 'concluido' && passoDeContinuidade.fim) {
+        const existente = await lerRegistroDeContinuidade(caminhos, historiaId, capitulo).catch(
+          () => undefined,
+        );
+        if (existente?.geradoEm !== passoDeContinuidade.fim) {
+          const bruto: unknown = JSON.parse(textos.get(passoDeContinuidade.numero) ?? 'null');
+          const lido = RegistroDeContinuidadeDaIA.parse(bruto);
+          await gravarRegistroDaIA(caminhos, historiaId, capitulo, lido, passoDeContinuidade.fim, {
+            marcarPosterioresComoDesatualizados: Boolean(p.refazer),
+          });
+          emitir?.('dados-alterados', { tipo: 'continuidade', id: historiaId });
+        }
       }
     },
   };

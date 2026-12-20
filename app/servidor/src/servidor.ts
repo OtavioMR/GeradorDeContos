@@ -16,6 +16,7 @@ import {
   receitaRefazerSecaoBiblia,
 } from './trabalhos/receitas/biblia.ts';
 import { receitaGerarMapa, receitaReplanejarCapitulo } from './trabalhos/receitas/mapa.ts';
+import { receitaRegistrarContinuidade } from './trabalhos/receitas/continuidade.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
 import { receitaMudarAlgo } from './trabalhos/receitas/mudarAlgo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
@@ -24,6 +25,7 @@ import { ErroHttp } from './erros.ts';
 import { CanalDeEventos } from './eventos.ts';
 import { rotasDeBiblia } from './rotas/biblia.ts';
 import { rotasDeMapa } from './rotas/mapa.ts';
+import { rotasDeContinuidade } from './rotas/continuidade.ts';
 import { rotasDeCapitulos } from './rotas/capitulos.ts';
 import { rotasDeBoasVindas } from './rotas/boasVindas.ts';
 import { rotasDeConfig } from './rotas/config.ts';
@@ -112,11 +114,21 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
     config,
     receitas: {
       tarefa_rapida: receitaTarefaRapida(opcoes.caminhos),
-      gerar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
-      continuar_capitulo: receitaGerarCapitulo(opcoes.caminhos),
-      refazer_capitulo: receitaGerarCapitulo(opcoes.caminhos),
-      mudar_algo: receitaMudarAlgo(opcoes.caminhos),
-      ajuste_rapido: receitaMudarAlgo(opcoes.caminhos),
+      gerar_capitulo: receitaGerarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      continuar_capitulo: receitaGerarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      refazer_capitulo: receitaGerarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      mudar_algo: receitaMudarAlgo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      ajuste_rapido: receitaMudarAlgo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
       gerar_biblia: receitaGerarBiblia(opcoes.caminhos, (evento, dados) =>
         eventos.emitir(evento, dados),
       ),
@@ -130,6 +142,9 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
         eventos.emitir(evento, dados),
       ),
       replanejar_capitulo: receitaReplanejarCapitulo(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      registrar_continuidade: receitaRegistrarContinuidade(opcoes.caminhos, (evento, dados) =>
         eventos.emitir(evento, dados),
       ),
     },
@@ -182,6 +197,7 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
   rotasDeHistorias(app, contexto);
   rotasDeBiblia(app, contexto);
   rotasDeMapa(app, contexto);
+  rotasDeContinuidade(app, contexto);
   rotasDePersonagens(app, contexto);
   rotasDeIA(app, contexto);
   rotasDeCapitulos(app, contexto);

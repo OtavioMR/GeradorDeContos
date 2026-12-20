@@ -54,6 +54,39 @@ export function estimarTokens(texto: string): number {
 }
 
 const MARCA_DE_CORTE = '[…]';
+const SEPARADOR_DE_CENAS = /\n{2,}\*\s+\*\s+\*\n{2,}/;
+
+function duasFrases(texto: string): string {
+  const limpo = texto.replace(/\s+/g, ' ').trim();
+  if (limpo.length <= 280) return limpo;
+  const frases = limpo.match(/[^.!?…]+[.!?…]+/g);
+  if (frases && frases.length > 0) {
+    const resumo = frases.slice(0, 2).join(' ').trim();
+    if (resumo.length <= 360) return resumo;
+  }
+  return `${limpo.slice(0, 277).trimEnd()}…`;
+}
+
+/**
+ * Em `texto_ja_escrito` (04_ia.md, seção 10): quando passa do teto e há mais de 2 cenas,
+ * resume as cenas antigas em até 2 frases e mantém as 2 últimas cenas inteiras.
+ */
+export function resumirCenasAntigas(texto: string, maxTokens: number): string {
+  if (estimarTokens(texto) <= maxTokens) return texto;
+  const cenas = texto
+    .split(SEPARADOR_DE_CENAS)
+    .map((cena) => cena.trim())
+    .filter((cena) => cena !== '');
+  if (cenas.length <= 2) return cortarParaCaber(texto, maxTokens, 'fim');
+
+  const antigas = cenas
+    .slice(0, -2)
+    .map((cena, i) => `[Resumo da cena ${i + 1}] ${duasFrases(cena)}`);
+  const ultimas = cenas.slice(-2);
+  const combinado = [...antigas, ...ultimas].join('\n\n* * *\n\n');
+  if (estimarTokens(combinado) <= maxTokens) return combinado;
+  return cortarParaCaber(combinado, maxTokens, 'fim');
+}
 
 /** Corta o texto para caber, sem partir um parágrafo ao meio quando dá. */
 export function cortarParaCaber(
@@ -103,19 +136,32 @@ export function aplicarOrcamento(
       if (total() <= meta) break;
       const camada = resultado.find((item) => item.nome === nome);
       if (!camada || estimarTokens(camada.texto) <= TETOS[nome]) continue;
-      camada.texto = cortarParaCaber(
-        camada.texto,
-        TETOS[nome],
-        GUARDAM_O_FIM.has(nome) ? 'fim' : 'inicio',
-      );
+      camada.texto =
+        nome === 'texto_ja_escrito'
+          ? resumirCenasAntigas(camada.texto, TETOS[nome])
+          : cortarParaCaber(camada.texto, TETOS[nome], GUARDAM_O_FIM.has(nome) ? 'fim' : 'inicio');
       avisos.push(`cortada:${nome}`);
     }
-    // Último recurso: o texto já escrito encolhe além do teto, guardando o que está mais perto do fim.
+    // Último recurso: encolhe camadas variáveis guardando o essencial até caber na meta.
     if (total() > meta) {
       const escrito = resultado.find((camada) => camada.nome === 'texto_ja_escrito');
       if (escrito) {
         const alvo = Math.max(1_000, estimarTokens(escrito.texto) - (total() - meta));
         escrito.texto = cortarParaCaber(escrito.texto, alvo, 'fim');
+      }
+    }
+    if (total() > meta) {
+      for (const nome of ['capitulo_anterior', 'continuidade', 'biblia'] as const) {
+        if (total() <= meta) break;
+        const camada = resultado.find((item) => item.nome === nome);
+        if (!camada) continue;
+        const minimo = nome === 'capitulo_anterior' ? 400 : 1_000;
+        const alvo = Math.max(minimo, estimarTokens(camada.texto) - (total() - meta));
+        camada.texto = cortarParaCaber(
+          camada.texto,
+          alvo,
+          GUARDAM_O_FIM.has(nome) ? 'fim' : 'inicio',
+        );
       }
     }
   }

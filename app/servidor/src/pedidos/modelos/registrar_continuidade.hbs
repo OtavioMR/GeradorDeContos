@@ -1,0 +1,14 @@
+<tarefa>
+Registre a continuidade factual do capítulo {{capitulo}} recém-escrito, seguindo o formato JSON pedido.
+
+Regras essenciais:
+- Diferencie claramente o que **aconteceu de fato** (`resumoFactual`) do que cada personagem **sabe, suspeita ou acredita errado** (`escondido` e `personagens`). Nunca misture suposição de personagem com fato da história.
+- Em `resumoCurto`, escreva uma única frase concisa para a linha do tempo.
+- Em `fatosFixos`, liste tudo o que não pode ser contradito nos próximos capítulos: objetos (quem ficou com o quê), ferimentos, promessas, mensagens, horários e lugares.
+- Em `pendencias`, reutilize o `id` das pendências já listadas em <continuidade> quando alguma for resolvida ou mantida; só omita o `id` para pendências novas.
+- Em `relacoes`, avalie cada par relevante de 1 a 5 em `proximidade`, `confianca` e `tensao`, com uma `nota` objetiva do momento atual.
+- Em `proximoPasso`, descreva brevemente o que tende a acontecer ou ser retomado no capítulo seguinte.
+
+Texto do capítulo {{capitulo}}:
+{{textoDoCapitulo}}
+</tarefa>

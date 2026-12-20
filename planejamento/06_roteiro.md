@@ -24,7 +24,7 @@
 | 3.1 | Nova série | Pronto (19/12/2026) |
 | 3.2 | Mapa de capítulos | Pronto (19/12/2026) |
 | 3.3 | Escrita em série | Pronto (19/12/2026) |
-| 3.4 | Continuidade | A fazer |
+| 3.4 | Continuidade | Pronto (19/12/2026) |
 | 3.5 | Painel da história | A fazer |
 | 3.6 | Raio-x e revisão automática | A fazer |
 | 3.7 | Mudanças de rumo (**v0.3**) | A fazer |
@@ -296,6 +296,13 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Servidor: `extrairFinalDoCapituloAnterior`, `formatarCapituloAnterior`, `camadaDoCapituloAnterior` e `formatarCapituloDoMapa` em `app/servidor/src/pedidos/capitulo.ts`; modelos `plano_de_cenas.hbs`, `escrever_cena.hbs` e `escrever_capitulo_curto.hbs` atualizados; `marcarCapituloNoMapa` e `atualizarTamanhoNoMapa` em `dominio/mapa.ts` (sem incrementar a versão do mapa); `recalcularProgressoDaHistoria` em `dominio/capitulos.ts`; `gerarCapitulo.ts` e `mudarAlgo.ts` com camada 7 e recálculo de progresso; `rotas/capitulos.ts` aceitando `1..capitulosPlanejados` em séries e respeitando `tamanhoDoCapitulo` sem sobrescrever `historia.tamanho`.
 - Interface: `useCapitulos` em `dados/capitulos.ts`; gaveta lateral `IndiceDeCapitulos.tsx` (atalho `←`/`→` entre capítulos e `Escape` para fechar); botão principal **Próximo capítulo** em `AcoesDaLeitura.tsx` nas séries (exceto no último capítulo); resumo do mapa, tamanho por capítulo e aviso gentil de capítulo anterior não escrito em `AntesDeEscrever.tsx`; `key={numero}` e link para a história em `Capitulo.tsx`; lista de capítulos planejados/escritos e ação principal dinâmica em `VisaoGeral.tsx`; contagem `X de Y capítulos` em `situacao.ts`; atalhos **Escrever**/**Ler** em `CartaoDeCapitulo.tsx` e `Mapa.tsx`.
 - Decisões D83 a D85 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.4):**
+- **Pronto quando:** [x] corrigir um registro muda o estado e o pedido seguinte (`calcularEstadoDaHistoria`, `salvarRegistroEditado`, `formatarContinuidadeParaPedido` e `camadaDaContinuidade`, testados em `app/servidor/src/dominio/continuidade.test.ts`, `app/servidor/src/pedidos/continuidade.test.ts`, `app/servidor/src/rotas/continuidade.test.ts`, `app/interface/src/telas/continuidade/Continuidade.test.tsx` e no fluxo no Edge `e2e/continuidade.spec.ts`); [x] uma série de teste com 30 capítulos (falso) mantém o pedido abaixo de ~45 mil tokens (testado em `app/servidor/src/pedidos/continuidade.test.ts`, com compactação progressiva de `<continuidade>` e resumo das cenas antigas em `texto_ja_escrito`).
+- Compartilhado: `app/compartilhado/src/esquemas/continuidade.ts` (`RegistroDeContinuidade`, `FatoFixoManual`, `ArquivoDeFatosManuais`, `EstadoDaHistoria`), `registrar_continuidade` em `TarefaDeIA`/`Receita`/`TAREFAS`, `RegistroDeContinuidadeDaIA` em `saidasDasTarefas.ts` (com `z.array(Texto).length(2)` sem `z.tuple`), e contratos de API em `api.ts`.
+- Servidor: `app/servidor/src/dominio/continuidade.ts` (`continuidade/NN.json`, `continuidade/fatos-manuais.json`, `calcularEstadoDaHistoria`, marcação de registros posteriores como desatualizados e limpeza), `app/servidor/src/pedidos/continuidade.ts` (camada 6 `<continuidade>` com estado atual + 2 últimos registros + linha do tempo), `resumirCenasAntigas` e cortes de segurança em `app/servidor/src/pedidos/orcamento.ts`, modelo `registrar_continuidade.hbs` e instruções `temContinuidade` nos modelos de escrita/planejamento, receita avulsa `trabalhos/receitas/continuidade.ts`, integração em `gerarCapitulo.ts`/`mudarAlgo.ts`/`rotas/capitulos.ts`, e rotas em `app/servidor/src/rotas/continuidade.ts`.
+- Interface: `dados/continuidade.ts`, tela `/historia/:id/continuidade` (`Continuidade.tsx` e `Continuidade.module.css`) com abas **Registros** (editáveis, marca "Corrigido por você", **Refazer registro**, aviso de registros posteriores desatualizados), **Fatos fixos** (manuais e vindos dos capítulos) e **Estado atual**, filtros de `registrar_continuidade` em `dados/capitulos.ts` e `BarraDeEscrita.tsx`, e seção **Continuidade** em `VisaoGeral.tsx`.
+- Decisões D86 a D89 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

@@ -270,6 +270,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         parametros: {
           tamanho,
           fazerPlano: !planoServe,
+          ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
           ...(pedido.data.pedido ? { pedido: pedido.data.pedido } : {}),
           ...(modelo ? { modelo } : {}),
         },
@@ -344,6 +345,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
           tamanho,
           textoInicial: texto.corpo,
           ...(completo ? { cenaExtra: true } : {}),
+          ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
           ...(info.ultimoPedido ? { pedido: info.ultimoPedido } : {}),
           ...(modelo ? { modelo } : {}),
         },
@@ -389,6 +391,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         tamanho,
         refazer: true,
         fazerPlano: pedido.data.planoNovo === true || !planoServe,
+        ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
         ...(pedido.data.instrucao ? { instrucao: pedido.data.instrucao } : {}),
         ...(info.ultimoPedido ? { pedido: info.ultimoPedido } : {}),
         ...(modelo ? { modelo } : {}),
@@ -415,6 +418,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         textoInicial: texto.corpo,
         instrucao: ajuste ? AJUSTES_RAPIDOS[ajuste].instrucao : pedido.data.pedido,
         fator: ajuste ? AJUSTES_RAPIDOS[ajuste].fator : 1,
+        ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
         ...(modelo ? { modelo } : {}),
       },
     });

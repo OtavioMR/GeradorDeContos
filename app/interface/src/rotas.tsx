@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import { VisaoGeral } from './telas/historia/VisaoGeral.tsx';
 import { Biblia } from './telas/biblia/Biblia.tsx';
 import { Mapa } from './telas/mapa/Mapa.tsx';
+import { Continuidade } from './telas/continuidade/Continuidade.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { Atividade } from './telas/atividade/Atividade.tsx';
 import { Configuracoes } from './telas/configuracoes/Configuracoes.tsx';
@@ -29,6 +30,7 @@ export const rotas: RouteObject[] = [
       { path: 'historia/:id', element: <VisaoGeral /> },
       { path: 'historia/:id/biblia', element: <Biblia /> },
       { path: 'historia/:id/mapa', element: <Mapa /> },
+      { path: 'historia/:id/continuidade', element: <Continuidade /> },
       { path: 'historia/:id/capitulo/:n', element: <Capitulo /> },
       { path: 'historia/:id/capitulo/:n/versoes', element: <Versoes /> },
       { path: 'historia/:id/elenco/:personagemId', element: <Ficha /> },

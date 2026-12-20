@@ -4,6 +4,7 @@ import { CAMPOS_DA_FICHA } from '../ficha.ts';
 import { TipoDeFinal } from './capitulo.ts';
 import { Origem, type Escolha } from './comuns.ts';
 import type { IdDaSecaoDaBiblia } from './biblia.ts';
+import { TipoDeFatoFixo } from './continuidade.ts';
 import { MAX_CAPITULOS_DA_SERIE, MIN_CAPITULOS_DA_SERIE, MomentoDoConto } from './historia.ts';
 
 /**
@@ -278,3 +279,67 @@ export function esquemaDoMapa(quantidade: number) {
     capitulos: z.array(CapituloPlanejadoDaIA).length(quantidade),
   });
 }
+
+/**
+ * `registrar_continuidade`: saída estruturada de continuidade de um capítulo (03_dados.md, 7.1).
+ * Usa `z.array(Texto).length(2)` em `entre` (não `z.tuple`) para compatibilidade com
+ * `--json-schema` e com o `ProvedorFalso`.
+ */
+export const RegistroDeContinuidadeDaIA = z.object({
+  periodo: Texto.describe('Quando a ação do capítulo acontece (ex.: sábado, 14 de março, manhã)'),
+  resumoFactual: Texto.describe('O que aconteceu de fato no capítulo, sem interpretação inventada'),
+  resumoCurto: Texto.max(300).describe('Uma frase curta para a linha do tempo'),
+  personagens: z.array(
+    z.object({
+      nome: Texto,
+      estadoEmocional: Texto,
+      sabeAgora: z.array(Texto),
+      esconde: z.array(Texto),
+      mudou: z.string().trim().optional(),
+    }),
+  ),
+  relacoes: z.array(
+    z.object({
+      entre: z.array(Texto).length(2).describe('Os dois nomes do par'),
+      proximidade: z.number().int().min(1).max(5),
+      confianca: z.number().int().min(1).max(5),
+      tensao: z.number().int().min(1).max(5),
+      nota: z.string().trim(),
+    }),
+  ),
+  revelado: z.array(
+    z.object({
+      fato: Texto,
+      para: z.array(Texto).describe('Quem ficou sabendo ("leitor" ou nomes)'),
+    }),
+  ),
+  escondido: z.array(
+    z.object({
+      fato: Texto,
+      quemSabe: z.array(Texto),
+      quemSuspeita: z.array(Texto),
+      quemAcreditaErrado: z.array(
+        z.object({
+          quem: Texto,
+          acredita: Texto,
+        }),
+      ),
+    }),
+  ),
+  pendencias: z.array(
+    z.object({
+      id: z.string().trim().optional(),
+      descricao: Texto,
+      estado: z.enum(['aberta', 'resolvida']),
+      desde: z.number().int().positive(),
+    }),
+  ),
+  fatosFixos: z.array(
+    z.object({
+      fato: Texto,
+      tipo: TipoDeFatoFixo,
+    }),
+  ),
+  proximoPasso: Texto.describe('O que tende a acontecer ou ser retomado no capítulo seguinte'),
+});
+export type RegistroDeContinuidadeDaIA = z.infer<typeof RegistroDeContinuidadeDaIA>;

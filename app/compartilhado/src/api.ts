@@ -8,6 +8,18 @@ import { CapituloInfo, PlanoDeCenas, TipoDeFinal } from './esquemas/capitulo.ts'
 import { Biblia, IdDaSecaoDaBiblia, ResumoDeVersaoDaBiblia } from './esquemas/biblia.ts';
 import { MapaDeCapitulos, ResumoDeVersaoDoMapa } from './esquemas/mapa.ts';
 import {
+  CrencaErrada,
+  EstadoDaHistoria,
+  EstadoDePendencia,
+  EstadoDePersonagemNoRegistro,
+  FatoEscondido,
+  FatoFixoManual,
+  FatoRevelado,
+  RegistroDeContinuidade,
+  RelacaoNoRegistro,
+  TipoDeFatoFixo,
+} from './esquemas/continuidade.ts';
+import {
   Acontecimento,
   ConfigDaSerie,
   Historia,
@@ -544,3 +556,95 @@ export const PedidoParaDividirCapitulo = z.object({
   versaoEsperada: z.number().int().positive().optional(),
 });
 export type PedidoParaDividirCapitulo = z.infer<typeof PedidoParaDividirCapitulo>;
+
+/** `GET /api/historias/:id/continuidade` */
+export const RespostaDaContinuidade = z.object({
+  registros: z.array(RegistroDeContinuidade),
+  fatosManuais: z.array(FatoFixoManual),
+  estado: EstadoDaHistoria,
+  trabalhoId: Id.nullable(),
+});
+export type RespostaDaContinuidade = z.infer<typeof RespostaDaContinuidade>;
+
+/** `PUT /api/historias/:id/continuidade/:n`: salva correções manuais num registro. */
+export const PedidoParaSalvarRegistro = z.object({
+  periodo: z.string().trim().max(300).default(''),
+  resumoFactual: z.string().trim().max(5000).default(''),
+  resumoCurto: z.string().trim().max(500).default(''),
+  personagens: z.array(EstadoDePersonagemNoRegistro).default([]),
+  relacoes: z.array(RelacaoNoRegistro).default([]),
+  revelado: z.array(FatoRevelado).default([]),
+  escondido: z.array(FatoEscondido).default([]),
+  pendencias: z
+    .array(
+      z.object({
+        id: Id.optional(),
+        descricao: z.string().trim().min(1).max(600),
+        estado: EstadoDePendencia,
+        desde: z.number().int().positive(),
+      }),
+    )
+    .default([]),
+  fatosFixos: z
+    .array(
+      z.object({
+        id: Id.optional(),
+        fato: z.string().trim().min(1).max(500),
+        tipo: TipoDeFatoFixo,
+      }),
+    )
+    .default([]),
+  proximoPasso: z.string().trim().max(1000).default(''),
+});
+export type PedidoParaSalvarRegistro = z.infer<typeof PedidoParaSalvarRegistro>;
+
+/** Resposta de `PUT /api/historias/:id/continuidade/:n` */
+export const RespostaDeSalvarRegistro = z.object({
+  registro: RegistroDeContinuidade,
+  estado: EstadoDaHistoria,
+});
+export type RespostaDeSalvarRegistro = z.infer<typeof RespostaDeSalvarRegistro>;
+
+/** `POST /api/historias/:id/continuidade/:n/gerar` */
+export const PedidoDeGerarContinuidade = z.object({
+  modelo: IdDoModelo.optional(),
+  reescrito: z.boolean().optional(),
+});
+export type PedidoDeGerarContinuidade = z.infer<typeof PedidoDeGerarContinuidade>;
+
+/** `POST /api/historias/:id/continuidade/desatualizados/confirmar` */
+export const PedidoDeConfirmarDesatualizados = z.object({
+  capitulos: z.array(z.number().int().positive()).optional(),
+});
+export type PedidoDeConfirmarDesatualizados = z.infer<typeof PedidoDeConfirmarDesatualizados>;
+
+/** `POST /api/historias/:id/continuidade/fatos-manuais` */
+export const PedidoDeNovoFatoManual = z.object({
+  fato: z.string().trim().min(1).max(500),
+  tipo: TipoDeFatoFixo.default('outro'),
+  capitulo: z.number().int().positive().optional(),
+});
+export type PedidoDeNovoFatoManual = z.infer<typeof PedidoDeNovoFatoManual>;
+
+/** `PATCH /api/historias/:id/continuidade/fatos-manuais/:fatoId` */
+export const MudancaDeFatoManual = z
+  .object({
+    fato: z.string().trim().min(1).max(500),
+    tipo: TipoDeFatoFixo,
+    capitulo: z.number().int().positive().nullable(),
+  })
+  .partial();
+export type MudancaDeFatoManual = z.infer<typeof MudancaDeFatoManual>;
+
+export const RespostaDeFatoManual = z.object({
+  fato: FatoFixoManual,
+  estado: EstadoDaHistoria,
+});
+export type RespostaDeFatoManual = z.infer<typeof RespostaDeFatoManual>;
+
+export const RespostaDeEstado = z.object({
+  estado: EstadoDaHistoria,
+});
+export type RespostaDeEstado = z.infer<typeof RespostaDeEstado>;
+
+export { CrencaErrada };

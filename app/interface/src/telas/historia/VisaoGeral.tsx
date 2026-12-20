@@ -16,6 +16,7 @@ import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
 import { useCapitulo, useCapitulos } from '../../dados/capitulos.ts';
 import { useBiblia } from '../../dados/biblia.ts';
 import { useMapa } from '../../dados/mapa.ts';
+import { useContinuidade } from '../../dados/continuidade.ts';
 import { useTrabalhos } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
 import { useAcoesDePersonagem, useElenco, usePersonagens } from '../../dados/personagens.ts';
@@ -101,6 +102,7 @@ export function VisaoGeral() {
   const { data: historia, isError } = useHistoria(id);
   const bibliaDados = useBiblia(id);
   const mapaDados = useMapa(historia?.tipo === 'serie' ? id : undefined);
+  const continuidadeDados = useContinuidade(historia?.tipo === 'serie' ? id : undefined);
   const capitulo = useCapitulo(id, 1);
   const capitulosDados = useCapitulos(historia?.tipo === 'serie' ? id : undefined);
   const { data: trabalhos } = useTrabalhos();
@@ -296,6 +298,25 @@ export function VisaoGeral() {
           </p>
           <Link className={estilos.ligacao} to={paraOMapa}>
             {t.mapaAbrir}
+          </Link>
+        </section>
+      ) : null}
+
+      {serie ? (
+        <section className={estilos.secao}>
+          <h2>{t.continuidade}</h2>
+          <p className={estilos.legenda}>
+            {continuidadeDados.data &&
+            (continuidadeDados.data.registros.length > 0 ||
+              continuidadeDados.data.fatosManuais.length > 0)
+              ? t.continuidadeResumo(
+                  continuidadeDados.data.registros.length,
+                  continuidadeDados.data.fatosManuais.length,
+                )
+              : t.continuidadeVazia}
+          </p>
+          <Link className={estilos.ligacao} to={`/historia/${historia.id}/continuidade`}>
+            {t.continuidadeAbrir}
           </Link>
         </section>
       ) : null}

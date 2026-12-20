@@ -76,6 +76,7 @@ export function useAcoesDoCapitulo(historiaId: string, numero: number) {
     void cliente.invalidateQueries({ queryKey: chavesDeCapitulo.um(historiaId, numero) });
     void cliente.invalidateQueries({ queryKey: chavesDeCapitulo.lista(historiaId) });
     void cliente.invalidateQueries({ queryKey: ['historias', historiaId, 'mapa'] });
+    void cliente.invalidateQueries({ queryKey: ['continuidade', historiaId] });
     void cliente.invalidateQueries({ queryKey: chaves.trabalhos });
   };
   return {
@@ -151,7 +152,7 @@ export function montarTextoDoTrabalho(
   }
   if (typeof inicial === 'string' && inicial.trim() !== '') partes.push(inicial.trim());
   for (const passo of trabalho.passos) {
-    if (passo.tarefa === 'plano_de_cenas') continue;
+    if (passo.tarefa === 'plano_de_cenas' || passo.tarefa === 'registrar_continuidade') continue;
     const texto = (textos[passo.numero] ?? '').trim();
     if (texto !== '') partes.push(texto);
   }

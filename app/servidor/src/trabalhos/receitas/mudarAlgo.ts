@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { esquemaDeMudancas, modeloPorId, type Trabalho } from '@gc/compartilhado';
+import {
+  RegistroDeContinuidadeDaIA,
+  esquemaDeMudancas,
+  modeloPorId,
+  type Trabalho,
+} from '@gc/compartilhado';
 import type { Caminhos } from '../../armazem/pasta.ts';
 import {
   MARCA_DE_CENA,
@@ -8,15 +13,20 @@ import {
   salvarCapitulo,
   separarCenas,
 } from '../../dominio/capitulos.ts';
+import { gravarRegistroDaIA, lerRegistroDeContinuidade } from '../../dominio/continuidade.ts';
 import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras } from '../../ia/posprocessamento.ts';
 import { camadaDaBiblia } from '../../pedidos/biblia.ts';
 import { camadaDoCapituloAnterior } from '../../pedidos/capitulo.ts';
+import { camadaDaContinuidade } from '../../pedidos/continuidade.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
+import { montarPedidoDeContinuidade } from './continuidade.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
+
+type Emitir = (evento: string, dados: unknown) => void;
 
 export const ParametrosDaMudanca = z.object({
   /** O capítulo como estava quando pedi a mudança. */
@@ -24,6 +34,8 @@ export const ParametrosDaMudanca = z.object({
   instrucao: z.string(),
   /** "Mais longo" e "Mais curto" mudam a meta de palavras de cada cena. */
   fator: z.number().positive().default(1),
+  /** Séries: atualiza o registro de continuidade e marca os posteriores como desatualizados. */
+  registrarContinuidade: z.boolean().optional(),
 });
 
 const SEPARADOR = `\n\n${MARCA_DE_CENA}\n\n`;
@@ -38,16 +50,25 @@ const comeco = (cena: string) => (cena.length > 300 ? `${cena.slice(0, 300)}…`
  * `mudar_algo` e `ajuste_rapido` (04_ia.md, seção 11.5): primeiro localiza o que muda, depois
  * reescreve só essas cenas. O capítulo só é gravado quando tudo termina.
  */
-export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
+export function receitaMudarAlgo(caminhos: Caminhos, emitir?: Emitir): DefinicaoDeReceita {
   return {
     passos(trabalho) {
-      const total = separarCenas(lerParametros(trabalho).textoInicial).length;
+      const p = lerParametros(trabalho);
+      const total = separarCenas(p.textoInicial).length;
       return [
         { rotulo: 'Procurando o que mudar', tarefa: 'localizar_mudanca' },
         ...Array.from({ length: total }, (_, i) => ({
           rotulo: `Cena ${i + 1} de ${total}`,
           tarefa: 'reescrever_cena' as const,
         })),
+        ...(p.registrarContinuidade
+          ? [
+              {
+                rotulo: 'Registrando a continuidade',
+                tarefa: 'registrar_continuidade' as const,
+              },
+            ]
+          : []),
       ];
     },
 
@@ -55,21 +76,32 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
       const p = lerParametros(trabalho);
       const cenas = separarCenas(p.textoInicial);
       const capitulo = trabalho.capitulo ?? 1;
+      const historiaId = trabalho.historiaId ?? '';
+
+      if (passo.tarefa === 'registrar_continuidade') {
+        const corpo = cenas
+          .map((cena, i) => semMarcas(anteriores.get(i + 2) ?? cena) || cena)
+          .join(SEPARADOR);
+        return montarPedidoDeContinuidade(caminhos, historiaId, capitulo, corpo);
+      }
+
       const [guia, regras, historia] = await Promise.all([
         lerGuia(caminhos),
         lerRegras(caminhos),
-        lerHistoria(caminhos, trabalho.historiaId ?? ''),
+        lerHistoria(caminhos, historiaId),
       ]);
-      const [camadaHistoria, camadaBiblia, camadaAnterior] = await Promise.all([
+      const [camadaHistoria, camadaBiblia, camadaContinuidade, camadaAnterior] = await Promise.all([
         camadaDaHistoria(caminhos, historia),
         camadaDaBiblia(caminhos, historia),
-        camadaDoCapituloAnterior(caminhos, trabalho.historiaId ?? '', capitulo),
+        camadaDaContinuidade(caminhos, historiaId, capitulo),
+        camadaDoCapituloAnterior(caminhos, historiaId, capitulo),
       ]);
       const base = {
         guia,
         regras,
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
+        ...(camadaContinuidade ? { continuidade: camadaContinuidade } : {}),
         ...(camadaAnterior ? { capituloAnterior: camadaAnterior } : {}),
       };
       const esquema = esquemaDeMudancas(cenas.length);
@@ -146,25 +178,50 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
 
     async aoMudar(trabalho, textos) {
       const historiaId = trabalho.historiaId;
-      if (!historiaId || trabalho.estado !== 'concluido') return;
+      if (!historiaId) return;
+      const passosDeCena = trabalho.passos.filter((passo) => passo.tarefa === 'reescrever_cena');
+      const cenasTerminaram =
+        trabalho.estado === 'concluido' ||
+        (passosDeCena.length > 0 && passosDeCena.every((passo) => passo.estado === 'concluido'));
+      if (!cenasTerminaram) return;
+
       const p = lerParametros(trabalho);
       const capitulo = trabalho.capitulo ?? 1;
       const corpo = separarCenas(p.textoInicial)
         .map((cena, i) => semMarcas(textos.get(i + 2) ?? cena) || cena)
         .join(SEPARADOR);
       const atual = await lerTextoDoCapitulo(caminhos, historiaId, capitulo);
-      const escrito = [...trabalho.passos].reverse().find((passo) => passo.modelo);
-      const modelo = escrito?.modelo ? modeloPorId(escrito.modelo) : undefined;
-      await salvarCapitulo(caminhos, historiaId, capitulo, {
-        titulo: atual?.titulo ?? '',
-        corpo,
-        situacao: 'pronto',
-        trabalho: trabalho.id,
-        motivo: trabalho.receita === 'ajuste_rapido' ? 'ajuste_rapido' : 'mudar_algo',
-        instrucao: p.instrucao,
-        ...(modelo ? { ia: { provedor: modelo.provedor, modelo: modelo.id } } : {}),
-      });
-      await recalcularProgressoDaHistoria(caminhos, historiaId);
+      const passoDeContinuidade = trabalho.passos.find(
+        (passo) => passo.tarefa === 'registrar_continuidade',
+      );
+      if (!atual || atual.corpo !== corpo) {
+        const escrito = [...passosDeCena].reverse().find((passo) => passo.modelo);
+        const modelo = escrito?.modelo ? modeloPorId(escrito.modelo) : undefined;
+        await salvarCapitulo(caminhos, historiaId, capitulo, {
+          titulo: atual?.titulo ?? '',
+          corpo,
+          situacao: 'pronto',
+          trabalho: trabalho.id,
+          motivo: trabalho.receita === 'ajuste_rapido' ? 'ajuste_rapido' : 'mudar_algo',
+          instrucao: p.instrucao,
+          ...(modelo ? { ia: { provedor: modelo.provedor, modelo: modelo.id } } : {}),
+        });
+        await recalcularProgressoDaHistoria(caminhos, historiaId);
+      }
+
+      if (passoDeContinuidade?.estado === 'concluido' && passoDeContinuidade.fim) {
+        const existente = await lerRegistroDeContinuidade(caminhos, historiaId, capitulo).catch(
+          () => undefined,
+        );
+        if (existente?.geradoEm !== passoDeContinuidade.fim) {
+          const bruto: unknown = JSON.parse(textos.get(passoDeContinuidade.numero) ?? 'null');
+          const lido = RegistroDeContinuidadeDaIA.parse(bruto);
+          await gravarRegistroDaIA(caminhos, historiaId, capitulo, lido, passoDeContinuidade.fim, {
+            marcarPosterioresComoDesatualizados: true,
+          });
+          emitir?.('dados-alterados', { tipo: 'continuidade', id: historiaId });
+        }
+      }
     },
   };
 }
