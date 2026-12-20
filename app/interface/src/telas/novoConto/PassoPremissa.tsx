@@ -76,7 +76,7 @@ export function PassoPremissa({
   return (
     <div className={estilos.passo}>
       <AreaDeTexto
-        rotulo={t.pergunta}
+        rotulo={rascunho.tipo === 'serie' ? t.perguntaSerie : t.pergunta}
         dica={t.dica}
         placeholder={t.exemplo}
         value={rascunho.premissa}
@@ -191,7 +191,11 @@ export function PassoPremissa({
               onChange={() => escolherRitmo(ritmo)}
             />
             <strong>{t.ritmo[ritmo].nome}</strong>
-            <span className={estilos.dica}>{t.ritmo[ritmo].explicacao}</span>
+            <span className={estilos.dica}>
+              {ritmo === 'rapido' && rascunho.tipo === 'serie'
+                ? t.ritmo.rapido.explicacaoSerie
+                : t.ritmo[ritmo].explicacao}
+            </span>
           </label>
         ))}
       </fieldset>

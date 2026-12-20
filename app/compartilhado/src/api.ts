@@ -8,7 +8,10 @@ import { CapituloInfo, PlanoDeCenas } from './esquemas/capitulo.ts';
 import { Biblia, IdDaSecaoDaBiblia, ResumoDeVersaoDaBiblia } from './esquemas/biblia.ts';
 import {
   Acontecimento,
+  ConfigDaSerie,
   Historia,
+  MAX_CAPITULOS_DA_SERIE,
+  MIN_CAPITULOS_DA_SERIE,
   PassoDoNovoConto,
   RitmoDoPlanejamento,
 } from './esquemas/historia.ts';
@@ -177,10 +180,16 @@ export const MudancaDeRegra = z.object({
 });
 export type MudancaDeRegra = z.infer<typeof MudancaDeRegra>;
 
-/** `POST /api/historias`: começa um conto em planejamento. */
+/** `POST /api/historias`: começa um conto ou série em planejamento. */
 export const PedidoDeNovaHistoria = z.object({
-  tipo: z.literal('conto').default('conto'),
+  tipo: z.enum(['conto', 'serie']).default('conto'),
   titulo: z.string().trim().max(200).default(''),
+  capitulosPlanejados: z
+    .number()
+    .int()
+    .min(MIN_CAPITULOS_DA_SERIE)
+    .max(MAX_CAPITULOS_DA_SERIE)
+    .optional(),
 });
 export type PedidoDeNovaHistoria = z.infer<typeof PedidoDeNovaHistoria>;
 
@@ -244,6 +253,7 @@ export const MudancaDeHistoria = z
     premissa: Escolha,
     personagensSimples: z.array(z.object({ nome: z.string(), descricao: z.string() })),
     tamanho: Tamanho,
+    serie: ConfigDaSerie,
     ia: z.partialRecord(GrupoDeTarefa, IdDoModelo),
     arquivada: z.boolean(),
     capa: z.object({ cor: CorDeCapa }),

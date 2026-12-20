@@ -30,4 +30,5 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   gerar_biblia: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   refazer_secao_biblia: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   condensar_biblia: { grupo: 'leves', faixa: 'rapida', estruturada: true },
+  sugerir_numero_de_capitulos: { grupo: 'leves', faixa: 'rapida', estruturada: true },
 };

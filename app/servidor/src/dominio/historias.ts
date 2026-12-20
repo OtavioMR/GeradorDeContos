@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import {
+  CAPITULOS_PADRAO_DA_SERIE,
   CORES_DE_CAPA,
   Historia,
   TAMANHO_PADRAO,
@@ -31,7 +32,7 @@ export function novoIdDeHistoria(): string {
 }
 
 /** "O Lado Esquerdo!" vira "o-lado-esquerdo": sem acento, só letras, números e hífens. */
-export function simplificarTitulo(titulo: string): string {
+export function simplificarTitulo(titulo: string, tipo: 'conto' | 'serie' = 'conto'): string {
   const simples = titulo
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -40,7 +41,7 @@ export function simplificarTitulo(titulo: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 40)
     .replace(/-+$/g, '');
-  return simples === '' ? 'conto-novo' : simples;
+  return simples === '' ? (tipo === 'serie' ? 'serie-nova' : 'conto-novo') : simples;
 }
 
 const arquivoDaHistoria = (pasta: string) => join(pasta, 'historia.json');
@@ -89,19 +90,25 @@ export async function listarHistorias(
   return historias.sort((a, b) => b.alteradaEm.localeCompare(a.alteradaEm));
 }
 
-/** Começa um conto em planejamento: tudo "A IA decide", tamanho normal, no passo da premissa. */
+/** Começa um conto ou série em planejamento: tudo "A IA decide", tamanho normal, na premissa. */
 export async function criarHistoria(
   caminhos: Caminhos,
-  entrada: { titulo?: string; tamanho?: Tamanho } = {},
+  entrada: {
+    tipo?: 'conto' | 'serie';
+    titulo?: string;
+    tamanho?: Tamanho;
+    capitulosPlanejados?: number;
+  } = {},
 ): Promise<Historia> {
   const id = novoIdDeHistoria();
   const agora = new Date().toISOString();
   const titulo = entrada.titulo?.trim() ?? '';
+  const tipo = entrada.tipo ?? 'conto';
   const historia: Historia = {
     formato: 1,
     id,
     titulo,
-    tipo: 'conto',
+    tipo,
     situacao: 'planejando',
     arquivada: false,
     criadaEm: agora,
@@ -113,11 +120,14 @@ export async function criarHistoria(
     elenco: [],
     acontecimentos: [],
     tamanho: entrada.tamanho ?? TAMANHO_PADRAO,
+    ...(tipo === 'serie'
+      ? { serie: { capitulosPlanejados: entrada.capitulosPlanejados ?? CAPITULOS_PADRAO_DA_SERIE } }
+      : {}),
     biblia: { existe: false, aprovada: false },
     progresso: { capitulosEscritos: 0, palavras: 0 },
     rascunhoDoPassoAPasso: { passo: 'premissa' },
   };
-  const pasta = join(caminhos.historias, `${simplificarTitulo(titulo)}--${id}`);
+  const pasta = join(caminhos.historias, `${simplificarTitulo(titulo, tipo)}--${id}`);
   await fs.mkdir(pasta, { recursive: true });
   return gravarJson(arquivoDaHistoria(pasta), Historia, historia);
 }
@@ -156,9 +166,18 @@ export function mudarHistoria(
   mudanca: MudancaDeHistoria,
 ): Promise<Historia> {
   return mudar(caminhos, id, (atual) => {
-    const { rascunhoDoPassoAPasso, ultimaLeitura, ...resto } = mudanca;
+    const { rascunhoDoPassoAPasso, ultimaLeitura, serie, ...resto } = mudanca;
     const nova: Historia = { ...atual, ...resto };
     if (ultimaLeitura) nova.ultimaLeitura = { ...ultimaLeitura, em: new Date().toISOString() };
+    if (serie) {
+      const excecoes = Object.entries(serie.tamanhoPorCapitulo ?? {}).filter(
+        ([numero]) => Number(numero) <= serie.capitulosPlanejados,
+      );
+      nova.serie = {
+        capitulosPlanejados: serie.capitulosPlanejados,
+        ...(excecoes.length > 0 ? { tamanhoPorCapitulo: Object.fromEntries(excecoes) } : {}),
+      };
+    }
     if (rascunhoDoPassoAPasso === null) delete nova.rascunhoDoPassoAPasso;
     else if (rascunhoDoPassoAPasso !== undefined)
       nova.rascunhoDoPassoAPasso = rascunhoDoPassoAPasso;
@@ -182,7 +201,8 @@ export function mudarEscolhas(
   });
 }
 
-const nomeDaPasta = (titulo: string, id: string) => `${simplificarTitulo(titulo)}--${id}`;
+const nomeDaPasta = (titulo: string, id: string, tipo: 'conto' | 'serie' = 'conto') =>
+  `${simplificarTitulo(titulo, tipo)}--${id}`;
 
 /**
  * Muda o título e o nome da pasta. Com uma geração em andamento (`moverPasta: false`), ou se o
@@ -198,7 +218,7 @@ export async function renomearHistoria(
   const pasta = await pastaDaHistoria(caminhos, id);
   if (moverPasta && pasta) {
     await fs
-      .rename(pasta, join(caminhos.historias, nomeDaPasta(titulo, id)))
+      .rename(pasta, join(caminhos.historias, nomeDaPasta(titulo, id, historia.tipo)))
       .catch(() => undefined);
   }
   return historia;
@@ -211,8 +231,9 @@ export async function duplicarHistoria(caminhos: Caminhos, id: string): Promise<
   if (!pasta) throw new ErroHistoriaNaoEncontrada(id);
   const novoId = novoIdDeHistoria();
   const agora = new Date().toISOString();
-  const titulo = `${original.titulo.trim() || 'Conto sem título'} (cópia)`.slice(0, 200);
-  const destino = join(caminhos.historias, nomeDaPasta(titulo, novoId));
+  const tituloPadrao = original.tipo === 'serie' ? 'Série sem título' : 'Conto sem título';
+  const titulo = `${original.titulo.trim() || tituloPadrao} (cópia)`.slice(0, 200);
+  const destino = join(caminhos.historias, nomeDaPasta(titulo, novoId, original.tipo));
   await fs.cp(pasta, destino, { recursive: true, filter: (origem) => !origem.endsWith('.tmp') });
   return gravarJson(arquivoDaHistoria(destino), Historia, {
     ...original,

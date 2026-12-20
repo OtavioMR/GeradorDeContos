@@ -103,4 +103,22 @@ describe('formatarHistoria', () => {
     expect(formatarAcontecimentos([])).toBe('');
     expect(formatarHistoria(base)).not.toContain('Grandes acontecimentos');
   });
+
+  it('inclui o formato e os tamanhos diferentes por capítulo numa série', () => {
+    const texto = formatarHistoria({
+      ...base,
+      tipo: 'serie',
+      serie: {
+        capitulosPlanejados: 10,
+        tamanhoPorCapitulo: {
+          '5': { tipo: 'gigante' },
+          '2': { tipo: 'curto' },
+        },
+      },
+    });
+    expect(texto).toContain('Formato: Série de 10 capítulos (tamanho padrão: Normal).');
+    expect(texto).toContain(
+      'Tamanhos diferentes por capítulo: capítulo 2 (Curto), capítulo 5 (Gigante).',
+    );
+  });
 });

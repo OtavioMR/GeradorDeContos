@@ -1,10 +1,13 @@
 import {
+  TAMANHOS,
   camposDaRodada,
   escolhaDoCampo,
+  palavrasAlvoDoTamanho,
   type Acontecimento,
   type Campo,
   type Historia,
   type Personagem,
+  type Tamanho,
 } from '@gc/compartilhado';
 import type { Caminhos } from '../armazem/pasta.ts';
 import { listarElenco } from '../dominio/personagens.ts';
@@ -34,6 +37,13 @@ export function formatarAcontecimentos(acontecimentos: readonly Acontecimento[])
   return `Grandes acontecimentos (definidos pelo leitor: precisam acontecer, perto do momento indicado):\n${linhas.join('\n')}`;
 }
 
+function rotuloDoTamanho(tamanho: Tamanho): string {
+  if (tamanho.tipo === 'personalizado') {
+    return `Personalizado (${palavrasAlvoDoTamanho(tamanho).toLocaleString('pt-BR')} palavras)`;
+  }
+  return TAMANHOS[tamanho.tipo].rotulo;
+}
+
 /**
  * A camada 4 do pedido (04_ia.md, seção 9.1): a premissa, os personagens e as escolhas do
  * planejamento, cada escolha com a origem por extenso.
@@ -41,6 +51,22 @@ export function formatarAcontecimentos(acontecimentos: readonly Acontecimento[])
 export function formatarHistoria(historia: Historia, elenco: readonly Personagem[] = []): string {
   const partes: string[] = [];
   if (historia.titulo.trim() !== '') partes.push(`Título: ${historia.titulo.trim()}`);
+  if (historia.tipo === 'serie' && historia.serie) {
+    const linhas = [
+      `Formato: Série de ${historia.serie.capitulosPlanejados} capítulos (tamanho padrão: ${rotuloDoTamanho(historia.tamanho)}).`,
+    ];
+    const excecoes = Object.entries(historia.serie.tamanhoPorCapitulo ?? {}).sort(
+      ([a], [b]) => Number(a) - Number(b),
+    );
+    if (excecoes.length > 0) {
+      linhas.push(
+        `Tamanhos diferentes por capítulo: ${excecoes
+          .map(([numero, tamanho]) => `capítulo ${numero} (${rotuloDoTamanho(tamanho)})`)
+          .join(', ')}.`,
+      );
+    }
+    partes.push(linhas.join('\n'));
+  }
   const premissa = historia.premissa.valor?.trim();
   if (premissa) partes.push(`Premissa (definida pelo leitor: não alterar): ${premissa}`);
 

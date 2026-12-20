@@ -4,7 +4,7 @@ import { CAMPOS_DA_FICHA } from '../ficha.ts';
 import { TipoDeFinal } from './capitulo.ts';
 import { Origem, type Escolha } from './comuns.ts';
 import type { IdDaSecaoDaBiblia } from './biblia.ts';
-import { MomentoDoConto } from './historia.ts';
+import { MAX_CAPITULOS_DA_SERIE, MIN_CAPITULOS_DA_SERIE, MomentoDoConto } from './historia.ts';
 
 /**
  * O formato JSON de cada tarefa estruturada (04_ia.md, seção 8). O mesmo esquema vira o
@@ -230,3 +230,17 @@ export const BibliaCondensada = z.object({
   resumo: Texto.describe('Versão condensada da bíblia em Markdown, mantendo os fatos essenciais'),
 });
 export type BibliaCondensada = z.infer<typeof BibliaCondensada>;
+
+/** `sugerir_numero_de_capitulos`: sugestão de tamanho para uma série. */
+export const NumeroDeCapitulosSugerido = z.object({
+  capitulos: z
+    .number()
+    .int()
+    .min(MIN_CAPITULOS_DA_SERIE)
+    .max(MAX_CAPITULOS_DA_SERIE)
+    .describe('Número ideal de capítulos para desenvolver esta premissa'),
+  motivo: Texto.max(300).describe(
+    'Uma frase curta explicando por que esse número combina com a história',
+  ),
+});
+export type NumeroDeCapitulosSugerido = z.infer<typeof NumeroDeCapitulosSugerido>;

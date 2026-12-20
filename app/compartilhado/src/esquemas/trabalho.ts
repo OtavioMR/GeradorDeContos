@@ -21,6 +21,7 @@ export const TarefaDeIA = z.enum([
   'gerar_biblia',
   'refazer_secao_biblia',
   'condensar_biblia',
+  'sugerir_numero_de_capitulos',
 ]);
 export type TarefaDeIA = z.infer<typeof TarefaDeIA>;
 

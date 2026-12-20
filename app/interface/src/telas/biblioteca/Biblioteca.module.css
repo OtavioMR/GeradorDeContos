@@ -10,6 +10,13 @@
   margin-bottom: var(--esp-6);
 }
 
+.acoesDoTopo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
 .buscar {
   margin-left: auto;
 }

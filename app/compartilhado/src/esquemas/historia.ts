@@ -29,6 +29,12 @@ export const MOMENTOS_DO_CONTO = ['comeco', 'meio', 'fim'] as const;
 export const MomentoDoConto = z.enum(MOMENTOS_DO_CONTO);
 export type MomentoDoConto = z.infer<typeof MomentoDoConto>;
 
+/** Limites e atalhos para o número de capítulos de uma série (01_produto.md, seção 5.1). */
+export const MIN_CAPITULOS_DA_SERIE = 2;
+export const MAX_CAPITULOS_DA_SERIE = 100;
+export const CAPITULOS_PADRAO_DA_SERIE = 10;
+export const ATALHOS_DE_CAPITULOS = [6, 10, 20, 30] as const;
+
 /**
  * Os passos do "Novo conto" (05_interface.md, seções 6.3 e 7.2). O ritmo Completo passa por todos,
  * com as seis rodadas entre a premissa e o tamanho; o Rápido só pela premissa, tamanho, resumo e
@@ -47,17 +53,33 @@ export const PASSOS_DO_NOVO_CONTO = [
   'biblia',
 ] as const;
 
+/** Todos os passos válidos no planejamento de contos e séries. */
+export const PASSOS_DO_PLANEJAMENTO = [
+  'premissa',
+  'formato',
+  'conceito',
+  'elenco',
+  'dinamica',
+  'tom',
+  'acontecimentos',
+  'final',
+  'tamanho',
+  'resumo',
+  'biblia',
+] as const;
+
 /** Passos da Etapa 1 que mudaram de nome no marco 2.3: um rascunho antigo volta no passo novo. */
-const PASSOS_ANTIGOS: Record<string, (typeof PASSOS_DO_NOVO_CONTO)[number]> = {
+const PASSOS_ANTIGOS: Record<string, (typeof PASSOS_DO_PLANEJAMENTO)[number]> = {
   personagens: 'elenco',
   escolhas: 'conceito',
 };
 
 export const PassoDoNovoConto = z.preprocess(
   (valor) => (typeof valor === 'string' ? (PASSOS_ANTIGOS[valor] ?? valor) : valor),
-  z.enum(PASSOS_DO_NOVO_CONTO),
+  z.enum(PASSOS_DO_PLANEJAMENTO),
 );
-export type PassoDoNovoConto = (typeof PASSOS_DO_NOVO_CONTO)[number];
+export type PassoDoNovoConto = (typeof PASSOS_DO_PLANEJAMENTO)[number];
+export type PassoDoPlanejamento = PassoDoNovoConto;
 
 /** Rápido: premissa, tamanho e a IA decide o resto. Completo: as rodadas (01_produto.md, 5.2). */
 export const RitmoDoPlanejamento = z.enum(['rapido', 'completo']);
@@ -70,6 +92,43 @@ export const PASSOS_DO_RITMO: Record<RitmoDoPlanejamento, readonly PassoDoNovoCo
   rapido: ['premissa', 'tamanho', 'resumo', 'biblia'],
   completo: PASSOS_DO_NOVO_CONTO,
 };
+
+/** Passos da "Nova série": o passo Formato entra logo depois da premissa. */
+export const PASSOS_DA_SERIE: Record<RitmoDoPlanejamento, readonly PassoDoNovoConto[]> = {
+  rapido: ['premissa', 'formato', 'resumo', 'biblia'],
+  completo: [
+    'premissa',
+    'formato',
+    'conceito',
+    'elenco',
+    'dinamica',
+    'tom',
+    'acontecimentos',
+    'final',
+    'resumo',
+    'biblia',
+  ],
+};
+
+export function passosDoPlanejamento(
+  tipo: 'conto' | 'serie',
+  ritmo: RitmoDoPlanejamento,
+): readonly PassoDoNovoConto[] {
+  return tipo === 'serie' ? PASSOS_DA_SERIE[ritmo] : PASSOS_DO_RITMO[ritmo];
+}
+
+export const ConfigDaSerie = z.object({
+  capitulosPlanejados: z.number().int().min(MIN_CAPITULOS_DA_SERIE).max(MAX_CAPITULOS_DA_SERIE),
+  tamanhoPorCapitulo: z.record(z.string().regex(/^[1-9]\d*$/), Tamanho).optional(),
+});
+export type ConfigDaSerie = z.infer<typeof ConfigDaSerie>;
+
+export function tamanhoDoCapitulo(
+  historia: Pick<Historia, 'tamanho' | 'serie'>,
+  numero: number,
+): Tamanho {
+  return historia.serie?.tamanhoPorCapitulo?.[String(numero)] ?? historia.tamanho;
+}
 
 export const Historia = z.object({
   formato: z.literal(1),
@@ -93,7 +152,7 @@ export const Historia = z.object({
   acontecimentos: z.array(Acontecimento),
 
   tamanho: Tamanho,
-  serie: z.object({ capitulosPlanejados: z.number().int().positive() }).optional(),
+  serie: ConfigDaSerie.optional(),
   /** Sobrepõe a configuração geral de IA. */
   ia: z.partialRecord(GrupoDeTarefa, IdDoModelo).optional(),
 

@@ -1,9 +1,10 @@
 import {
+  CAPITULOS_PADRAO_DA_SERIE,
   Historia as EsquemaDaHistoria,
   camposQueAIaDecide,
   esquemaDeDecisoes,
+  passosDoPlanejamento,
   valorDaDecisao,
-  PASSOS_DO_RITMO,
   RITMO_PADRAO,
   TAMANHO_PADRAO,
   type Acontecimento,
@@ -28,6 +29,7 @@ export interface PersonagemSimples {
 
 /** O planejamento como a tela o enxerga enquanto edita (a cópia do servidor é a de `Historia`). */
 export interface Rascunho {
+  tipo: 'conto' | 'serie';
   titulo: string;
   premissa: string;
   personagens: PersonagemSimples[];
@@ -39,7 +41,9 @@ export interface Rascunho {
   acontecimentos: Acontecimento[];
   escolhas: Record<string, Escolha>;
   tamanho: Tamanho;
-  /** Só a IA de escrita é escolhida no passo "Tamanho e IA". */
+  capitulosPlanejados: number;
+  tamanhoPorCapitulo: Record<string, Tamanho>;
+  /** Só a IA de escrita é escolhida no passo "Tamanho e IA" / "Formato". */
   ia: Partial<Record<GrupoDeTarefa, IdDoModelo>>;
   passo: PassoDoNovoConto;
 }
@@ -63,22 +67,35 @@ interface Retrato {
 const ESPERA_DO_SALVAMENTO_EM_MS = 800;
 const ESPERA_DE_NOVA_TENTATIVA_EM_MS = 3000;
 
-/** O passo certo para o ritmo: um passo que o ritmo não tem volta ao primeiro. */
-export function passoDoRitmo(ritmo: RitmoDoPlanejamento, passo: PassoDoNovoConto) {
-  const passos = PASSOS_DO_RITMO[ritmo];
+/** O passo certo para o tipo e ritmo: um passo que não existe nele volta ao primeiro. */
+export function passoDoRitmo(
+  ritmo: RitmoDoPlanejamento,
+  passo: PassoDoNovoConto,
+  tipo: 'conto' | 'serie' = 'conto',
+) {
+  const passos = passosDoPlanejamento(tipo, ritmo);
   return passos.includes(passo) ? passo : (passos[0] ?? 'premissa');
 }
 
 /** O passo anterior e o próximo dentro do ritmo (`undefined` na primeira e na última ponta). */
-export function vizinhosDoPasso(ritmo: RitmoDoPlanejamento, passo: PassoDoNovoConto) {
-  const passos = PASSOS_DO_RITMO[ritmo];
+export function vizinhosDoPasso(
+  ritmo: RitmoDoPlanejamento,
+  passo: PassoDoNovoConto,
+  tipo: 'conto' | 'serie' = 'conto',
+) {
+  const passos = passosDoPlanejamento(tipo, ritmo);
   const indice = passos.indexOf(passo);
   return { anterior: passos[indice - 1], proximo: passos[indice + 1] };
 }
 
-export function rascunhoDe(historia: Historia | undefined): Rascunho {
+export function rascunhoDe(
+  historia: Historia | undefined,
+  tipoInicial: 'conto' | 'serie' = 'conto',
+): Rascunho {
+  const tipo = historia?.tipo ?? tipoInicial;
   const ritmo = historia?.rascunhoDoPassoAPasso?.ritmo ?? RITMO_PADRAO;
   return {
+    tipo,
     titulo: historia?.titulo ?? '',
     premissa: historia?.premissa.valor ?? '',
     personagens: historia?.personagensSimples ?? [],
@@ -87,8 +104,10 @@ export function rascunhoDe(historia: Historia | undefined): Rascunho {
     acontecimentos: historia?.acontecimentos ?? [],
     escolhas: historia?.escolhas ?? {},
     tamanho: historia?.tamanho ?? TAMANHO_PADRAO,
+    capitulosPlanejados: historia?.serie?.capitulosPlanejados ?? CAPITULOS_PADRAO_DA_SERIE,
+    tamanhoPorCapitulo: historia?.serie?.tamanhoPorCapitulo ?? {},
     ia: historia?.ia ?? {},
-    passo: passoDoRitmo(ritmo, historia?.rascunhoDoPassoAPasso?.passo ?? 'premissa'),
+    passo: passoDoRitmo(ritmo, historia?.rascunhoDoPassoAPasso?.passo ?? 'premissa', tipo),
   };
 }
 
@@ -110,9 +129,13 @@ export class ControladorDoRascunho {
   /** Avisa que a história acabou de nascer no servidor (para o endereço ganhar o id). */
   private aoCriar: (id: string) => void;
 
-  constructor(inicial: Historia | undefined, aoCriar: (id: string) => void) {
+  constructor(
+    inicial: Historia | undefined,
+    aoCriar: (id: string) => void,
+    tipoInicial: 'conto' | 'serie' = 'conto',
+  ) {
     this.retrato = {
-      rascunho: rascunhoDe(inicial),
+      rascunho: rascunhoDe(inicial, tipoInicial),
       estado: 'salvo',
       decisao: { estado: 'pronto' },
     };
@@ -199,7 +222,10 @@ export class ControladorDoRascunho {
       if (!this.id) {
         const criada = await chamar('/api/historias', {
           metodo: 'POST',
-          corpo: {},
+          corpo: {
+            tipo: r.tipo,
+            ...(r.tipo === 'serie' ? { capitulosPlanejados: r.capitulosPlanejados } : {}),
+          },
           esquema: EsquemaDaHistoria,
         });
         this.id = criada.id;
@@ -210,6 +236,18 @@ export class ControladorDoRascunho {
       if (chaves.has('premissa')) mudanca.premissa = { valor: r.premissa, origem: 'eu' };
       if (chaves.has('personagens')) mudanca.personagensSimples = r.personagens;
       if (chaves.has('tamanho')) mudanca.tamanho = r.tamanho;
+      if (
+        r.tipo === 'serie' &&
+        (chaves.has('capitulosPlanejados') || chaves.has('tamanhoPorCapitulo'))
+      ) {
+        const excecoes = Object.entries(r.tamanhoPorCapitulo).filter(
+          ([numero]) => Number(numero) <= r.capitulosPlanejados,
+        );
+        mudanca.serie = {
+          capitulosPlanejados: r.capitulosPlanejados,
+          ...(excecoes.length > 0 ? { tamanhoPorCapitulo: Object.fromEntries(excecoes) } : {}),
+        };
+      }
       if (chaves.has('ia')) mudanca.ia = r.ia;
       if (chaves.has('acontecimentos')) mudanca.acontecimentos = r.acontecimentos;
       if (chaves.has('passo') || chaves.has('iaCria') || chaves.has('ritmo')) {
@@ -293,8 +331,12 @@ export class ControladorDoRascunho {
   }
 }
 
-export function useRascunho(inicial: Historia | undefined, aoCriar: (id: string) => void) {
-  const [controlador] = useState(() => new ControladorDoRascunho(inicial, aoCriar));
+export function useRascunho(
+  inicial: Historia | undefined,
+  aoCriar: (id: string) => void,
+  tipoInicial: 'conto' | 'serie' = 'conto',
+) {
+  const [controlador] = useState(() => new ControladorDoRascunho(inicial, aoCriar, tipoInicial));
   const retrato = useSyncExternalStore(controlador.assinar, controlador.obter);
 
   useEffect(() => {
@@ -318,7 +360,7 @@ export function useRascunho(inicial: Historia | undefined, aoCriar: (id: string)
   }, [controlador]);
 
   const { rascunho } = retrato;
-  const { anterior, proximo } = vizinhosDoPasso(rascunho.ritmo, rascunho.passo);
+  const { anterior, proximo } = vizinhosDoPasso(rascunho.ritmo, rascunho.passo, rascunho.tipo);
 
   return {
     rascunho,

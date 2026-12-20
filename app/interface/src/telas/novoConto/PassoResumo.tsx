@@ -7,7 +7,6 @@ import {
   marcaDaEscolha,
   modeloPorId,
   type Campo,
-  type PassoDoNovoConto,
 } from '@gc/compartilhado';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -68,14 +67,18 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
     .filter((nome) => nome !== '');
 
   const ia = iaDeEscrita(rascunho, config.data?.ia.porGrupo.escrita);
+  const serie = rascunho.tipo === 'serie';
   const tamanho =
     rascunho.tamanho.tipo === 'personalizado'
       ? textos.novoConto.tamanho.personalizado
       : TAMANHOS[rascunho.tamanho.tipo].rotulo;
+  const excecoesDeTamanho = Object.entries(rascunho.tamanhoPorCapitulo).sort(
+    ([a], [b]) => Number(a) - Number(b),
+  );
 
   const trocar = (campo: Campo) => {
     // No Rápido a pergunta não aparece: troca para o Completo e vai à rodada do campo.
-    controle.mudar({ ritmo: 'completo', passo: campo.rodada as PassoDoNovoConto }, true);
+    controle.mudar({ ritmo: 'completo', passo: campo.rodada }, true);
     setTimeout(() => {
       document.getElementById(`campo-${campo.id}`)?.scrollIntoView({ block: 'center' });
     }, 0);
@@ -122,7 +125,7 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
 
   return (
     <div className={estilos.passo}>
-      <h2 className={estilos.subtitulo}>{t.titulo}</h2>
+      <h2 className={estilos.subtitulo}>{serie ? t.tituloSerie : t.titulo}</h2>
 
       {decisao.estado === 'decidindo' ? (
         <p className={estilos.decidindo} role="status">
@@ -148,6 +151,33 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
             <li>
               <strong>{textos.geral.rotulo(t.premissa)}</strong> {rascunho.premissa}
             </li>
+            {serie ? (
+              <li>
+                <strong>{textos.geral.rotulo(t.formato)}</strong>{' '}
+                {t.formatoSerie(rascunho.capitulosPlanejados, tamanho)}{' '}
+                <Botao
+                  variante="discreto"
+                  onClick={() => controle.mudar({ passo: 'formato' }, true)}
+                >
+                  {t.trocar}
+                </Botao>
+                {excecoesDeTamanho.length > 0 ? (
+                  <p className={estilos.dica}>
+                    {textos.geral.rotulo(t.tamanhosDiferentes)}{' '}
+                    {excecoesDeTamanho
+                      .map(([num, tam]) =>
+                        t.tamanhoExcecao(
+                          Number(num),
+                          tam.tipo === 'personalizado'
+                            ? descreverPalavras(tam)
+                            : TAMANHOS[tam.tipo].rotulo,
+                        ),
+                      )
+                      .join(', ')}
+                  </p>
+                ) : null}
+              </li>
+            ) : null}
             {nomesDoElenco.length > 0 ? (
               <li>
                 <strong>{textos.geral.rotulo(t.elenco)}</strong> {nomesDoElenco.join(', ')}
@@ -165,9 +195,12 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
                 <ul className={estilos.subitens}>
                   {acontecimentos.map((item) => (
                     <li key={item.id}>
-                      {typeof item.momento === 'string'
-                        ? t.acontecimento(item.descricao, t.momentos[item.momento])
-                        : item.descricao}
+                      {t.acontecimento(
+                        item.descricao,
+                        typeof item.momento === 'string'
+                          ? t.momentos[item.momento]
+                          : t.noCapitulo(item.momento.capitulo),
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -217,12 +250,14 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
         {t.tamanhoEIa(tamanho, descreverPalavras(rascunho.tamanho), modeloPorId(ia)?.nome ?? ia)}
       </p>
 
-      <p className={estilos.dica}>{t.aviso}</p>
+      <p className={estilos.dica}>{serie ? t.avisoSerie : t.aviso}</p>
 
       {erroAoIniciar ? <Faixa tom="erro" titulo={t.erroAoEscrever} /> : null}
 
       <div className={estilos.rodape}>
-        <Botao onClick={() => controle.irPara(controle.anterior ?? 'tamanho')}>
+        <Botao
+          onClick={() => controle.irPara(controle.anterior ?? (serie ? 'formato' : 'tamanho'))}
+        >
           {textos.novoConto.voltar}
         </Botao>
         <Botao
@@ -232,27 +267,31 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
         >
           {t.guardar}
         </Botao>
-        <Botao
-          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
-          ocupado={iniciando === 'plano'}
-          onClick={() => void comecar('plano')}
-        >
-          {iniciando === 'plano' ? t.iniciando : t.verOPlano}
-        </Botao>
-        <Botao
-          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
-          ocupado={iniciando === 'escrever'}
-          onClick={() => void comecar('escrever')}
-        >
-          {iniciando === 'escrever' ? t.iniciando : t.escrever}
-        </Botao>
+        {serie ? null : (
+          <>
+            <Botao
+              disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
+              ocupado={iniciando === 'plano'}
+              onClick={() => void comecar('plano')}
+            >
+              {iniciando === 'plano' ? t.iniciando : t.verOPlano}
+            </Botao>
+            <Botao
+              disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
+              ocupado={iniciando === 'escrever'}
+              onClick={() => void comecar('escrever')}
+            >
+              {iniciando === 'escrever' ? t.iniciando : t.escrever}
+            </Botao>
+          </>
+        )}
         <Botao
           variante="principal"
           disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
           ocupado={iniciando === 'biblia'}
           onClick={() => void irParaBiblia()}
         >
-          {t.irParaBiblia}
+          {serie ? t.irParaBibliaSerie : t.irParaBiblia}
         </Botao>
       </div>
     </div>

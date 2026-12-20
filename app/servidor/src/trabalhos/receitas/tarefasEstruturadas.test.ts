@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { AcontecimentosSugeridos, type Historia } from '@gc/compartilhado';
+import {
+  AcontecimentosSugeridos,
+  NumeroDeCapitulosSugerido,
+  type Historia,
+} from '@gc/compartilhado';
 import { ErroDePedidoDeTarefa, prepararTarefaEstruturada } from './tarefasEstruturadas.ts';
 
 const historia = (extra: Partial<Historia> = {}): Historia => ({
@@ -49,5 +53,30 @@ describe('sugerir_acontecimentos', () => {
         { descricao: 'Um adeus.', momento: 'no capítulo 2' },
       ],
     });
+  });
+});
+
+describe('sugerir_numero_de_capitulos', () => {
+  it('exige história com premissa preenchida', () => {
+    expect(() => prepararTarefaEstruturada('sugerir_numero_de_capitulos', {}, undefined)).toThrow(
+      ErroDePedidoDeTarefa,
+    );
+    expect(() =>
+      prepararTarefaEstruturada(
+        'sugerir_numero_de_capitulos',
+        {},
+        historia({ premissa: { valor: '   ', origem: 'eu' } }),
+      ),
+    ).toThrow(ErroDePedidoDeTarefa);
+  });
+
+  it('usa o esquema de número de capítulos e informa o tamanho padrão', () => {
+    const preparo = prepararTarefaEstruturada(
+      'sugerir_numero_de_capitulos',
+      {},
+      historia({ tipo: 'serie', tamanho: { tipo: 'longo' } }),
+    );
+    expect(preparo?.esquema).toBe(NumeroDeCapitulosSugerido);
+    expect(preparo?.dados).toEqual({ tamanhoPadrao: 'longo' });
   });
 });

@@ -31,7 +31,13 @@ export function Capa({ historia, trabalhos }: { historia: Historia; trabalhos: T
       <Link
         className={estilos.capa}
         style={{ background: `var(--capa-${historia.capa.cor})` }}
-        to={planejando ? `/nova/conto/${historia.id}` : `/historia/${historia.id}`}
+        to={
+          planejando
+            ? historia.tipo === 'serie'
+              ? `/nova/serie/${historia.id}`
+              : `/nova/conto/${historia.id}`
+            : `/historia/${historia.id}`
+        }
         aria-label={`${acao}: ${titulo}`}
       >
         <span className={estilos.tituloDaCapa}>{titulo}</span>
@@ -48,6 +54,9 @@ export function Capa({ historia, trabalhos }: { historia: Historia; trabalhos: T
           <strong className={estilos.nome}>{titulo}</strong>
           <p className={estilos.situacao}>
             {historia.arquivada ? `${t.arquivada}. ` : ''}
+            {historia.tipo === 'serie' && historia.serie
+              ? `${t.serie(historia.progresso.capitulosEscritos, historia.serie.capitulosPlanejados)}. `
+              : ''}
             {situacao.texto}
             {historia.progresso.palavras > 0 ? `, ${t.palavras(historia.progresso.palavras)}` : ''}
           </p>

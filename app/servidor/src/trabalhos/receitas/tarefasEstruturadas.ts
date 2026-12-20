@@ -4,8 +4,10 @@ import {
   CAMPOS_DA_FICHA,
   FalasDeTeste,
   IdeiasDePremissa,
+  NumeroDeCapitulosSugerido,
   PAPEIS,
   ResumoDoPersonagem,
+  TAMANHOS,
   TitulosSugeridos,
   camposQueAIaDecide,
   campoDaFichaPorId,
@@ -13,6 +15,7 @@ import {
   esquemaDaFicha,
   esquemaDeDecisoes,
   esquemaDeSugestoes,
+  palavrasAlvoDoTamanho,
   quantasSugestoes,
   opcoesValidas,
   temOpcoesFechadas,
@@ -48,6 +51,7 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'testar_voz',
   'resumir_personagem',
   'sugerir_acontecimentos',
+  'sugerir_numero_de_capitulos',
 ];
 
 /** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
@@ -223,6 +227,20 @@ export function prepararTarefaEstruturada(
 
     case 'resumir_personagem':
       return { esquema: ResumoDoPersonagem, dados: {} };
+
+    case 'sugerir_numero_de_capitulos': {
+      const atual = exigirHistoria();
+      if (!atual.premissa.valor?.trim()) {
+        throw new ErroDePedidoDeTarefa(
+          'Escreva a premissa antes de pedir uma sugestão de capítulos.',
+        );
+      }
+      const tamanhoPadrao =
+        atual.tamanho.tipo === 'personalizado'
+          ? `personalizado (${palavrasAlvoDoTamanho(atual.tamanho).toLocaleString('pt-BR')} palavras)`
+          : TAMANHOS[atual.tamanho.tipo].rotulo.toLowerCase();
+      return { esquema: NumeroDeCapitulosSugerido, dados: { tamanhoPadrao } };
+    }
 
     default:
       return undefined;

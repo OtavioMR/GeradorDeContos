@@ -196,15 +196,18 @@ interface Historia {
   acontecimentos: Acontecimento[];       // Rodada 5 (Etapa 2)
 
   tamanho: Tamanho;                      // padrão da história
-  serie?: { capitulosPlanejados: number };
+  serie?: {
+    capitulosPlanejados: number;         // de 2 a 100 (D76)
+    tamanhoPorCapitulo?: Record<string, Tamanho>;   // exceções por número do capítulo ("5": gigante)
+  };
   ia?: Partial<Record<GrupoDeTarefa, IdDoModelo>>;   // sobrepõe a configuração geral
 
   biblia: { existe: boolean; aprovada: boolean; versaoAprovada?: number };
   progresso: { capitulosEscritos: number; palavras: number };
   ultimaLeitura?: { capitulo: number; posicao: number; em?: DataHora };   // "continuar de onde parei"
   rascunhoDoPassoAPasso?: {                                // para voltar ao planejamento no ponto certo
-    passo: 'premissa' | 'conceito' | 'elenco' | 'dinamica' | 'tom'
-         | 'acontecimentos' | 'final' | 'tamanho' | 'resumo';  // marco 2.3; 'personagens' e 'escolhas' antigos são lidos como 'elenco' e 'conceito'
+    passo: 'premissa' | 'formato' | 'conceito' | 'elenco' | 'dinamica' | 'tom'
+         | 'acontecimentos' | 'final' | 'tamanho' | 'resumo' | 'biblia';  // marco 3.1: 'formato' na série; 'personagens' e 'escolhas' antigos são lidos como 'elenco' e 'conceito'
     iaCriaPersonagens?: boolean;                           // "A IA cria os personagens que faltarem"
     ritmo?: 'rapido' | 'completo';                         // sem valor: 'completo' (D67)
   };

@@ -1,4 +1,6 @@
 import {
+  TAMANHOS,
+  descreverPalavras,
   iniciaisDoPersonagem,
   nomeDoPersonagem,
   papelDoPersonagem,
@@ -113,13 +115,20 @@ export function VisaoGeral() {
     day: 'numeric',
     month: 'long',
   });
+  const serie = historia.tipo === 'serie';
   const paraOCapitulo = `/historia/${historia.id}/capitulo/1`;
-  const paraOPlanejamento = `/nova/conto/${historia.id}`;
+  const paraABiblia = `/historia/${historia.id}/biblia`;
+  const paraOPlanejamento = serie ? `/nova/serie/${historia.id}` : `/nova/conto/${historia.id}`;
+  const excecoesDeTamanho = Object.entries(historia.serie?.tamanhoPorCapitulo ?? {}).sort(
+    ([a], [b]) => Number(a) - Number(b),
+  );
   const [destino, rotulo] = temTexto
     ? [paraOCapitulo, t.continuarLendo]
     : planejando
       ? [paraOPlanejamento, t.continuarPlanejamento]
-      : [paraOCapitulo, t.escrever];
+      : serie
+        ? [paraABiblia, t.abrirBiblia]
+        : [paraOCapitulo, t.escrever];
 
   return (
     <div className={estilos.tela}>
@@ -127,7 +136,11 @@ export function VisaoGeral() {
         <div>
           <TituloDeTela>{tituloDe(historia)}</TituloDeTela>
           <p className={estilos.legenda}>
-            {t.criadoEm(t.conto, typeof genero === 'string' ? genero : undefined, data)}
+            {t.criadoEm(
+              serie && historia.serie ? t.serie(historia.serie.capitulosPlanejados) : t.conto,
+              typeof genero === 'string' ? genero : undefined,
+              data,
+            )}
           </p>
         </div>
         <MenuDaHistoria
@@ -148,19 +161,42 @@ export function VisaoGeral() {
 
       <section className={estilos.secao}>
         <h2>{t.capitulos}</h2>
-        <div className={estilos.capitulo}>
-          <span>{'1'}</span>
-          <strong>{info?.titulo || tituloDe(historia)}</strong>
-          {historia.progresso.palavras > 0 ? (
-            <span>{textos.biblioteca.palavras(historia.progresso.palavras)}</span>
-          ) : null}
-          <span>{situacao.texto}</span>
-          {temTexto ? (
-            <Link className={estilos.ligacao} to={paraOCapitulo}>
-              {t.ler}
-            </Link>
-          ) : null}
-        </div>
+        {serie && !temTexto && historia.serie ? (
+          <div>
+            <p className={estilos.legenda}>
+              {t.capitulosPlanejados(historia.serie.capitulosPlanejados)}
+            </p>
+            {excecoesDeTamanho.length > 0 ? (
+              <p className={estilos.legenda}>
+                {t.tamanhosDiferentes}{' '}
+                {excecoesDeTamanho
+                  .map(([num, tam]) =>
+                    t.tamanhoDoCapitulo(
+                      Number(num),
+                      tam.tipo === 'personalizado'
+                        ? descreverPalavras(tam)
+                        : TAMANHOS[tam.tipo].rotulo,
+                    ),
+                  )
+                  .join(', ')}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <div className={estilos.capitulo}>
+            <span>{'1'}</span>
+            <strong>{info?.titulo || tituloDe(historia)}</strong>
+            {historia.progresso.palavras > 0 ? (
+              <span>{textos.biblioteca.palavras(historia.progresso.palavras)}</span>
+            ) : null}
+            <span>{situacao.texto}</span>
+            {temTexto ? (
+              <Link className={estilos.ligacao} to={paraOCapitulo}>
+                {t.ler}
+              </Link>
+            ) : null}
+          </div>
+        )}
       </section>
 
       <section className={estilos.secao}>

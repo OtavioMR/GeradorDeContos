@@ -53,6 +53,23 @@ export function PassoBiblia({ controle }: { controle: ControleDoRascunho }) {
         );
 
   const ia = iaDeEscrita(rascunho, config.data?.ia.porGrupo.escrita);
+  const serie = rascunho.tipo === 'serie';
+
+  const concluirSerie = async () => {
+    setIniciando('escrever');
+    setErro(undefined);
+    if (precisaAprovar) {
+      try {
+        await acoes.aprovar.mutateAsync();
+      } catch {
+        setErro(t.erroAoAprovarSerie);
+        setIniciando(undefined);
+        return;
+      }
+    }
+    const id = historiaId ?? (await controle.garantirSalvo());
+    void navegar(`/historia/${id}`);
+  };
 
   const comecar = async (modo: ModoDeInicioDoCapitulo, aprovarAntes: boolean) => {
     setIniciando(modo);
@@ -94,10 +111,10 @@ export function PassoBiblia({ controle }: { controle: ControleDoRascunho }) {
         historiaId={historiaId}
         {...(rascunho.ia.planejamento ? { modeloSugerido: rascunho.ia.planejamento } : {})}
         aoGarantirHistoria={controle.garantirSalvo}
-        titulo={t.titulo}
-        dica={t.dica}
-        textoVazio={t.vazioTexto}
-        rotuloGerar={t.gerar}
+        titulo={serie ? t.tituloSerie : t.titulo}
+        dica={serie ? t.dicaSerie : t.dica}
+        textoVazio={serie ? t.vazioTextoSerie : t.vazioTexto}
+        rotuloGerar={serie ? t.gerarSerie : t.gerar}
       />
 
       {erro ? <Faixa tom="erro" titulo={erro} /> : null}
@@ -113,27 +130,44 @@ export function PassoBiblia({ controle }: { controle: ControleDoRascunho }) {
         >
           {t.guardar}
         </Botao>
-        <Botao
-          disabled={bloqueado}
-          ocupado={iniciando === 'plano'}
-          onClick={() => void comecar('plano', false)}
-        >
-          {iniciando === 'plano' ? textos.novoConto.resumo.iniciando : t.verOPlano}
-        </Botao>
-        <Botao
-          variante={biblia ? 'principal' : 'normal'}
-          disabled={bloqueado}
-          ocupado={iniciando === 'escrever'}
-          onClick={() => void comecar('escrever', precisaAprovar)}
-        >
-          {iniciando === 'escrever'
-            ? precisaAprovar
-              ? t.aprovando
-              : textos.novoConto.resumo.iniciando
-            : precisaAprovar
-              ? t.aprovarEEscrever
-              : t.escrever}
-        </Botao>
+        {serie ? (
+          <Botao
+            variante={biblia ? 'principal' : 'normal'}
+            disabled={bloqueado}
+            ocupado={iniciando === 'escrever'}
+            onClick={() => void concluirSerie()}
+          >
+            {iniciando === 'escrever'
+              ? t.aprovandoSerie
+              : precisaAprovar
+                ? t.aprovarSerie
+                : t.abrirHistoria}
+          </Botao>
+        ) : (
+          <>
+            <Botao
+              disabled={bloqueado}
+              ocupado={iniciando === 'plano'}
+              onClick={() => void comecar('plano', false)}
+            >
+              {iniciando === 'plano' ? textos.novoConto.resumo.iniciando : t.verOPlano}
+            </Botao>
+            <Botao
+              variante={biblia ? 'principal' : 'normal'}
+              disabled={bloqueado}
+              ocupado={iniciando === 'escrever'}
+              onClick={() => void comecar('escrever', precisaAprovar)}
+            >
+              {iniciando === 'escrever'
+                ? precisaAprovar
+                  ? t.aprovando
+                  : textos.novoConto.resumo.iniciando
+                : precisaAprovar
+                  ? t.aprovarEEscrever
+                  : t.escrever}
+            </Botao>
+          </>
+        )}
       </div>
     </div>
   );

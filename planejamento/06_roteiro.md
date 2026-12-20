@@ -21,7 +21,7 @@
 | 2.3 | Planejamento completo por rodadas | Pronto (19/12/2026) |
 | 2.4 | Bíblia | Pronto (19/12/2026) |
 | 2.5 | Mini bíblia no conto (**v0.2**) | Pronto (19/12/2026); publicação (`npm run publicar`) não rodada nesta sessão |
-| 3.1 | Nova série | A fazer |
+| 3.1 | Nova série | Pronto (19/12/2026) |
 | 3.2 | Mapa de capítulos | A fazer |
 | 3.3 | Escrita em série | A fazer |
 | 3.4 | Continuidade | A fazer |
@@ -276,6 +276,13 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 | **3.5 Painel da história** | Relações, quem sabe o quê, pontas soltas, fatos fixos | O painel mostra a evolução de uma relação em três capítulos reais |
 | **3.6 Raio-x e revisão** | Raio-x local, `revisar_capitulo`, **Aplicar** e **Ignorar** | O Raio-x acha as repetições do capítulo gigante de teste; a revisão acha o erro dos copos de café ([08_testes_realizados.md](08_testes_realizados.md)) |
 | **3.7 Mudanças de rumo** (v0.3) | Mudar o número de capítulos, `replanejar_restante`, transformar conto em série; publicação | Ir de 10 para 12 capítulos no meio altera só os não escritos |
+
+**Como ficou (marco 3.1):**
+- **Pronto quando:** [x] criar uma série de 10 capítulos com um capítulo gigante no meio (fluxo completo no Edge com a IA de teste em `e2e/nova-serie.spec.ts`, incluindo **A IA sugere**, exceção do capítulo 5 gigante, acontecimento no capítulo 5, geração e aprovação da bíblia de 12 seções e conferência de persistência após recarregar).
+- Compartilhado: `PASSOS_DO_PLANEJAMENTO`, `PASSOS_DA_SERIE`, `passosDoPlanejamento`, `ConfigDaSerie` (2 a 100 capítulos + `tamanhoPorCapitulo`), `tamanhoDoCapitulo`, tarefa `sugerir_numero_de_capitulos` e esquema `NumeroDeCapitulosSugerido` (testes em `app/compartilhado/src/serie.test.ts`).
+- Servidor: `criarHistoria` aceita `tipo: 'serie'` e `capitulosPlanejados`; `mudarHistoria` limpa exceções acima do total ao reduzir capítulos; `simplificarTitulo` usa `'serie-nova'` quando vazio; `formatarHistoria` leva o formato da série e os tamanhos diferentes por capítulo na camada 4; modelo `sugerir_numero_de_capitulos.hbs` e preparo em `tarefasEstruturadas.ts`.
+- Interface: rotas `/nova/serie` e `/nova/serie/:id` reutilizando `NovoConto` (`tipo="serie"`), novo `PassoFormato.tsx` (atalhos 6/10/20/30, campo numérico 2–100, **A IA sugere**, tamanho padrão, exceções por capítulo e seletor de IA), acontecimentos com **Capítulo específico**, Resumo e Bíblia (12 seções) adaptados para série, botão **Nova série** na Biblioteca e na Busca rápida, progresso e título de série em `situacao.ts`, `Capa.tsx` e `VisaoGeral.tsx`.
+- Decisões D76 a D78 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

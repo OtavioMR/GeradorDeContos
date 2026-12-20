@@ -399,6 +399,53 @@
   padding-left: var(--esp-5);
 }
 
+.atalhosDeCapitulos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.campoNumeroInline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.rotuloInline {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.excecaoForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}
+
+.seletorSimples {
+  min-height: 36px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.listaDeExcecoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seletorCapituloAcontecimento {
+  margin-top: var(--esp-2);
+}
+
 @media (width <= 52rem) {
   .acontecimento {
     grid-template-columns: minmax(0, 1fr);

@@ -52,11 +52,9 @@ export async function prepararApp(request: APIRequestContext): Promise<void> {
   });
 }
 
-/** O passo do "Novo conto" em que a tela está (o item marcado como atual). */
-export async function passoAtual(page: Page): Promise<string> {
-  const atual = page
-    .getByRole('navigation', { name: 'Passos do novo conto' })
-    .locator('[aria-current="step"]');
+/** O passo do "Novo conto" ou "Nova série" em que a tela está (o item marcado como atual). */
+export async function passoAtual(page: Page, rotulo = 'Passos do novo conto'): Promise<string> {
+  const atual = page.getByRole('navigation', { name: rotulo }).locator('[aria-current="step"]');
   // Os dois primeiros textos são o número e o nome do passo
   return (await atual.locator('span').nth(1).innerText()).trim();
 }

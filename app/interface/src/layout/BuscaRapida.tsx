@@ -67,6 +67,7 @@ function Painel({ aoFechar }: { aoFechar: () => void }) {
         fazer: ir(`/personagens/${p.id}`),
       })),
     { rotulo: t.acoes.novo, fazer: ir('/nova/conto') },
+    { rotulo: t.acoes.novaSerie, fazer: ir('/nova/serie') },
     { rotulo: t.acoes.novoPersonagem, fazer: ir('/personagens?novo=1') },
     { rotulo: t.acoes.tema, fazer: alternar },
     { rotulo: t.acoes.biblioteca, fazer: ir('/') },

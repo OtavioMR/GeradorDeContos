@@ -24,6 +24,7 @@ export const rotas: RouteObject[] = [
     children: [
       { index: true, element: <Biblioteca /> },
       { path: 'nova/conto/:id?', element: <NovoConto /> },
+      { path: 'nova/serie/:id?', element: <NovoConto tipo="serie" /> },
       { path: 'historia/:id', element: <VisaoGeral /> },
       { path: 'historia/:id/biblia', element: <Biblia /> },
       { path: 'historia/:id/capitulo/:n', element: <Capitulo /> },

@@ -33,6 +33,7 @@ describe('simplificarTitulo', () => {
   it('usa um nome padrão quando não sobra nada', () => {
     expect(simplificarTitulo('')).toBe('conto-novo');
     expect(simplificarTitulo('???')).toBe('conto-novo');
+    expect(simplificarTitulo('', 'serie')).toBe('serie-nova');
   });
   it('corta títulos muito longos sem deixar hífen no fim', () => {
     const simples = simplificarTitulo('a '.repeat(60));
@@ -153,5 +154,44 @@ describe('histórias', () => {
     const lista = await listarHistorias(caminhos, (mensagem) => avisos.push(mensagem));
     expect(lista.map((historia) => historia.id)).toEqual([primeira.id, segunda.id]);
     expect(avisos).toEqual(['história ilegível']);
+  });
+
+  it('cria uma série e limpa exceções de tamanho acima do total de capítulos ao reduzir', async () => {
+    const caminhos = await preparar();
+    const serie = await criarHistoria(caminhos, {
+      tipo: 'serie',
+      titulo: 'Inverno em Recife',
+      capitulosPlanejados: 10,
+    });
+    expect(serie.tipo).toBe('serie');
+    expect(serie.serie).toEqual({ capitulosPlanejados: 10 });
+    expect(await pastaDaHistoria(caminhos, serie.id)).toBe(
+      join(caminhos.historias, `inverno-em-recife--${serie.id}`),
+    );
+
+    const comExcecoes = await mudarHistoria(caminhos, serie.id, {
+      serie: {
+        capitulosPlanejados: 10,
+        tamanhoPorCapitulo: {
+          '5': { tipo: 'gigante' },
+          '9': { tipo: 'curto' },
+        },
+      },
+    });
+    expect(comExcecoes.serie?.tamanhoPorCapitulo).toEqual({
+      '5': { tipo: 'gigante' },
+      '9': { tipo: 'curto' },
+    });
+
+    const reduzida = await mudarHistoria(caminhos, serie.id, {
+      serie: {
+        capitulosPlanejados: 6,
+        tamanhoPorCapitulo: comExcecoes.serie?.tamanhoPorCapitulo,
+      },
+    });
+    expect(reduzida.serie).toEqual({
+      capitulosPlanejados: 6,
+      tamanhoPorCapitulo: { '5': { tipo: 'gigante' } },
+    });
   });
 });

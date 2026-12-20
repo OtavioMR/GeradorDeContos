@@ -180,7 +180,7 @@ O Edge em modo app não mostra a barra de endereço, mas cada tela tem endereço
 | `/` | Biblioteca | 1 |
 | `/boas-vindas` | Primeira execução | 1 |
 | `/nova/conto` e `/nova/conto/:id` | Novo conto (passo a passo); com o id, retoma um planejamento salvo no mesmo passo | 1 |
-| `/nova/serie` | Nova série | 3 |
+| `/nova/serie` e `/nova/serie/:id` | Nova série (passo a passo); com o id, retoma um planejamento salvo no mesmo passo | 3 |
 | `/historia/:id` | Visão geral da história | 1 |
 | `/historia/:id/escolhas` | Escolhas do planejamento | 1 |
 | `/historia/:id/capitulo/:n` | Escrita e leitura | 1 |
@@ -635,6 +635,11 @@ Desenho resumido. Cada uma ganha o seu detalhamento visual no começo do marco c
 - O passo **Mini bíblia** reutiliza o mesmo painel da tela da bíblia (5 seções curtas, edição com salvamento automático, travas, refazer seção, aprovação e versões) e termina em **Aprovar e escrever** (ou **Escrever o conto** quando já aprovada).
 
 **Etapa 3:** **Nova série** usa as mesmas rodadas, com um passo **Formato** no começo (número de capítulos e tamanho) e o **Mapa de capítulos** depois da bíblia.
+
+**Como ficou no marco 3.1:**
+- `/nova/serie` e `/nova/serie/:id` reaproveitam o assistente de `NovoConto` com `tipo="serie"`. O passo **Formato** entra logo depois da premissa (substituindo o passo **Tamanho e IA**): atalhos de `6`, `10`, `20` e `30` capítulos, número personalizado (2 a 100), **A IA sugere** (`sugerir_numero_de_capitulos`), tamanho padrão, exceções de **Tamanho diferente por capítulo** e seletor de IA de escrita (D76, D77).
+- Na rodada **Acontecimentos** de uma série, cada item pode cair em **Capítulo específico** (1 até N), além de Começo, Meio e Fim.
+- No **Resumo**, a série mostra o formato e as exceções de tamanho (com **Trocar** voltando para **Formato**). O passo final é a **Bíblia** completa (12 seções), com **Aprovar bíblia**, que aprova e leva à visão geral da história até o **Mapa de capítulos** chegar no marco 3.2 (D78).
 
 ### 7.3 Bíblia (Etapa 2)
 

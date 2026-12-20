@@ -1,4 +1,4 @@
-import { PASSOS_DO_RITMO, modeloPorId, type GrupoDeTarefa } from '@gc/compartilhado';
+import { passosDoPlanejamento, modeloPorId, type GrupoDeTarefa } from '@gc/compartilhado';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
@@ -12,6 +12,7 @@ import estilos from './NovoConto.module.css';
 import { PassoAcontecimentos } from './PassoAcontecimentos.tsx';
 import { PassoBiblia } from './PassoBiblia.tsx';
 import { PassoElenco } from './PassoElenco.tsx';
+import { PassoFormato } from './PassoFormato.tsx';
 import { PassoPremissa } from './PassoPremissa.tsx';
 import { PassoRodada } from './PassoRodada.tsx';
 import { PassoResumo } from './PassoResumo.tsx';
@@ -20,21 +21,24 @@ import { useRascunho } from './useRascunho.ts';
 import type { Historia } from '@gc/compartilhado';
 
 const t = textos.novoConto;
-const PASSOS_DE_CADA_RITMO = {
-  rapido: PASSOS_DO_RITMO.rapido.map((id) => ({ id, rotulo: t.passos[id] })),
-  completo: PASSOS_DO_RITMO.completo.map((id) => ({ id, rotulo: t.passos[id] })),
-};
 
 function Assistente({
   inicial,
   aoCriar,
+  tipoInicial,
 }: {
   inicial: Historia | undefined;
   aoCriar: (id: string) => void;
+  tipoInicial: 'conto' | 'serie';
 }) {
-  const controle = useRascunho(inicial, aoCriar);
+  const controle = useRascunho(inicial, aoCriar, tipoInicial);
   const { rascunho, estado, mudar } = controle;
   const config = useConfig();
+  const serie = rascunho.tipo === 'serie';
+  const passos = passosDoPlanejamento(rascunho.tipo, rascunho.ritmo).map((id) => ({
+    id,
+    rotulo: serie && id === 'biblia' ? t.passoBibliaSerie : t.passos[id],
+  }));
 
   const nomeDaIA = (grupo: GrupoDeTarefa): string => {
     const id = rascunho.ia[grupo] ?? config.data?.ia.porGrupo[grupo];
@@ -48,7 +52,7 @@ function Assistente({
   return (
     <div className={estilos.tela}>
       <header className={estilos.topo}>
-        <TituloDeTela>{t.titulo}</TituloDeTela>
+        <TituloDeTela>{serie ? t.tituloSerie : t.titulo}</TituloDeTela>
         <span className={estilos.estado} role="status" data-estado={estado}>
           {t.salvamento[estado]}
         </span>
@@ -63,8 +67,8 @@ function Assistente({
       </header>
 
       <PassoAPasso
-        rotulo={t.passosRotulo}
-        passos={PASSOS_DE_CADA_RITMO[rascunho.ritmo]}
+        rotulo={serie ? t.passosRotuloSerie : t.passosRotulo}
+        passos={passos}
         atual={passo}
         aoIr={(id) => mudar({ passo: id }, true)}
       />
@@ -76,6 +80,9 @@ function Assistente({
             nomeDaIAdePlanejamento={nomeDaIA('planejamento')}
             nomeDaIAleve={nomeDaIA('leves')}
           />
+        ) : null}
+        {passo === 'formato' ? (
+          <PassoFormato controle={controle} nomeDaIAleve={nomeDaIA('leves')} />
         ) : null}
         {passo === 'conceito' || passo === 'dinamica' || passo === 'tom' || passo === 'final' ? (
           <PassoRodada
@@ -104,12 +111,16 @@ function Assistente({
 function Carregador({
   idInicial,
   aoCriar,
+  tipoInicial,
 }: {
   idInicial: string | undefined;
   aoCriar: (id: string) => void;
+  tipoInicial: 'conto' | 'serie';
 }) {
   const historia = useHistoria(idInicial);
-  if (idInicial === undefined) return <Assistente inicial={undefined} aoCriar={aoCriar} />;
+  if (idInicial === undefined) {
+    return <Assistente inicial={undefined} aoCriar={aoCriar} tipoInicial={tipoInicial} />;
+  }
   if (historia.isError) {
     return (
       <div className={estilos.tela}>
@@ -118,34 +129,38 @@ function Carregador({
     );
   }
   if (!historia.data) return <p aria-busy="true">{t.carregando}</p>;
-  return <Assistente inicial={historia.data} aoCriar={aoCriar} />;
+  return <Assistente inicial={historia.data} aoCriar={aoCriar} tipoInicial={historia.data.tipo} />;
 }
 
 /**
- * `/nova/conto` começa um planejamento; `/nova/conto/:id` retoma um que já existe, no mesmo passo
- * (05_interface.md, seção 6.3). A história só nasce na primeira mudança: nesse instante o endereço
- * ganha o id (sem recarregar a tela, para não atrapalhar quem está digitando).
+ * `/nova/conto` ou `/nova/serie` começa um planejamento; com `:id`, retoma um que já existe no
+ * mesmo passo (05_interface.md, seções 6.3 e 7.2). A história só nasce na primeira mudança.
  */
-export function NovoConto() {
+export function NovoConto({ tipo = 'conto' }: { tipo?: 'conto' | 'serie' } = {}) {
   const { id } = useParams();
   const navegar = useNavigate();
   const [criadoAqui, setCriadoAqui] = useState<string | undefined>(undefined);
-  const [chave, setChave] = useState(id ?? 'novo');
+  const [chave, setChave] = useState(id ?? `novo-${tipo}`);
   const [idAnterior, setIdAnterior] = useState(id);
+  const [tipoAnterior, setTipoAnterior] = useState(tipo);
 
   // Outro planejamento (ou um novo) pede uma tela nova; o id que acabei de criar, não.
-  if (id !== idAnterior) {
+  if (id !== idAnterior || tipo !== tipoAnterior) {
     setIdAnterior(id);
-    if (id === undefined || id !== criadoAqui) setChave(id ?? 'novo');
+    setTipoAnterior(tipo);
+    if (id === undefined || id !== criadoAqui) setChave(id ?? `novo-${tipo}`);
   }
 
   return (
     <Carregador
       key={chave}
-      idInicial={chave === 'novo' ? undefined : (id ?? chave)}
+      idInicial={chave.startsWith('novo-') ? undefined : (id ?? chave)}
+      tipoInicial={tipo}
       aoCriar={(novo) => {
         setCriadoAqui(novo);
-        void navegar(`/nova/conto/${novo}`, { replace: true });
+        void navegar(tipo === 'serie' ? `/nova/serie/${novo}` : `/nova/conto/${novo}`, {
+          replace: true,
+        });
       }}
     />
   );

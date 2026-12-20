@@ -42,13 +42,21 @@ export function Biblioteca() {
   const palavras = ativas.reduce((soma, historia) => soma + historia.progresso.palavras, 0);
 
   const novo = (
-    <Botao
-      variante="principal"
-      icone={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
-      onClick={() => void navegar('/nova/conto')}
-    >
-      {t.novoConto}
-    </Botao>
+    <div className={estilos.acoesDoTopo}>
+      <Botao
+        variante="principal"
+        icone={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+        onClick={() => void navegar('/nova/conto')}
+      >
+        {t.novoConto}
+      </Botao>
+      <Botao
+        icone={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+        onClick={() => void navegar('/nova/serie')}
+      >
+        {t.novaSerie}
+      </Botao>
+    </div>
   );
 
   return (

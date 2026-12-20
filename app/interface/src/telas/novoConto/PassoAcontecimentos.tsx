@@ -19,14 +19,21 @@ import estilos from './NovoConto.module.css';
 import type { ControleDoRascunho } from './useRascunho.ts';
 
 const t = textos.novoConto.acontecimentos;
-const ROTULOS = MOMENTOS_DO_CONTO.map((momento) => t.momentos[momento]);
+const ROTULOS_BASE = MOMENTOS_DO_CONTO.map((momento) => t.momentos[momento]);
 const MAXIMO = 30;
 
 const rotuloDoMomento = (momento: Acontecimento['momento']): string[] =>
-  typeof momento === 'string' ? [t.momentos[momento]] : [];
+  typeof momento === 'string' ? [t.momentos[momento]] : [t.capituloEspecifico];
 
-const momentoDoRotulo = (rotulo: string | undefined): MomentoDoConto | undefined =>
-  MOMENTOS_DO_CONTO.find((momento) => t.momentos[momento] === rotulo);
+const momentoDoRotulo = (
+  rotulo: string | undefined,
+  atual: Acontecimento['momento'],
+): Acontecimento['momento'] | undefined => {
+  if (rotulo === t.capituloEspecifico) {
+    return typeof atual === 'object' ? atual : { capitulo: 1 };
+  }
+  return MOMENTOS_DO_CONTO.find((momento) => t.momentos[momento] === rotulo);
+};
 
 /**
  * Rodada 5: os grandes acontecimentos, com o momento aproximado. Eu escrevo os meus, ou peço
@@ -108,25 +115,59 @@ export function PassoAcontecimentos({
                 onChange={(evento) => trocar(item.id, { descricao: evento.target.value })}
                 onBlur={() => void controle.salvarAgora()}
               />
-              <Opcoes
-                rotulo={t.momento(indice + 1)}
-                opcoes={ROTULOS}
-                valores={rotuloDoMomento(item.momento)}
-                permiteOutra={false}
-                aoMudar={([rotulo]) => {
-                  const momento = momentoDoRotulo(rotulo);
-                  if (momento) {
-                    mudar(
-                      {
-                        acontecimentos: acontecimentos.map((outro) =>
-                          outro.id === item.id ? { ...outro, momento } : outro,
-                        ),
-                      },
-                      true,
-                    );
+              <div>
+                <Opcoes
+                  rotulo={t.momento(indice + 1)}
+                  opcoes={
+                    rascunho.tipo === 'serie'
+                      ? [...ROTULOS_BASE, t.capituloEspecifico]
+                      : ROTULOS_BASE
                   }
-                }}
-              />
+                  valores={rotuloDoMomento(item.momento)}
+                  permiteOutra={false}
+                  aoMudar={([rotulo]) => {
+                    const momento = momentoDoRotulo(rotulo, item.momento);
+                    if (momento) {
+                      mudar(
+                        {
+                          acontecimentos: acontecimentos.map((outro) =>
+                            outro.id === item.id ? { ...outro, momento } : outro,
+                          ),
+                        },
+                        true,
+                      );
+                    }
+                  }}
+                />
+                {rascunho.tipo === 'serie' && typeof item.momento === 'object' ? (
+                  <div className={estilos.seletorCapituloAcontecimento}>
+                    <select
+                      className={estilos.seletorSimples}
+                      aria-label={t.qualCapitulo(indice + 1)}
+                      value={Math.min(item.momento.capitulo, rascunho.capitulosPlanejados)}
+                      onChange={(evento) => {
+                        const capitulo = Number(evento.target.value);
+                        mudar(
+                          {
+                            acontecimentos: acontecimentos.map((outro) =>
+                              outro.id === item.id ? { ...outro, momento: { capitulo } } : outro,
+                            ),
+                          },
+                          true,
+                        );
+                      }}
+                    >
+                      {Array.from({ length: rascunho.capitulosPlanejados }, (_, i) => i + 1).map(
+                        (n) => (
+                          <option key={n} value={n}>
+                            {t.opcaoCapitulo(n)}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </div>
+                ) : null}
+              </div>
               <BotaoIcone
                 rotulo={t.tirar(indice + 1)}
                 icone={<Trash2 size={18} strokeWidth={1.5} aria-hidden="true" />}
