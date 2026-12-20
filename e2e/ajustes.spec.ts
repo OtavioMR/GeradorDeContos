@@ -57,6 +57,31 @@ test('ajustes, edição à mão e versões de um capítulo', async ({ page, requ
   await expect(page.getByRole('article')).toBeVisible();
   await foto('versoes');
 
+  // Comparar: a versão 1 contra a atual, lado a lado.
+  await page.getByRole('button', { name: 'Comparar com a atual' }).last().click();
+  const comparacao = page.getByRole('region', { name: 'Comparar versões' });
+  await expect(comparacao.getByRole('combobox', { name: 'À esquerda' })).toHaveValue('1');
+  await expect(comparacao.getByRole('combobox', { name: 'À direita' })).toHaveValue('4');
+  await expect(comparacao.locator('ins').first()).toContainText('acrescentado: ');
+  await expect(comparacao.getByRole('status')).toContainText('mudou');
+  await foto('comparando');
+  await page.setViewportSize({ width: 700, height: 800 });
+  await foto('comparando-estreita');
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // Os dois lados iguais: nada marcado. A escolha fica no endereço e sobrevive a recarregar.
+  await comparacao.getByRole('combobox', { name: 'À esquerda' }).selectOption('4');
+  await expect(comparacao.getByText('As duas versões têm o mesmo texto.')).toBeVisible();
+  await comparacao.getByRole('combobox', { name: 'À esquerda' }).selectOption('2');
+  await page.reload();
+  await expect(comparacao.getByRole('combobox', { name: 'À esquerda' })).toHaveValue('2');
+
+  // Ficar com uma delas cria uma versão nova com aquele texto.
+  await comparacao.getByRole('button', { name: 'Usar a versão 2' }).click();
+  await expect(page.getByRole('article')).toContainText('Escrito por mim.');
+  await page.getByRole('link', { name: 'Versões' }).click();
+  await expect(page.getByRole('listitem')).toHaveCount(5);
+
   await page.goto(`/historia/${historia.id}/capitulo/1`);
   await page.getByRole('button', { name: 'Exportar' }).click();
   const baixado = page.waitForEvent('download');

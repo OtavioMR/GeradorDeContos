@@ -1,0 +1,169 @@
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  font-weight: 400;
+}
+
+.colunas,
+.linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--esp-5);
+}
+
+.cabecalho {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.seletor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-rotulo);
+  font-weight: 500;
+}
+
+.seletor select {
+  min-height: 36px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.legenda,
+.atual {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.atual {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+.titulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+}
+
+.resumo {
+  margin: var(--esp-4) 0;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 1.0625rem / 1.65 var(--f-leitura);
+  hyphens: auto;
+}
+
+.celula {
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--raio);
+}
+
+.paragrafo,
+.mudancaDeCena {
+  margin: 0 0 var(--esp-2);
+}
+
+.mudancaDeCena {
+  color: var(--dourado);
+  text-align: center;
+}
+
+/* Parágrafo inteiro que saiu ou entrou */
+.linha[data-tipo='saiu'] .celula[data-lado='antes'],
+.mudancaDeCena[data-marca='antes'] {
+  background: var(--saiu-fundo);
+}
+
+.linha[data-tipo='entrou'] .celula[data-lado='depois'],
+.mudancaDeCena[data-marca='depois'] {
+  background: var(--entrou-fundo);
+}
+
+/* Palavras: além da cor, riscado no que saiu e sublinhado no que entrou */
+.marca {
+  border-radius: 2px;
+  box-decoration-break: clone;
+}
+
+del.marca {
+  background: var(--saiu-fundo);
+  text-decoration: line-through;
+}
+
+ins.marca {
+  background: var(--entrou-fundo);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.linha[data-tipo='saiu'] .marca,
+.linha[data-tipo='entrou'] .marca {
+  background: transparent;
+  text-decoration: none;
+}
+
+/* Só aparece quando as colunas viram uma só */
+.rotulo {
+  display: block;
+  color: var(--tinta-suave);
+  font: 500 var(--texto-legenda) / 1.4 var(--f-ui);
+}
+
+@media (width > 760px) {
+  .rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (width <= 760px) {
+  .colunas,
+  .linha {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--esp-2);
+  }
+
+  .linha {
+    padding-bottom: var(--esp-3);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  .celula[data-vazia] {
+    display: none;
+  }
+}

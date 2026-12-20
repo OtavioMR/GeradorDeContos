@@ -553,6 +553,7 @@ A faixa aparece no topo do capítulo. **Continuar** retoma do ponto exato, sem r
 
 - **Etapa 1:** lista das versões (número, data, motivo em palavras, IA e palavras), com **Ler** e **Usar esta versão**.
 - **Etapa 4:** **Comparar** duas versões lado a lado, parágrafo por parágrafo, com o que mudou destacado (fundo bordô bem leve no que saiu, dourado leve no que entrou; e o texto "removido" e "acrescentado" para leitores de tela).
+- **Como ficou (marco 4.1):** botão **Comparar com a atual** em cada versão; a comparação usa a largura toda, com um seletor de versão em cada coluna, resumo da quantidade de parágrafos que mudaram, entraram ou saíram, e **Usar a versão N** em cada coluna. O que saiu vai riscado e o que entrou sublinhado, além do fundo. Abaixo de 760 px as colunas empilham.
 
 ### 6.7 Meu gosto
 

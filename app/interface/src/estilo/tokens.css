@@ -71,6 +71,10 @@
   --alerta: #d4a54a;
   --erro: #e07a66;
 
+  /* Comparação de versões: o que saiu e o que entrou */
+  --saiu-fundo: #3b201c;
+  --entrou-fundo: #383019;
+
   /* Filete de 1 px nas capas, para se destacarem do fundo escuro */
   --capa-borda: var(--linha);
   --sombra-flutuante: 0 8px 24px rgb(0 0 0 / 45%);
@@ -94,6 +98,8 @@
   --sucesso: #466036;
   --alerta: #755410;
   --erro: #932a1e;
+  --saiu-fundo: #e9d2c8;
+  --entrou-fundo: #ecdcae;
   --capa-borda: transparent;
   --sombra-flutuante: 0 8px 24px rgb(42 37 32 / 22%);
 }

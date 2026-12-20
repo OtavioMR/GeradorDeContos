@@ -28,7 +28,8 @@
 | 3.5 | Painel da história | Pronto (19/12/2026) |
 | 3.6 | Raio-x e revisão automática | Pronto (19/12/2026) |
 | 3.7 | Mudanças de rumo (**v0.3**) | Pronto com ressalvas (20/12/2026): falta experimentar as duas tarefas novas com uma IA de verdade |
-| 4.1 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+| 4.1 | Comparar versões | Pronto (20/12/2026) |
+| 4.2 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
 
@@ -331,13 +332,20 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 
 | Marco | O que entra |
 |---|---|
-| **4.1 Comparar versões** | Lado a lado, parágrafo por parágrafo |
+| **4.1 Comparar versões** (pronto) | Lado a lado, parágrafo por parágrafo |
 | **4.2 Ajustes num trecho** | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
 | **4.3 Aprender com o uso** | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
 | **4.4 Modo surpresa** | Acontecimentos ocultos planejados pela IA |
 | **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
 | **4.6 Dados completos** | Cópia manual, salvar em outro lugar, restaurar; tela de uso (tempo e cota por mês) |
 | **4.7 Polimento** | Desempenho com séries longas, acessibilidade final, revisão de todos os textos; publicação v1.0 |
+
+**Como ficou (marco 4.1):**
+- **Pronto quando:** [x] comparação funcionando e testada (`utilidades/compararTextos.test.ts` e o fluxo no Edge em `e2e/ajustes.spec.ts`, com a IA de teste); telas conferidas nos dois temas e em janela estreita.
+- Na tela **Versões**, cada versão que não é a atual ganhou **Comparar com a atual**; a comparação (`?de=1&para=3`, sobrevive a recarregar) tem um seletor de versão em cada lado, resumo ("1 parágrafo mudou · 1 entrou"), **Usar a versão N** em cada coluna e **Fechar a comparação**. Em janela estreita as colunas empilham, com o nome da versão sobre cada parágrafo.
+- Os parágrafos são alinhados por semelhança; nos pares parecidos só as palavras que saíram (riscadas, fundo bordô leve) e as que entraram (sublinhadas, fundo dourado leve) são destacadas. Para leitor de tela, `<del>`/`<ins>` com "removido:" e "acrescentado:".
+- Sem rota nova no servidor: usa `GET .../versoes/:v` e `POST .../versoes/:v/usar`. Código em `telas/capitulo/CompararVersoes.tsx` (carregado só quando abre) e `utilidades/compararTextos.ts`; tokens novos `--saiu-fundo` e `--entrou-fundo`, com teste de contraste.
+- Decisão D99 em [07](07_qualidade_e_riscos.md).
 
 ---
 

@@ -81,6 +81,13 @@ describe.each(['escuro', 'claro'] as const)('contraste dos tokens, tema %s', (te
     );
   });
 
+  it('o texto se lê sobre o que saiu e o que entrou na comparação', () => {
+    for (const fundo of ['saiu-fundo', 'entrou-fundo']) {
+      expect(contraste(cor(tema, 'tinta'), cor(tema, fundo))).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(cor(tema, 'tinta-suave'), cor(tema, fundo))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('o contorno de foco se distingue de todos os fundos (3:1)', () => {
     for (const fundo of FUNDOS) {
       expect(contraste(cor(tema, 'foco'), cor(tema, fundo))).toBeGreaterThanOrEqual(3);
