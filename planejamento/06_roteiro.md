@@ -29,7 +29,8 @@
 | 3.6 | Raio-x e revisão automática | Pronto (19/12/2026) |
 | 3.7 | Mudanças de rumo (**v0.3**) | Pronto com ressalvas (20/12/2026): falta experimentar as duas tarefas novas com uma IA de verdade |
 | 4.1 | Comparar versões | Pronto (20/12/2026) |
-| 4.2 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+| 4.2 | Ajustes num trecho | Pronto com ressalvas (20/12/2026): falta experimentar `reescrever_trecho` com uma IA de verdade |
+| 4.3 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
 
@@ -333,7 +334,7 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 | Marco | O que entra |
 |---|---|
 | **4.1 Comparar versões** (pronto) | Lado a lado, parágrafo por parágrafo |
-| **4.2 Ajustes num trecho** | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
+| **4.2 Ajustes num trecho** (pronto) | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
 | **4.3 Aprender com o uso** | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
 | **4.4 Modo surpresa** | Acontecimentos ocultos planejados pela IA |
 | **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
@@ -346,6 +347,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Os parágrafos são alinhados por semelhança; nos pares parecidos só as palavras que saíram (riscadas, fundo bordô leve) e as que entraram (sublinhadas, fundo dourado leve) são destacadas. Para leitor de tela, `<del>`/`<ins>` com "removido:" e "acrescentado:".
 - Sem rota nova no servidor: usa `GET .../versoes/:v` e `POST .../versoes/:v/usar`. Código em `telas/capitulo/CompararVersoes.tsx` (carregado só quando abre) e `utilidades/compararTextos.ts`; tokens novos `--saiu-fundo` e `--entrou-fundo`, com teste de contraste.
 - Decisão D99 em [07](07_qualidade_e_riscos.md).
+
+**Como ficou (marco 4.2):**
+- **Pronto quando:** [x] ajuste num trecho gerando versão nova com **Desfazer** (`servidor/src/rotas/trecho.test.ts` com IA de prosa fixa, `servidor/src/analise/trecho.test.ts`, `interface/src/telas/capitulo/MenuDeSelecao.test.tsx` e o fluxo no Edge `e2e/trecho.spec.ts` com a IA de teste); telas conferidas nos dois temas.
+- **Menu de seleção:** ao selecionar texto no capítulo pronto aparece uma barrinha flutuante com **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom** e **Mudar esta fala**. Os dois últimos perguntam antes (o tom tem sugestões prontas: mais sombrio, mais leve, mais tenso, mais terno, mais seco). `Esc` fecha; `Alt+T` leva o foco ao menu para quem seleciona pelo teclado. A dica do menu diz qual IA será usada (a de escrita da história).
+- **Servidor:** `POST /api/historias/:id/capitulos/:n/trecho` (`PedidoDeTrecho`: `trecho` como aparece na tela, `acao`, `instrucao`, `modelo`). `analise/trecho.ts` (`localizarTrecho`) acha o trecho no arquivo ignorando os `*` do itálico e juntando espaços; recusa se não achar, se aparecer mais de uma vez ou se atravessar uma mudança de cena (422), se passar de 1.500 palavras (400) ou se faltar a instrução de tom/fala. Receita `reescrever_trecho` (`trabalhos/receitas/trecho.ts`), tarefa `reescrever_trecho` (grupo Escrita, faixa rápida, prosa) e modelo `reescrever_trecho.hbs`, com 1.200 caracteres antes e 600 depois só para a IA encaixar o texto. O trecho novo entra no lugar do original numa versão `trecho_reescrito`; se o capítulo mudou entre o pedido e a resposta, nada é aplicado.
+- **Interface:** `telas/capitulo/MenuDeSelecao.tsx`; o `Leitor` marca o corpo com `data-corpo-do-capitulo`; enquanto o trabalho roda aparece "Reescrevendo o trecho…" (leitura e Raio-x continuam; editar fica desligado), uma falha vira faixa com **Descartar**, e o resultado usa a faixa **Versão N criada** com **Ver a anterior** e **Desfazer**.
+- Ressalva: a tarefa nova não foi chamada numa IA de verdade (o marco não pede, para poupar cota). Vale conferir no primeiro uso real.
+- Decisões D100 a D102 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
 
 ---
 

@@ -38,3 +38,43 @@ export const AJUSTES_RAPIDOS = {
 
 export type IdDoAjuste = keyof typeof AJUSTES_RAPIDOS;
 export const IDS_DOS_AJUSTES = Object.keys(AJUSTES_RAPIDOS) as [IdDoAjuste, ...IdDoAjuste[]];
+
+/** As ações do menu de seleção do texto (04_ia.md, tarefa `reescrever_trecho`). */
+export const ACOES_DE_TRECHO = {
+  reescrever: {
+    instrucao:
+      'Reescreva o trecho com outras palavras e melhor ritmo. Mantenha o que acontece, o que é dito e o ponto de vista.',
+    fator: 1,
+    pedeInstrucao: false,
+  },
+  alongar: {
+    instrucao:
+      'Desenvolva o trecho com mais gesto, diálogo ou detalhe com função, sem repetir informação e sem mudar o que acontece. Meta: cerca de +50%.',
+    fator: 1.5,
+    pedeInstrucao: false,
+  },
+  encurtar: {
+    instrucao:
+      'Enxugue o trecho: corte repetições e descrições sem função. Preserve os acontecimentos e as falas importantes. Meta: cerca de −40%.',
+    fator: 0.6,
+    pedeInstrucao: false,
+  },
+  mudar_tom: {
+    instrucao: 'Mude o tom do trecho, mantendo o que acontece.',
+    fator: 1,
+    pedeInstrucao: true,
+  },
+  mudar_fala: {
+    instrucao: 'Mude a fala (ou as falas) do trecho, mantendo o resto como está.',
+    fator: 1,
+    pedeInstrucao: true,
+  },
+} as const;
+
+export type IdDaAcaoDeTrecho = keyof typeof ACOES_DE_TRECHO;
+export const IDS_DAS_ACOES_DE_TRECHO = Object.keys(ACOES_DE_TRECHO) as [
+  IdDaAcaoDeTrecho,
+  ...IdDaAcaoDeTrecho[],
+];
+/** Acima disto o trecho é grande demais para um ajuste rápido. */
+export const MAX_PALAVRAS_DO_TRECHO = 1500;

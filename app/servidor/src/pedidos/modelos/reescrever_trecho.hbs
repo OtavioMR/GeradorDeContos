@@ -1,0 +1,24 @@
+{{#if antes}}
+<antes_do_trecho>
+{{antes}}
+</antes_do_trecho>
+{{/if}}
+<trecho_original>
+{{original}}
+</trecho_original>
+{{#if depois}}
+<depois_do_trecho>
+{{depois}}
+</depois_do_trecho>
+{{/if}}
+<tarefa>
+Reescreva só o trecho que está em <trecho_original>, do capítulo {{capitulo}}.
+O que fazer: {{instrucao}}
+{{#if detalhe}}
+Pedido do leitor: "{{detalhe}}"
+{{/if}}
+Tamanho: cerca de {{palavras}} palavras.
+O trecho novo vai entrar no lugar do original, entre <antes_do_trecho> e <depois_do_trecho>: precisa encaixar na frente e atrás, sem repetir o que já foi dito e sem contradizer o que vem depois.
+Mantenha o `*itálico*` onde ele já existia e a pontuação de diálogo em português do Brasil. Não mexa em nada fora do trecho.
+Devolva só o texto do trecho novo, sem título, sem comentário e sem marca de mudança de cena.
+</tarefa>

@@ -18,6 +18,7 @@ import {
   type PedidoDeEscrita,
   type PedidoDePlano,
   type PedidoDeRevisarCapitulo,
+  type PedidoDeTrecho,
   type PedidoParaContinuar,
   type Trabalho,
 } from '@gc/compartilhado';
@@ -149,6 +150,11 @@ export function useAcoesDoCapitulo(historiaId: string, numero: number) {
     revisar: useMutation({
       mutationFn: (pedido: PedidoDeRevisarCapitulo) =>
         chamar(`${base}/revisar`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
+      onSettled: recarregar,
+    }),
+    ajustarTrecho: useMutation({
+      mutationFn: (pedido: PedidoDeTrecho) =>
+        chamar(`${base}/trecho`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
       onSettled: recarregar,
     }),
     aplicarRevisao: useMutation({

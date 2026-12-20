@@ -219,7 +219,7 @@ export function Leitor({
           <circle cx="60" cy="7" r="1.6" fill="currentColor" />
         </svg>
       </header>
-      <div className={estilos.texto}>
+      <div className={estilos.texto} data-corpo-do-capitulo="true">
         {children}
         {blocos.map((bloco, indice) => (
           <Bloco

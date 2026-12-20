@@ -24,6 +24,8 @@ Nome provisório. Sugestões em [planejamento/07_qualidade_e_riscos.md](planejam
 **19/12/2026: marco 3.6 (Raio-x e revisão automática) pronto.** Painel lateral **Raio-x e revisão** na tela de leitura com análise local instantânea (ritmo, frases repetidas, gestos, vícios das regras ativas, nomes suspeitos e palavras em excesso), `revisar_capitulo` automático (com alternador em Configurações › Escrita) e sob demanda, **Aplicar** (único ou em lote numa só versão) e **Ignorar** persistido, validado com o Claude Sonnet achando o erro dos copos de café no capítulo gigante de teste. Ainda não está na versão publicada.
 **20/12/2026: marco 4.1 (Comparar versões) pronto.** Na tela **Versões**, **Comparar com a atual** mostra duas versões lado a lado, parágrafo por parágrafo, com o que saiu e o que entrou destacados; dá para trocar qualquer um dos lados e ficar com a versão que preferir.
 
+**20/12/2026: marco 4.2 (Ajustes num trecho) pronto.** Ao selecionar um trecho do capítulo, uma barrinha oferece **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom** e **Mudar esta fala**; o resultado entra como versão nova, com **Desfazer**.
+
 Para ver o app agora, no terminal, na pasta do projeto: `npm run dev` e abrir <http://127.0.0.1:5173/>. Os dados de teste ficam em `.dados-dev/`. Para conferir tudo: `npm run verificar`; para os fluxos completos no Edge: `npm run e2e`.
 
 ## Documentos

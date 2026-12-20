@@ -28,6 +28,7 @@ export const TarefaDeIA = z.enum([
   'transformar_em_serie',
   'registrar_continuidade',
   'revisar_capitulo',
+  'reescrever_trecho',
 ]);
 export type TarefaDeIA = z.infer<typeof TarefaDeIA>;
 
@@ -47,6 +48,7 @@ export const Receita = z.enum([
   'transformar_em_serie',
   'registrar_continuidade',
   'revisar_capitulo',
+  'reescrever_trecho',
 ]);
 export type Receita = z.infer<typeof Receita>;
 

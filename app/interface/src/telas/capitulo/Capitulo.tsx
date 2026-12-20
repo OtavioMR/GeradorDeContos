@@ -23,7 +23,7 @@ import {
   useRaioX,
   useTextosDoTrabalho,
 } from '../../dados/capitulos.ts';
-import { useAcaoDeTrabalho, useTrabalhos } from '../../dados/consultas.ts';
+import { useAcaoDeTrabalho, useConfig, useTrabalhos } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
 import { useMapa } from '../../dados/mapa.ts';
 import { textos } from '../../textos/pt-BR.ts';
@@ -34,6 +34,7 @@ import { AcoesDaLeitura } from './AcoesDaLeitura.tsx';
 import { AntesDeEscrever } from './AntesDeEscrever.tsx';
 import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
 import { IndiceDeCapitulos } from './IndiceDeCapitulos.tsx';
+import { MenuDeSelecao } from './MenuDeSelecao.tsx';
 import { PainelDeRevisao } from './PainelDeRevisao.tsx';
 import { useAvisoDeCapituloPronto } from './avisos.ts';
 import estilos from './Capitulo.module.css';
@@ -42,7 +43,13 @@ const t = textos.capitulo;
 const ta = textos.ajustes;
 const Editor = lazy(() => import('./Editor.tsx'));
 const MUDANCAS = new Set(['mudar_algo', 'ajuste_rapido']);
-const COM_VERSAO_NOVA = new Set(['mudar_algo', 'ajuste_rapido', 'refeito', 'revisao_aplicada']);
+const COM_VERSAO_NOVA = new Set([
+  'mudar_algo',
+  'ajuste_rapido',
+  'refeito',
+  'revisao_aplicada',
+  'trecho_reescrito',
+]);
 const ATIVOS = new Set(['na_fila', 'rodando', 'aguardando_decisao']);
 const PARADOS = new Set(['pausado', 'interrompido', 'falhou', 'cancelado']);
 
@@ -266,8 +273,14 @@ function Corpo({
   const trabalho = trabalhos.data?.find((item) => item.id === dados.trabalhoId);
   const ativo = trabalho !== undefined && ATIVOS.has(trabalho.estado);
   const revisando = trabalho?.receita === 'revisar_capitulo' && ativo;
+  const ajustandoTrecho = trabalho?.receita === 'reescrever_trecho';
+  const reescrevendo = ajustandoTrecho && ativo;
+  const config = useConfig();
   const soPlano = trabalho?.parametros.soPlano === true;
-  const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano && !revisando);
+  const aoVivo = useTextosDoTrabalho(
+    trabalho?.id,
+    ativo && !soPlano && !revisando && !reescrevendo,
+  );
   const info = dados.capitulo;
   const [editando, setEditando] = useState(false);
   const [indiceAberto, setIndiceAberto] = useState(false);
@@ -277,7 +290,7 @@ function Corpo({
   const indiceDaMarcacao = useRef<{ id: string; pos: number }>({ id: '', pos: -1 });
   const [descartada, setDescartada] = useState<string | undefined>(undefined);
   const mudanca = trabalho !== undefined && MUDANCAS.has(trabalho.receita);
-  const podeEditar = info?.situacao === 'pronto' && (!ativo || revisando);
+  const podeEditar = info?.situacao === 'pronto' && (!ativo || revisando) && !reescrevendo;
   const raioXConsulta = useRaioX(
     historia.id,
     numero,
@@ -369,6 +382,10 @@ function Corpo({
       });
     });
   };
+  const idDaIaDeEscrita = historia.ia?.escrita ?? config.data?.ia.porGrupo.escrita;
+  const nomeDaIaDeEscrita = idDaIaDeEscrita
+    ? (modeloPorId(idDaIaDeEscrita)?.nome ?? idDaIaDeEscrita)
+    : '';
   const ehSerie = historia.tipo === 'serie';
   const totalCapitulos =
     ehSerie && historia.serie
@@ -412,16 +429,16 @@ function Corpo({
   }, [trabalho?.estado, refetch]);
 
   const textoAoVivo =
-    trabalho && ativo && !soPlano && !revisando
+    trabalho && ativo && !soPlano && !revisando && !reescrevendo
       ? montarTextoDoTrabalho(trabalho, aoVivo.textos)
       : '';
   useAvisoDeCapituloPronto(
-    trabalho && !soPlano && !revisando ? trabalho : undefined,
+    trabalho && !soPlano && !revisando && !ajustandoTrecho ? trabalho : undefined,
     historia.titulo.trim() || t.semTitulo,
     info?.palavras ?? 0,
   );
 
-  const lendo = info?.situacao === 'pronto' && (!ativo || revisando);
+  const lendo = info?.situacao === 'pronto' && (!ativo || revisando || reescrevendo);
   usePosicaoDeLeitura(historia, numero, lendo);
 
   const titulo =
@@ -473,7 +490,7 @@ function Corpo({
   }
 
   // ---- escrevendo (b)
-  if (trabalho && ativo && !soPlano && !revisando) {
+  if (trabalho && ativo && !soPlano && !revisando && !reescrevendo) {
     const esperandoDecisao = trabalho.estado === 'aguardando_decisao';
     const { atual, total } = cenaDoTrabalho(trabalho);
     const planejando =
@@ -599,8 +616,31 @@ function Corpo({
                 </span>
               </Faixa>
             ) : null}
+            {reescrevendo ? (
+              <Faixa titulo={ta.trecho.reescrevendo} />
+            ) : trabalho &&
+              ajustandoTrecho &&
+              PARADOS.has(trabalho.estado) &&
+              trabalho.estado !== 'cancelado' &&
+              descartada !== trabalho.id ? (
+              <Faixa tom="alerta" titulo={ta.trecho.falhou(motivoDaParada(trabalho))}>
+                <Botao variante="discreto" onClick={() => setDescartada(trabalho.id)}>
+                  {ta.descartar}
+                </Botao>
+              </Faixa>
+            ) : null}
             <FaixaDeVersaoNova historiaId={historia.id} numero={numero} info={info} />
             <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />
+            <MenuDeSelecao
+              nomeDaIA={nomeDaIaDeEscrita}
+              ocupado={reescrevendo || acoes.ajustarTrecho.isPending}
+              erro={
+                acoes.ajustarTrecho.isError
+                  ? acoes.ajustarTrecho.error.message || ta.trecho.erro
+                  : undefined
+              }
+              aoPedir={(pedido) => acoes.ajustarTrecho.mutate(pedido)}
+            />
             <div className={revisaoAberta ? estilos.gradeComPainel : undefined}>
               <Leitor
                 numero={numero}

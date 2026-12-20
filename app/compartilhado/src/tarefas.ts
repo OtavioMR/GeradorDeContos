@@ -37,4 +37,5 @@ export const TAREFAS: Record<TarefaDeIA, InfoDaTarefa> = {
   transformar_em_serie: { grupo: 'planejamento', faixa: 'longa', estruturada: true },
   registrar_continuidade: { grupo: 'continuidade', faixa: 'longa', estruturada: true },
   revisar_capitulo: { grupo: 'revisao', faixa: 'longa', estruturada: true },
+  reescrever_trecho: { grupo: 'escrita', faixa: 'rapida', estruturada: false },
 };

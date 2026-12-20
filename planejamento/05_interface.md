@@ -683,6 +683,7 @@ Abas: **Relações** (um pequeno gráfico por par de personagens, com proximidad
 ### 7.6 Etapa 4
 
 - **Menu de seleção** no texto: selecionar um trecho mostra uma barrinha flutuante: **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom**, **Mudar esta fala**.
+- **Como ficou no marco 4.2:** a barrinha aparece sobre a seleção (acima, ou abaixo se não houver espaço), só na leitura de um capítulo pronto. **Mudar o tom** e **Mudar esta fala** abrem uma pergunta no próprio menu (tom com cinco sugestões). Enquanto a IA escreve, uma faixa diz "Reescrevendo o trecho…"; ao terminar, a faixa **Versão N criada** traz **Ver a anterior** e **Desfazer**. `Esc` fecha, `Alt+T` leva o foco ao menu.
 - **Guardar como preferência?** depois de um "Mudar algo": um aviso com **[Guardar]** **[Agora não]**, mostrando a regra proposta para eu editar.
 - **Modo surpresa:** acontecimentos ocultos aparecem na bíblia como "Uma surpresa planejada para o capítulo 9", sem o conteúdo.
 - **Exportar:** diálogo com o que exportar (história inteira, capítulos, bíblia) e o formato (texto, Markdown, documento do Word, PDF, e-book).

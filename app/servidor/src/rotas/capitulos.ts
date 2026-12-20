@@ -1,12 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import {
   AJUSTES_RAPIDOS,
+  MAX_PALAVRAS_DO_TRECHO,
   EdicaoDoPlano,
   PedidoDeAplicarRevisao,
   PedidoDeAvaliacao,
   PedidoDeEdicao,
   PedidoDeMudanca,
   PedidoDeRevisarCapitulo,
+  PedidoDeTrecho,
   PedidoParaRefazer,
   PedidoDeEscrita,
   PedidoDePlano,
@@ -23,6 +25,8 @@ import {
   type Trabalho,
 } from '@gc/compartilhado';
 import { analisarRaioX } from '../analise/raioX.ts';
+import { localizarTrecho } from '../analise/trecho.ts';
+import { contarPalavras } from '../ia/posprocessamento.ts';
 import {
   aplicarAvisosDeRevisao,
   avaliarCapitulo,
@@ -56,6 +60,7 @@ const RECEITAS_DO_CAPITULO = new Set([
   'mudar_algo',
   'ajuste_rapido',
   'revisar_capitulo',
+  'reescrever_trecho',
 ]);
 const ESTADOS_PARADOS = new Set([
   'pausado',
@@ -439,6 +444,55 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         instrucao: ajuste ? AJUSTES_RAPIDOS[ajuste].instrucao : pedido.data.pedido,
         fator: ajuste ? AJUSTES_RAPIDOS[ajuste].fator : 1,
         ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
+        ...(modelo ? { modelo } : {}),
+      },
+    });
+    return resp.status(201).send(resposta(trabalho.id));
+  });
+
+  /**
+   * Menu de seleção: reescreve, alonga, encurta ou muda o tom ou a fala de um trecho. É um
+   * trabalho rápido; o trecho novo entra numa versão nova quando ele termina.
+   */
+  app.post<DoCapitulo>('/api/historias/:id/capitulos/:n/trecho', async (requisicao, resp) => {
+    const pedido = PedidoDeTrecho.safeParse(requisicao.body);
+    if (!pedido.success) {
+      throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'Diga como o trecho deve ficar.');
+    }
+    const { historia, numero, info, texto } = await prontoOuErro(requisicao.params);
+    if (info.situacao === 'incompleto') {
+      throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Termine o capítulo antes de ajustar um trecho.');
+    }
+    const lugar = localizarTrecho(texto.corpo, pedido.data.trecho);
+    if (!lugar.achou) {
+      const mensagens = {
+        nao_achou: 'Não encontrei esse trecho no texto. Selecione de novo.',
+        varias_vezes: 'Esse trecho aparece mais de uma vez. Selecione um pedaço maior.',
+        atravessa_cena: 'O trecho atravessa uma mudança de cena. Selecione dentro de uma cena só.',
+      } as const;
+      throw new ErroHttp(422, 'PEDIDO_INVALIDO', mensagens[lugar.motivo]);
+    }
+    if (contarPalavras(lugar.texto) > MAX_PALAVRAS_DO_TRECHO) {
+      throw new ErroHttp(
+        400,
+        'PEDIDO_INVALIDO',
+        `Esse trecho é grande demais. Selecione até ${MAX_PALAVRAS_DO_TRECHO} palavras.`,
+      );
+    }
+    const modelo = modeloOuErro(pedido.data.modelo, historia);
+    const { acao, instrucao } = pedido.data;
+    const trabalho = await fila.criar({
+      receita: 'reescrever_trecho',
+      faixa: 'rapida',
+      historiaId: historia.id,
+      capitulo: numero,
+      parametros: {
+        acao,
+        original: lugar.texto,
+        antes: texto.corpo.slice(Math.max(0, lugar.inicio - 1200), lugar.inicio).trim(),
+        depois: texto.corpo.slice(lugar.fim, lugar.fim + 600).trim(),
+        versaoBase: info.versaoAtual,
+        ...(instrucao ? { instrucao } : {}),
         ...(modelo ? { modelo } : {}),
       },
     });

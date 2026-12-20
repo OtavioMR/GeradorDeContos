@@ -1,7 +1,7 @@
 import { DataHora } from './esquemas/comuns.ts';
 import { CorDeCapa } from './esquemas/comuns.ts';
 import { z } from 'zod';
-import { IDS_DOS_AJUSTES } from './ajustes.ts';
+import { ACOES_DE_TRECHO, IDS_DAS_ACOES_DE_TRECHO, IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
 import {
@@ -407,6 +407,25 @@ export const PedidoDeMudanca = z
   })
   .refine((p) => (p.pedido === undefined) !== (p.ajuste === undefined), 'Um pedido ou um ajuste.');
 export type PedidoDeMudanca = z.infer<typeof PedidoDeMudanca>;
+
+/**
+ * `POST /api/historias/:id/capitulos/:n/trecho`: ajusta só o trecho selecionado. `trecho` é o texto
+ * como aparece na tela; o servidor o procura no capítulo e recusa se não achar ou se aparecer
+ * mais de uma vez.
+ */
+export const PedidoDeTrecho = z
+  .object({
+    trecho: z.string().trim().min(1).max(40_000),
+    acao: z.enum(IDS_DAS_ACOES_DE_TRECHO),
+    /** Obrigatório em `mudar_tom` e `mudar_fala`; opcional nas outras. */
+    instrucao: z.string().trim().min(1).max(500).optional(),
+    modelo: IdDoModelo.optional(),
+  })
+  .refine(
+    (p) => !ACOES_DE_TRECHO[p.acao].pedeInstrucao || p.instrucao !== undefined,
+    'Diga como deve ficar.',
+  );
+export type PedidoDeTrecho = z.infer<typeof PedidoDeTrecho>;
 
 /** `PUT /api/historias/:id/capitulos/:n/texto`: `anterior` é o texto que a tela leu por último. */
 export const PedidoDeEdicao = z.object({ texto: z.string().max(600_000), anterior: z.string() });
