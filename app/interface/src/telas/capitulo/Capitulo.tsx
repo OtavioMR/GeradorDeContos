@@ -33,6 +33,7 @@ import { AjustesDeAparencia } from '../configuracoes/AjustesDeAparencia.tsx';
 import { AcoesDaLeitura } from './AcoesDaLeitura.tsx';
 import { AntesDeEscrever } from './AntesDeEscrever.tsx';
 import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
+import { GuardarComoPreferencia } from './GuardarComoPreferencia.tsx';
 import { IndiceDeCapitulos } from './IndiceDeCapitulos.tsx';
 import { MenuDeSelecao } from './MenuDeSelecao.tsx';
 import { PainelDeRevisao } from './PainelDeRevisao.tsx';
@@ -50,6 +51,9 @@ const COM_VERSAO_NOVA = new Set([
   'revisao_aplicada',
   'trecho_reescrito',
 ]);
+/** Só pergunta sobre uma mudança que acabou de terminar (meia hora), não sobre as antigas. */
+const recente = (terminadoEm: string | undefined): boolean =>
+  terminadoEm !== undefined && Date.now() - new Date(terminadoEm).getTime() < 30 * 60_000;
 const ATIVOS = new Set(['na_fila', 'rodando', 'aguardando_decisao']);
 const PARADOS = new Set(['pausado', 'interrompido', 'falhou', 'cancelado']);
 
@@ -628,6 +632,17 @@ function Corpo({
                   {ta.descartar}
                 </Botao>
               </Faixa>
+            ) : null}
+            {trabalho?.receita === 'mudar_algo' &&
+            trabalho.estado === 'concluido' &&
+            typeof trabalho.parametros.instrucao === 'string' &&
+            recente(trabalho.terminadoEm) ? (
+              <GuardarComoPreferencia
+                key={trabalho.id}
+                trabalhoId={trabalho.id}
+                historiaId={historia.id}
+                pedido={trabalho.parametros.instrucao}
+              />
             ) : null}
             <FaixaDeVersaoNova historiaId={historia.id} numero={numero} info={info} />
             <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />

@@ -13,6 +13,7 @@ import {
   recalcularProgressoDaHistoria,
   salvarCapitulo,
 } from '../../dominio/capitulos.ts';
+import { avaliacoesParaOPedido } from '../../dominio/avaliacoes.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { lerHistoria } from '../../dominio/historias.ts';
 import { contarPalavras } from '../../ia/posprocessamento.ts';
@@ -83,12 +84,14 @@ export function receitaReescreverTrecho(caminhos: Caminhos, emitir?: Emitir): De
         camadaDaBiblia(caminhos, historia),
         camadaDaContinuidade(caminhos, historiaId, capitulo),
       ]);
+      const avaliacoes = await avaliacoesParaOPedido(caminhos);
       const acao = ACOES_DE_TRECHO[p.acao];
       const palavras = Math.max(10, Math.round((contarPalavras(p.original) * acao.fator) / 5) * 5);
       const pedido = await montarPedido({
         tarefa: 'reescrever_trecho',
         guia,
         regras,
+        ...(avaliacoes ? { avaliacoes } : {}),
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
         ...(camadaContinuidade ? { continuidade: camadaContinuidade } : {}),

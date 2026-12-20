@@ -1,0 +1,70 @@
+.faixa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--dourado);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--texto-ui);
+  font-weight: 500;
+}
+
+.pedido,
+.estado {
+  margin: 0;
+  color: var(--tinta-suave);
+  overflow-wrap: anywhere;
+}
+
+.erro {
+  margin: 0;
+  color: var(--erro);
+}
+
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-3);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.campo label {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.cresce {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.campo select,
+.campo input {
+  min-height: 36px;
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--fundo);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}

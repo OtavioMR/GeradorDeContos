@@ -685,6 +685,7 @@ Abas: **Relações** (um pequeno gráfico por par de personagens, com proximidad
 - **Menu de seleção** no texto: selecionar um trecho mostra uma barrinha flutuante: **Reescrever**, **Alongar**, **Encurtar**, **Mudar o tom**, **Mudar esta fala**.
 - **Como ficou no marco 4.2:** a barrinha aparece sobre a seleção (acima, ou abaixo se não houver espaço), só na leitura de um capítulo pronto. **Mudar o tom** e **Mudar esta fala** abrem uma pergunta no próprio menu (tom com cinco sugestões). Enquanto a IA escreve, uma faixa diz "Reescrevendo o trecho…"; ao terminar, a faixa **Versão N criada** traz **Ver a anterior** e **Desfazer**. `Esc` fecha, `Alt+T` leva o foco ao menu.
 - **Guardar como preferência?** depois de um "Mudar algo": um aviso com **[Guardar]** **[Agora não]**, mostrando a regra proposta para eu editar.
+- **Como ficou no marco 4.3:** a faixa aparece no topo do capítulo quando o Mudar algo termina, com o que pedi, **Tipo** (Fazer/Evitar) e a regra em campos editáveis; **Guardar** leva a regra a Meu gosto (aviso com **Ver**) e **Agora não** encerra a pergunta. Meu gosto ganhou a aba **Avaliações** (resumo, filtro por nota, cada capítulo com nota, comentário, data e **Abrir**) e o alternador **Usar meus comentários nos pedidos à IA**.
 - **Modo surpresa:** acontecimentos ocultos aparecem na bíblia como "Uma surpresa planejada para o capítulo 9", sem o conteúdo.
 - **Exportar:** diálogo com o que exportar (história inteira, capítulos, bíblia) e o formato (texto, Markdown, documento do Word, PDF, e-book).
 

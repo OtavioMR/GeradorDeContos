@@ -87,6 +87,8 @@ export interface EntradaDoPedido {
   guia: string;
   /** Camada 3: todas as regras; só as ativas entram. */
   regras: readonly RegraRapida[];
+  /** Camada 3, depois das regras: comentários meus sobre capítulos antigos (opcional, 4.3). */
+  avaliacoes?: string;
   /** Camada 4: escolhas e fichas, já formatadas. */
   historia?: string;
   /** Camada 5: bíblia aprovada (Etapa 2). */
@@ -130,7 +132,9 @@ export async function montarPedido(entrada: EntradaDoPedido): Promise<PedidoMont
   const modelo = await modeloDa(entrada.tarefa, entrada.pastaDosModelos ?? PASTA_DOS_MODELOS);
   const tarefa = modelo(entrada.dados ?? {}).trim();
 
-  const regras = formatarRegras(entrada.regras);
+  const regras = [formatarRegras(entrada.regras), entrada.avaliacoes?.trim() ?? '']
+    .filter((parte) => parte !== '')
+    .join('\n\n');
   const candidatas: [NomeDaCamada, string, string | undefined][] = [
     ['papel', 'papel', instrucaoBase(info.estruturada)],
     ['guia', 'guia', tem(entrada.guia) ? entrada.guia : undefined],

@@ -1,0 +1,142 @@
+.aba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.explicacao {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.opcao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.alternar {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-weight: 500;
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.resumo {
+  margin: 0;
+}
+
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.filtro label {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.filtro select {
+  min-height: 36px;
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--fundo);
+  color: var(--tinta);
+  font: inherit;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avaliacao {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  border: 1px solid var(--linha);
+  border-left-width: 3px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+
+.avaliacao[data-nota='gostei'] {
+  border-left-color: var(--sucesso);
+}
+
+.avaliacao[data-nota='nao_gostei'] {
+  border-left-color: var(--erro);
+}
+
+.nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-weight: 500;
+}
+
+.corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.onde,
+.comentario,
+.semComentario {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.onde {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+}
+
+.semComentario {
+  color: var(--tinta-suave);
+  font-style: italic;
+}
+
+.data {
+  color: var(--tinta-suave);
+  font-size: var(--texto-legenda);
+  white-space: nowrap;
+}
+
+.abrir {
+  color: var(--dourado-texto);
+  text-decoration: underline;
+}
+
+@media (width < 720px) {
+  .avaliacao {
+    grid-template-columns: 1fr auto;
+  }
+
+  .corpo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

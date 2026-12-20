@@ -30,7 +30,8 @@
 | 3.7 | Mudanças de rumo (**v0.3**) | Pronto com ressalvas (20/12/2026): falta experimentar as duas tarefas novas com uma IA de verdade |
 | 4.1 | Comparar versões | Pronto (20/12/2026) |
 | 4.2 | Ajustes num trecho | Pronto com ressalvas (20/12/2026): falta experimentar `reescrever_trecho` com uma IA de verdade |
-| 4.3 a 4.7 | Refinamentos (**v1.0**) | A fazer |
+| 4.3 | Aprender com o uso | Pronto com ressalvas (20/12/2026): falta experimentar `generalizar_preferencia` com uma IA de verdade |
+| 4.4 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
 Situações possíveis: **A fazer**, **Em andamento**, **Pronto**, **Pronto com ressalvas** (com a ressalva escrita ao lado).
 
@@ -335,7 +336,7 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 |---|---|
 | **4.1 Comparar versões** (pronto) | Lado a lado, parágrafo por parágrafo |
 | **4.2 Ajustes num trecho** (pronto) | Menu de seleção: reescrever, alongar, encurtar, mudar o tom, mudar uma fala |
-| **4.3 Aprender com o uso** | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
+| **4.3 Aprender com o uso** (pronto) | "Guardar como preferência?", avaliações em Meu gosto, avaliações nos pedidos (opcional) |
 | **4.4 Modo surpresa** | Acontecimentos ocultos planejados pela IA |
 | **4.5 Exportação completa** | Documento do Word, PDF e e-book, com a tipografia do app |
 | **4.6 Dados completos** | Cópia manual, salvar em outro lugar, restaurar; tela de uso (tempo e cota por mês) |
@@ -355,6 +356,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - **Interface:** `telas/capitulo/MenuDeSelecao.tsx`; o `Leitor` marca o corpo com `data-corpo-do-capitulo`; enquanto o trabalho roda aparece "Reescrevendo o trecho…" (leitura e Raio-x continuam; editar fica desligado), uma falha vira faixa com **Descartar**, e o resultado usa a faixa **Versão N criada** com **Ver a anterior** e **Desfazer**.
 - Ressalva: a tarefa nova não foi chamada numa IA de verdade (o marco não pede, para poupar cota). Vale conferir no primeiro uso real.
 - Decisões D100 a D102 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
+
+**Como ficou (marco 4.3):**
+- **Pronto quando:** [x] o marco funciona com o provedor falso (`servidor/src/rotas/preferencias.test.ts`, `interface/src/telas/capitulo/GuardarComoPreferencia.test.tsx`, a aba nova em `interface/src/telas/gosto/Gosto.test.tsx` e o fluxo no Edge `e2e/preferencias.spec.ts`); telas conferidas nos dois temas.
+- **Guardar como preferência?** Depois de um **Mudar algo** livre (não nos ajustes rápidos nem nos ajustes de trecho), uma faixa no topo do capítulo mostra o que eu pedi e uma regra proposta pela IA (tarefa `generalizar_preferencia`, grupo Leves, faixa rápida, sem a história no pedido: a regra tem de valer para qualquer uma), com **Tipo** (Fazer/Evitar) e o texto editáveis, **Guardar** e **Agora não**. Guardar cria uma regra `aprendida` em Meu gosto, com `historiaDeOrigem`, e avisa com **Ver**. A resposta fica registrada por trabalho (`localStorage`), então a pergunta não volta ao recarregar. Se a IA falha: **Tentar de novo** ou **Agora não**.
+- **Meu gosto › Avaliações:** terceira aba, com as avaliações de todas as histórias (`GET /api/gosto/avaliacoes`: nota, comentário, data, link para o capítulo), resumo ("N capítulos avaliados: X gostei, Y não gostei"), filtro por nota e o alternador **Usar meus comentários nos pedidos à IA**. Quem avalia continua sendo o fim de cada capítulo.
+- **Avaliações nos pedidos (opcional):** com `escrita.usarAvaliacoesNosPedidos` ligado (começa desligado; também em Configurações › Escrita), os 8 comentários mais recentes (até 240 caracteres cada, só os que têm comentário) vão no fim da camada de regras dos pedidos de escrita do capítulo, do plano de cenas, do Mudar algo e dos ajustes de trecho (`dominio/avaliacoes.ts`, `avaliacoes` em `montarPedido`).
+- Ressalva: `generalizar_preferencia` não foi chamada numa IA de verdade (o marco não pede, para poupar cota). Vale conferir no primeiro uso real.
+- Decisões D103 a D107 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta.
 
 ---
 

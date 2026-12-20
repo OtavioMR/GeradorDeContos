@@ -3,6 +3,7 @@ import {
   EstadoDasIAs,
   RegraRapida,
   RespostaDeBoasVindas,
+  RespostaDeAvaliacoes,
   RespostaDeRegras,
   RespostaDoGuia,
   type MudancaDeRegra,
@@ -24,6 +25,7 @@ export const chaves = {
   gosto: ['gosto'] as const,
   guia: ['gosto', 'guia'] as const,
   regras: ['gosto', 'regras'] as const,
+  avaliacoes: ['gosto', 'avaliacoes'] as const,
 };
 
 export function useConfig() {
@@ -159,6 +161,17 @@ export function useRegras() {
     queryKey: chaves.regras,
     queryFn: ({ signal }) =>
       chamar('/api/gosto/regras', { esquema: RespostaDeRegras, sinal: signal }),
+  });
+}
+
+/** Os capítulos que avaliei, de todas as histórias (aba Avaliações de Meu gosto). */
+export function useAvaliacoes() {
+  return useQuery({
+    queryKey: chaves.avaliacoes,
+    queryFn: ({ signal }) =>
+      chamar('/api/gosto/avaliacoes', { esquema: RespostaDeAvaliacoes, sinal: signal }),
+    // Uma avaliação nova nasce em outra tela: ao abrir a aba a lista vem de novo.
+    staleTime: 0,
   });
 }
 

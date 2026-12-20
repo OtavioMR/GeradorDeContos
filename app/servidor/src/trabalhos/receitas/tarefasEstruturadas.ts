@@ -5,6 +5,7 @@ import {
   FalasDeTeste,
   IdeiasDePremissa,
   NumeroDeCapitulosSugerido,
+  PreferenciaProposta,
   PAPEIS,
   ResumoDoPersonagem,
   TAMANHOS,
@@ -52,6 +53,7 @@ export const TAREFAS_DO_PLANEJAMENTO: readonly TarefaDeIA[] = [
   'resumir_personagem',
   'sugerir_acontecimentos',
   'sugerir_numero_de_capitulos',
+  'generalizar_preferencia',
 ];
 
 /** Com `parametros.personagemId`, as tarefas de sugerir e decidir valem para a ficha. */
@@ -223,6 +225,12 @@ export function prepararTarefaEstruturada(
             })),
         },
       };
+    }
+
+    case 'generalizar_preferencia': {
+      const pedido = typeof parametros.pedido === 'string' ? parametros.pedido.trim() : '';
+      if (pedido === '') throw new ErroDePedidoDeTarefa('Falta o pedido que virou a mudança.');
+      return { esquema: PreferenciaProposta, dados: { pedido: pedido.slice(0, 2000) } };
     }
 
     case 'resumir_personagem':

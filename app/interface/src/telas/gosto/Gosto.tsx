@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
 import { textos } from '../../textos/pt-BR.ts';
 import { AbaDoGuia } from './AbaDoGuia.tsx';
+import { AbaDeAvaliacoes } from './AbaDeAvaliacoes.tsx';
 import { AbaDeRegras } from './AbaDeRegras.tsx';
 import estilos from './Gosto.module.css';
 
@@ -10,13 +11,15 @@ const t = textos.gosto;
 const ABAS = [
   { id: 'guia', rotulo: t.guia },
   { id: 'regras', rotulo: t.regras },
+  { id: 'avaliacoes', rotulo: t.avaliacoes },
 ] as const;
 type IdDaAba = (typeof ABAS)[number]['id'];
 
-/** Meu gosto: o guia de preferências e as regras rápidas (05_interface.md, seção 6.7). */
+/** Meu gosto: o guia de preferências, as regras rápidas e as avaliações (05_interface.md, seção 6.7). */
 export function Gosto() {
   const [parametros, setParametros] = useSearchParams();
-  const aba: IdDaAba = parametros.get('aba') === 'regras' ? 'regras' : 'guia';
+  const pedida = parametros.get('aba');
+  const aba: IdDaAba = ABAS.some((item) => item.id === pedida) ? (pedida as IdDaAba) : 'guia';
   const botoes = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const escolher = (id: IdDaAba) =>
@@ -59,7 +62,7 @@ export function Gosto() {
         ))}
       </div>
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
-        {aba === 'guia' ? <AbaDoGuia /> : <AbaDeRegras />}
+        {aba === 'guia' ? <AbaDoGuia /> : aba === 'regras' ? <AbaDeRegras /> : <AbaDeAvaliacoes />}
       </div>
     </div>
   );

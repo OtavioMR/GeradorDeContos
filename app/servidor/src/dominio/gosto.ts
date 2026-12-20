@@ -121,8 +121,9 @@ export async function criarRegra(
     texto: pedido.texto,
     tipo: pedido.tipo,
     ativa: true,
-    origem: 'eu',
+    origem: pedido.historiaDeOrigem ? 'aprendida' : 'eu',
     criadaEm: agora(),
+    ...(pedido.historiaDeOrigem ? { historiaDeOrigem: pedido.historiaDeOrigem } : {}),
   };
   await atualizarJson(caminhos.regras, RegrasRapidas, regrasVazias, (atual) => ({
     ...atual,

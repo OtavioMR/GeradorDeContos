@@ -1,4 +1,4 @@
-import { configPadrao, type RegraRapida } from '@gc/compartilhado';
+import { configPadrao, type AvaliacaoDeCapitulo, type RegraRapida } from '@gc/compartilhado';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -339,5 +339,92 @@ describe('Meu gosto › Regras rápidas', () => {
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('tab', { name: t.regras })).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByText(t.regrasVazio)).toBeInTheDocument();
+  });
+});
+
+describe('Meu gosto › Avaliações', () => {
+  const avaliacao = (parte: Partial<AvaliacaoDeCapitulo> = {}): AvaliacaoDeCapitulo => ({
+    historiaId: 'h0000001',
+    historiaTitulo: 'O corredor',
+    capitulo: 1,
+    tituloDoCapitulo: 'A porta',
+    nota: 'gostei',
+    comentario: 'Adorei o silêncio',
+    em: '2026-12-18T10:00:00.000Z',
+    ...parte,
+  });
+
+  const lista = [
+    avaliacao(),
+    avaliacao({
+      historiaId: 'h0000002',
+      historiaTitulo: 'A varanda',
+      capitulo: 3,
+      tituloDoCapitulo: '',
+      nota: 'nao_gostei',
+      comentario: 'O narrador explicou a dor',
+      em: '2026-12-19T10:00:00.000Z',
+    }),
+    avaliacao({ capitulo: 2, tituloDoCapitulo: 'A chuva', comentario: undefined }),
+  ];
+
+  it('lista as avaliações, com o resumo, o link para o capítulo e o aviso de "sem comentário"', async () => {
+    simularServidor(configPadrao(), { 'GET /api/gosto/avaliacoes': lista });
+    renderizarApp('/gosto?aba=avaliacoes');
+    expect(await screen.findByText(t.avaliacoesResumo(3, 2, 1))).toBeInTheDocument();
+    const itens = within(screen.getByRole('list', { name: t.avaliacoes })).getAllByRole('listitem');
+    expect(itens).toHaveLength(3);
+    expect(itens[1]).toHaveTextContent('A varanda · Capítulo 3');
+    expect(itens[1]).toHaveTextContent(t.notas.nao_gostei);
+    expect(itens[2]).toHaveTextContent(t.semComentario);
+    expect(
+      within(itens[0] as HTMLElement).getByRole('link', {
+        name: t.abrirCapitulo('O corredor', 1),
+      }),
+    ).toHaveAttribute('href', '/historia/h0000001/capitulo/1');
+  });
+
+  it('filtra por nota', async () => {
+    simularServidor(configPadrao(), { 'GET /api/gosto/avaliacoes': lista });
+    renderizarApp('/gosto?aba=avaliacoes');
+    await userEvent.selectOptions(await screen.findByLabelText(t.filtro), 'nao_gostei');
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByText('O narrador explicou a dor')).toBeInTheDocument();
+  });
+
+  it('sem avaliações: explica como avaliar', async () => {
+    simularServidor(configPadrao(), { 'GET /api/gosto/avaliacoes': [] });
+    renderizarApp('/gosto?aba=avaliacoes');
+    expect(await screen.findByText(t.avaliacoesVazio)).toBeInTheDocument();
+  });
+
+  it('o alternador liga "usar nos pedidos" nas configurações, e começa desligado', async () => {
+    const { pedidos } = simularServidor(configPadrao(), { 'GET /api/gosto/avaliacoes': lista });
+    renderizarApp('/gosto?aba=avaliacoes');
+    const caixa = await screen.findByRole('checkbox', { name: t.usarNosPedidos });
+    expect(caixa).not.toBeChecked();
+    await userEvent.click(caixa);
+    await waitFor(() =>
+      expect(pedidos.find((p) => p.metodo === 'PATCH' && p.url === '/api/config')?.corpo).toEqual({
+        escrita: { usarAvaliacoesNosPedidos: true },
+      }),
+    );
+  });
+
+  it('a aba abre pela aba do teclado e pelo endereço', async () => {
+    simularServidor(configPadrao(), {
+      ...servidorDoGuia().respostas,
+      ...servidorDeRegras([]).respostas,
+      'GET /api/gosto/avaliacoes': lista,
+    });
+    renderizarApp('/gosto');
+    const regras = await screen.findByRole('tab', { name: t.regras });
+    regras.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: t.avaliacoes })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await screen.findByText(t.avaliacoesResumo(3, 2, 1))).toBeInTheDocument();
   });
 });

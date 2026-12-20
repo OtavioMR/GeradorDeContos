@@ -15,6 +15,7 @@ import {
 } from '../../dominio/capitulos.ts';
 import { gravarRegistroDaIA, lerRegistroDeContinuidade } from '../../dominio/continuidade.ts';
 import { lerHistoria } from '../../dominio/historias.ts';
+import { avaliacoesParaOPedido } from '../../dominio/avaliacoes.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras } from '../../ia/posprocessamento.ts';
@@ -96,9 +97,11 @@ export function receitaMudarAlgo(caminhos: Caminhos, emitir?: Emitir): Definicao
         camadaDaContinuidade(caminhos, historiaId, capitulo),
         camadaDoCapituloAnterior(caminhos, historiaId, capitulo),
       ]);
+      const avaliacoes = await avaliacoesParaOPedido(caminhos);
       const base = {
         guia,
         regras,
+        ...(avaliacoes ? { avaliacoes } : {}),
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
         ...(camadaContinuidade ? { continuidade: camadaContinuidade } : {}),

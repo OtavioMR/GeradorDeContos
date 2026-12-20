@@ -370,3 +370,15 @@ export const RevisaoDaIA = z.object({
   avisos: z.array(AvisoDeRevisaoDaIA),
 });
 export type RevisaoDaIA = z.infer<typeof RevisaoDaIA>;
+
+/**
+ * `generalizar_preferencia` (04_ia.md, seção 11.5): a regra curta que nasce de um "Mudar algo".
+ * Eu leio, edito e decido se guardo (05_interface.md, seção 7.6).
+ */
+export const PreferenciaProposta = z.object({
+  texto: Texto.max(200).describe(
+    'A regra numa frase curta e geral, sem nomes de personagens nem de lugares desta história',
+  ),
+  tipo: z.enum(['fazer', 'evitar']).describe('fazer: algo a buscar; evitar: algo a não fazer'),
+});
+export type PreferenciaProposta = z.infer<typeof PreferenciaProposta>;

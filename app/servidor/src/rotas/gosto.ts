@@ -5,6 +5,7 @@ import {
   PedidoParaGravarOGuia,
   type RegraRapida,
 } from '@gc/compartilhado';
+import { listarAvaliacoes } from '../dominio/avaliacoes.ts';
 import {
   criarRegra,
   ErroDeConflitoDoGuia,
@@ -49,6 +50,9 @@ export function rotasDeGosto(app: FastifyInstance, contexto: Contexto): void {
   });
 
   app.get('/api/gosto/regras', () => lerRegras(caminhos));
+
+  /** Os capítulos que avaliei, de todas as histórias (aba Avaliações). */
+  app.get('/api/gosto/avaliacoes', () => listarAvaliacoes(caminhos));
 
   app.post('/api/gosto/regras', async (requisicao, resposta): Promise<RegraRapida> => {
     const pedido = PedidoDeNovaRegra.safeParse(requisicao.body);

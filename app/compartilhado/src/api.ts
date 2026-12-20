@@ -188,8 +188,26 @@ export const RespostaDeRegras = z.array(RegraRapida);
 export const PedidoDeNovaRegra = z.object({
   texto: z.string().trim().min(1).max(400),
   tipo: z.enum(['fazer', 'evitar']),
+  /** Veio de um "Mudar algo" desta história: a regra fica marcada como aprendida. */
+  historiaDeOrigem: Id.optional(),
 });
 export type PedidoDeNovaRegra = z.infer<typeof PedidoDeNovaRegra>;
+
+/** Um capítulo que eu avaliei, com a história de onde veio (aba Avaliações de Meu gosto). */
+export const AvaliacaoDeCapitulo = z.object({
+  historiaId: Id,
+  historiaTitulo: z.string(),
+  capitulo: z.number().int().positive(),
+  tituloDoCapitulo: z.string(),
+  nota: z.enum(['gostei', 'nao_gostei']),
+  comentario: z.string().optional(),
+  em: DataHora,
+});
+export type AvaliacaoDeCapitulo = z.infer<typeof AvaliacaoDeCapitulo>;
+
+/** `GET /api/gosto/avaliacoes`: da mais recente para a mais antiga. */
+export const RespostaDeAvaliacoes = z.array(AvaliacaoDeCapitulo);
+export type RespostaDeAvaliacoes = z.infer<typeof RespostaDeAvaliacoes>;
 
 /** `PATCH /api/gosto/regras/:id` */
 export const MudancaDeRegra = z.object({

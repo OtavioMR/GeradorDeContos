@@ -315,6 +315,7 @@ export const textos = {
       registrar_continuidade: 'Registro de continuidade',
       revisar_capitulo: 'Revisão do capítulo',
       reescrever_trecho: 'Reescrita de trecho',
+      generalizar_preferencia: 'Regra de preferência',
     },
     decisao: {
       cotaTitulo: 'A cota da IA acabou',
@@ -643,6 +644,41 @@ export const textos = {
     desfazer: 'Desfazer',
     regraDeVolta: 'Regra de volta à lista',
     naoConsegui: 'Não consegui mudar a regra.',
+    avaliacoes: 'Avaliações',
+    avaliacoesExplicacao:
+      'Os capítulos que você avaliou, de todas as histórias. Servem para lembrar do que funcionou. Para avaliar, use os botões no fim de cada capítulo.',
+    avaliacoesVazio:
+      'Você ainda não avaliou nenhum capítulo. No fim de cada capítulo há os botões Gostei e Não gostei, com um espaço para um comentário.',
+    avaliacoesFiltroVazio: 'Nenhuma avaliação deste tipo.',
+    avaliacoesCarregando: 'Carregando as avaliações…',
+    avaliacoesErro: 'Não consegui carregar as avaliações.',
+    avaliacoesResumo: (total: number, gostei: number, naoGostei: number) =>
+      `${total} ${total === 1 ? 'capítulo avaliado' : 'capítulos avaliados'}: ${gostei} gostei, ${naoGostei} não gostei`,
+    filtrosDeNota: { todas: 'Todas', gostei: 'Gostei', nao_gostei: 'Não gostei' },
+    notas: { gostei: 'Gostei', nao_gostei: 'Não gostei' },
+    capituloDe: (numero: number, titulo: string) =>
+      titulo.trim() === '' ? `Capítulo ${numero}` : `Capítulo ${numero}: ${titulo}`,
+    abrirCapitulo: (historia: string, numero: number) =>
+      `Abrir o capítulo ${numero} de ${historia}`,
+    abrir: 'Abrir',
+    semComentario: 'Sem comentário.',
+    usarNosPedidos: 'Usar meus comentários nos pedidos à IA',
+    usarNosPedidosExplicacao:
+      'Quando ligado, os comentários mais recentes (até 8, curtos) vão junto na escrita, como pista do que funcionou e do que não funcionou. Fica desligado até você ligar.',
+  },
+  preferencia: {
+    titulo: 'Guardar como preferência?',
+    voceDisse: (pedido: string) => `Você pediu: "${pedido}"`,
+    pensando: 'A IA está escrevendo uma regra a partir do seu pedido…',
+    regraProposta: 'Regra proposta (você pode editar)',
+    tipo: 'Tipo',
+    guardar: 'Guardar',
+    agoraNao: 'Agora não',
+    tentarDeNovo: 'Tentar de novo',
+    falhou: 'Não consegui propor uma regra agora.',
+    guardada: 'Regra guardada em Meu gosto',
+    ver: 'Ver',
+    naoGuardou: 'Não consegui guardar a regra. Tente de novo.',
   },
   geral: {
     doisPontos: (texto: string) => `: ${texto}`,
@@ -1187,6 +1223,10 @@ export const textos = {
     revisaoAutomaticaExplicacao:
       'Depois de escrever um capítulo, a IA relê o texto para apontar erros de continuidade, contradições e repetições.',
     revisaoAutomaticaAtiva: 'Fazer revisão automática ao terminar de escrever',
+    avaliacoesNosPedidos: 'Avaliações nos pedidos',
+    avaliacoesNosPedidosExplicacao:
+      'Os comentários que você escreveu ao avaliar capítulos (os 8 mais recentes, curtos) vão junto nos pedidos de escrita, como pista do seu gosto.',
+    avaliacoesNosPedidosAtiva: 'Usar meus comentários das avaliações nos pedidos',
   },
   naoEncontrada: {
     titulo: 'Esta tela não existe',
