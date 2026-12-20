@@ -3,7 +3,7 @@ Escreva a cena {{cena}} de {{total}} do capítulo {{capitulo}}: "{{objetivo}}".
 Local e momento: {{local}}, {{momento}}. Personagens: {{personagens}}.
 O que deve mudar entre eles: {{avancoEmocional}}.
 Tamanho: cerca de {{palavras}} palavras (entre {{minimo}} e {{maximo}}).
-{{#if temTextoAnterior}}Comece exatamente depois da última frase de <texto_ja_escrito>, sem repetir nem resumir.{{else}}Esta é a primeira cena: abra o capítulo sem recapitular nada.{{/if}}
+{{#if temTextoAnterior}}Comece exatamente depois da última frase de <texto_ja_escrito>, sem repetir nem resumir.{{else}}Esta é a primeira cena: abra o capítulo sem recapitular nada.{{#if temCapituloAnterior}} Continue naturalmente a partir do final de <capitulo_anterior>, sem resumir nem contradizer o capítulo anterior.{{/if}}{{/if}}
 {{#if ultima}}Esta é a última cena. Encerre o capítulo com {{tipoDeFinal}}: {{descricaoDoFinal}}.{{else}}Termine num ponto natural de passagem para a cena {{proxima}}. Não encerre o capítulo.{{/if}}
 {{#if pedidoPontual}}Pedido do leitor para este capítulo: "{{pedidoPontual}}"{{/if}}
 </tarefa>

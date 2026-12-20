@@ -8,6 +8,7 @@ import {
 } from '@gc/compartilhado';
 import { GripVertical, Lock, Plus, Trash2, Unlock } from 'lucide-react';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Link } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { BotaoIcone } from '../../componentes/BotaoIcone.tsx';
@@ -43,6 +44,7 @@ const doCapitulo = (cap: CapituloPlanejado): RascunhoCapitulo => ({
 });
 
 export function CartaoDeCapitulo({
+  historiaId,
   capitulo,
   indice,
   total,
@@ -67,6 +69,7 @@ export function CartaoDeCapitulo({
   aoRefazer,
   onConflito,
 }: {
+  historiaId: string;
   capitulo: CapituloPlanejado;
   indice: number;
   total: number;
@@ -348,6 +351,12 @@ export function CartaoDeCapitulo({
             aoMudar={setMenuAberto}
             itens={itensMenu}
           />
+          <Link
+            className={estilos.voltar}
+            to={`/historia/${historiaId}/capitulo/${capitulo.numero}`}
+          >
+            {capitulo.situacao === 'planejado' ? t.escrever : t.ler}
+          </Link>
         </div>
       </div>
 

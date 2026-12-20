@@ -328,4 +328,46 @@ describe('Capitulo › estados incompleto e curto', () => {
       expect(screen.queryByText(t.curtoTitulo(1800, 'normal'))).not.toBeInTheDocument(),
     );
   });
+
+  it('série mostra Próximo capítulo, Índice e respeita tamanho por capítulo', async () => {
+    const serie = historiaBase({
+      tipo: 'serie',
+      situacao: 'escrevendo',
+      tamanho: { tipo: 'normal' },
+      serie: { capitulosPlanejados: 3, tamanhoPorCapitulo: { '2': { tipo: 'gigante' } } },
+    });
+    const cap1: RespostaDeCapitulo = {
+      capitulo: infoBase({ numero: 1, situacao: 'pronto', palavras: 3100, titulo: 'Um' }),
+      texto: 'Primeiro capítulo da série.',
+      plano: planoBase(),
+      trabalhoId: null,
+    };
+    const cap2: RespostaDeCapitulo = {
+      capitulo: null,
+      texto: '',
+      plano: null,
+      trabalhoId: null,
+    };
+    simularServidor(configPadrao(), {
+      [`GET /api/historias/${ID}`]: serie,
+      [`GET /api/historias/${ID}/capitulos`]: [cap1.capitulo],
+      [`GET /api/historias/${ID}/capitulos/1`]: cap1,
+      [`GET /api/historias/${ID}/capitulos/2`]: cap2,
+      [`GET /api/historias/${ID}/mapa`]: { mapa: null, versoes: [] },
+    });
+
+    renderizarApp(`/historia/${ID}/capitulo/1`);
+    expect(
+      await screen.findByRole('button', { name: textos.ajustes.proximoCapitulo }),
+    ).toBeInTheDocument();
+
+    // Abre a gaveta de índice e navega para o capítulo 2
+    await userEvent.click(screen.getByRole('button', { name: textos.capitulo.indice.botao }));
+    expect(
+      await screen.findByRole('dialog', { name: textos.capitulo.indice.titulo }),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: /2.*Capítulo 2/ }));
+
+    expect(await screen.findByLabelText(textos.capitulo.antes.tamanho)).toHaveValue('gigante');
+  });
 });

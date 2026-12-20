@@ -1,5 +1,6 @@
 import { IDS_DOS_AJUSTES, type CapituloInfo } from '@gc/compartilhado';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
 import { AreaDeTexto } from '../../componentes/CampoDeTexto.tsx';
 import { useAvisos } from '../../componentes/Aviso.tsx';
@@ -10,20 +11,23 @@ import estilos from './Capitulo.module.css';
 
 const t = textos.ajustes;
 
-/** O que vem ao fim do capítulo: refazer, copiar, exportar, mudar algo, ajustes e avaliação. */
+/** O que vem ao fim do capítulo: próximo capítulo (séries), refazer, copiar, exportar, mudar algo, ajustes e avaliação. */
 export function AcoesDaLeitura({
   historiaId,
   numero,
   titulo,
   texto,
   info,
+  proximoCapitulo,
 }: {
   historiaId: string;
   numero: number;
   titulo: string;
   texto: string;
   info: CapituloInfo;
+  proximoCapitulo?: number | undefined;
 }) {
+  const navegar = useNavigate();
   const acoes = useAcoesDoCapitulo(historiaId, numero);
   const avisar = useAvisos();
   const [pedido, setPedido] = useState('');
@@ -50,8 +54,16 @@ export function AcoesDaLeitura({
   return (
     <section className={estilos.acoesDaLeitura} aria-label={t.rotulo}>
       <div className={estilos.linhaDeAcoes}>
+        {proximoCapitulo !== undefined ? (
+          <Botao
+            variante="principal"
+            onClick={() => void navegar(`/historia/${historiaId}/capitulo/${proximoCapitulo}`)}
+          >
+            {t.proximoCapitulo}
+          </Botao>
+        ) : null}
         <Botao
-          variante="principal"
+          variante={proximoCapitulo !== undefined ? 'normal' : 'principal'}
           aria-expanded={painel === 'exportar'}
           onClick={() => setPainel(painel === 'exportar' ? undefined : 'exportar')}
         >

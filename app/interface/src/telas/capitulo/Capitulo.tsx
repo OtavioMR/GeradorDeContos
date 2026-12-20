@@ -3,6 +3,7 @@ import {
   cenasDoTamanho,
   modeloPorId,
   palavrasAlvoDoTamanho,
+  tamanhoDoCapitulo,
   type CapituloInfo,
   type Historia,
   type RespostaDeCapitulo,
@@ -23,6 +24,7 @@ import {
 } from '../../dados/capitulos.ts';
 import { useAcaoDeTrabalho, useTrabalhos } from '../../dados/consultas.ts';
 import { useHistoria } from '../../dados/historias.ts';
+import { useMapa } from '../../dados/mapa.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import { formatarDia } from '../../utilidades/formatar.ts';
 import { NaoEncontrada } from '../naoEncontrada/NaoEncontrada.tsx';
@@ -30,6 +32,7 @@ import { AjustesDeAparencia } from '../configuracoes/AjustesDeAparencia.tsx';
 import { AcoesDaLeitura } from './AcoesDaLeitura.tsx';
 import { AntesDeEscrever } from './AntesDeEscrever.tsx';
 import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
+import { IndiceDeCapitulos } from './IndiceDeCapitulos.tsx';
 import { useAvisoDeCapituloPronto } from './avisos.ts';
 import estilos from './Capitulo.module.css';
 
@@ -79,7 +82,7 @@ function FaixaDeCapituloCurto({
   const acoes = useAcoesDoCapitulo(historia.id, numero);
   const chave = chaveDeDeixarAssim(historia.id, numero, info.versaoAtual);
   const [dispensada, setDispensada] = useState(() => localStorage.getItem(chave) === '1');
-  const tamanho = info.tamanho ?? historia.tamanho;
+  const tamanho = info.tamanho ?? tamanhoDoCapitulo(historia, numero);
   if (dispensada || info.situacao !== 'pronto' || tamanho.tipo === 'curto') return null;
   const minimo =
     tamanho.tipo === 'personalizado'
@@ -158,18 +161,25 @@ function FaixaDeVersaoNova({
   );
 }
 
-/** A barra de cima da leitura: aparência, editar e versões. */
+/** A barra de cima da leitura: índice (séries), aparência, editar e versões. */
 function FerramentasDaLeitura({
   versoes,
   aoEditar,
+  aoAbrirIndice,
 }: {
   versoes: string;
   aoEditar: (() => void) | undefined;
+  aoAbrirIndice?: (() => void) | undefined;
 }) {
   const [aberta, setAberta] = useState(false);
   return (
     <>
       <div className={estilos.ferramentas}>
+        {aoAbrirIndice ? (
+          <Botao variante="discreto" onClick={aoAbrirIndice}>
+            {t.indice.botao}
+          </Botao>
+        ) : null}
         <Botao
           variante="discreto"
           aria-label={ta.aparenciaRotulo}
@@ -233,33 +243,52 @@ function Corpo({
   numero: number;
   dados: RespostaDeCapitulo;
 }) {
+  const navegar = useNavigate();
   const trabalhos = useTrabalhos();
   const acaoDeTrabalho = useAcaoDeTrabalho();
   const acoes = useAcoesDoCapitulo(historia.id, numero);
+  const mapaDados = useMapa(historia.tipo === 'serie' ? historia.id : undefined);
   const trabalho = trabalhos.data?.find((item) => item.id === dados.trabalhoId);
   const ativo = trabalho !== undefined && ATIVOS.has(trabalho.estado);
   const soPlano = trabalho?.parametros.soPlano === true;
   const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano);
   const info = dados.capitulo;
   const [editando, setEditando] = useState(false);
+  const [indiceAberto, setIndiceAberto] = useState(false);
   const [descartada, setDescartada] = useState<string | undefined>(undefined);
   const mudanca = trabalho !== undefined && MUDANCAS.has(trabalho.receita);
   const podeEditar = info?.situacao === 'pronto' && !ativo;
+  const ehSerie = historia.tipo === 'serie';
+  const totalCapitulos =
+    ehSerie && historia.serie
+      ? Math.max(historia.serie.capitulosPlanejados, mapaDados.data?.mapa?.capitulos.length ?? 0)
+      : 1;
+  const proximoCapitulo = ehSerie && numero < totalCapitulos ? numero + 1 : undefined;
+  const capMapa = ehSerie
+    ? mapaDados.data?.mapa?.capitulos.find((item) => item.numero === numero)
+    : undefined;
 
-  // Tecla E: editar (os atalhos de uma letra só valem fora de campos de texto).
+  // Tecla E: editar; setas ← / → (em séries): capítulo anterior / próximo.
   useEffect(() => {
-    if (!podeEditar || editando) return;
+    if (editando) return;
     const aoTeclar = (evento: KeyboardEvent) => {
       const alvo = evento.target as HTMLElement;
-      if (evento.key.toLowerCase() !== 'e' || evento.ctrlKey || evento.metaKey || evento.altKey)
-        return;
+      if (evento.ctrlKey || evento.metaKey || evento.altKey) return;
       if (alvo.closest('input, textarea, select, [contenteditable="true"]')) return;
-      evento.preventDefault();
-      setEditando(true);
+      if (podeEditar && evento.key.toLowerCase() === 'e') {
+        evento.preventDefault();
+        setEditando(true);
+      } else if (ehSerie && evento.key === 'ArrowLeft' && numero > 1) {
+        evento.preventDefault();
+        void navegar(`/historia/${historia.id}/capitulo/${numero - 1}`);
+      } else if (ehSerie && evento.key === 'ArrowRight' && numero < totalCapitulos) {
+        evento.preventDefault();
+        void navegar(`/historia/${historia.id}/capitulo/${numero + 1}`);
+      }
     };
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
-  }, [podeEditar, editando]);
+  }, [podeEditar, editando, ehSerie, numero, totalCapitulos, historia.id, navegar]);
 
   // Quando o trabalho muda de estado, o capítulo salvo mudou junto.
   const estadoAnterior = useRef(trabalho?.estado);
@@ -282,15 +311,34 @@ function Corpo({
   const lendo = info?.situacao === 'pronto' && !ativo;
   usePosicaoDeLeitura(historia, numero, lendo);
 
-  const titulo = dados.plano?.titulo ?? info?.titulo ?? historia.titulo;
+  const titulo =
+    dados.plano?.titulo || info?.titulo || capMapa?.tituloProvisorio || historia.titulo;
   const nomeDaHistoria = historia.titulo.trim() || t.semTitulo;
+  const gaveta =
+    ehSerie && indiceAberto ? (
+      <IndiceDeCapitulos
+        historia={historia}
+        atual={numero}
+        aoFechar={() => setIndiceAberto(false)}
+      />
+    ) : null;
 
   // O cabeçalho é o único h1 da tela.
   const cabecalho = (
-    <h1 className={estilos.caminho} tabIndex={-1}>
-      {nomeDaHistoria} <span aria-hidden="true">›</span>{' '}
-      <span className={estilos.capituloDoCaminho}>{textos.leitor.capitulo(numero)}</span>
-    </h1>
+    <div className={estilos.barraTopo}>
+      <h1 className={estilos.caminho} tabIndex={-1}>
+        <Link className={estilos.caminhoLink} to={`/historia/${historia.id}`}>
+          {nomeDaHistoria}
+        </Link>{' '}
+        <span aria-hidden="true">›</span>{' '}
+        <span className={estilos.capituloDoCaminho}>{textos.leitor.capitulo(numero)}</span>
+      </h1>
+      {ehSerie && (!info || info.situacao === 'incompleto' || ativo) ? (
+        <Botao variante="discreto" onClick={() => setIndiceAberto(true)}>
+          {t.indice.botao}
+        </Botao>
+      ) : null}
+    </div>
   );
 
   // ---- mudando algo: as cenas afetadas são reescritas ao vivo, destacadas
@@ -345,7 +393,9 @@ function Corpo({
 
   // ---- incompleto (e): parou no meio, com texto guardado
   if (info && info.situacao === 'incompleto') {
-    const total = dados.plano?.cenas.length ?? cenasDoTamanho(info.tamanho ?? historia.tamanho);
+    const total =
+      dados.plano?.cenas.length ??
+      cenasDoTamanho(info.tamanho ?? tamanhoDoCapitulo(historia, numero));
     const resumo =
       info.cenas > 0
         ? t.incompleto.titulo(Math.min(info.cenas, total), total)
@@ -367,6 +417,7 @@ function Corpo({
           </span>
         </Faixa>
         <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+        {gaveta}
       </>
     );
   }
@@ -395,6 +446,7 @@ function Corpo({
             <FerramentasDaLeitura
               versoes={`/historia/${historia.id}/capitulo/${numero}/versoes`}
               aoEditar={() => setEditando(true)}
+              aoAbrirIndice={ehSerie ? () => setIndiceAberto(true) : undefined}
             />
             {trabalho &&
             mudanca &&
@@ -450,9 +502,11 @@ function Corpo({
               titulo={titulo}
               texto={dados.texto}
               info={info}
+              proximoCapitulo={proximoCapitulo}
             />
           )}
         </footer>
+        {gaveta}
       </>
     );
   }
@@ -491,6 +545,7 @@ function Corpo({
         falhaDoPlano={falhaDoPlano}
         aoEscrever={() => undefined}
       />
+      {gaveta}
     </>
   );
 }
@@ -522,7 +577,7 @@ export function Capitulo() {
   }
   return (
     <div className={estilos.tela}>
-      <Corpo historia={historia.data} numero={numero} dados={capitulo.data} />
+      <Corpo key={numero} historia={historia.data} numero={numero} dados={capitulo.data} />
     </div>
   );
 }

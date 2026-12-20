@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import {
   CapituloInfo,
   PARAMETRO_DA_CHAVE,
@@ -20,13 +21,28 @@ import { useEffect, useRef, useState } from 'react';
 import { lerChave, chamar } from './cliente.ts';
 import { chaves } from './consultas.ts';
 
+const ListaDeCapitulos = z.array(CapituloInfo);
+
 /** As chaves começam por `historias`: o evento `dados-alterados` da história recarrega o capítulo. */
 export const chavesDeCapitulo = {
   um: (historiaId: string, numero: number) =>
     ['historias', historiaId, 'capitulo', numero] as const,
+  lista: (historiaId: string) => ['historias', historiaId, 'capitulos'] as const,
 };
 
 export const SEPARADOR_DE_CENAS = '\n\n* * *\n\n';
+
+export function useCapitulos(historiaId: string | undefined) {
+  return useQuery({
+    queryKey: chavesDeCapitulo.lista(historiaId ?? ''),
+    queryFn: ({ signal }) =>
+      chamar(`/api/historias/${historiaId}/capitulos`, {
+        esquema: ListaDeCapitulos,
+        sinal: signal,
+      }),
+    enabled: historiaId !== undefined,
+  });
+}
 
 export function useCapitulo(historiaId: string | undefined, numero: number) {
   return useQuery({
@@ -58,6 +74,8 @@ export function useAcoesDoCapitulo(historiaId: string, numero: number) {
   const base = `/api/historias/${historiaId}/capitulos/${numero}`;
   const recarregar = () => {
     void cliente.invalidateQueries({ queryKey: chavesDeCapitulo.um(historiaId, numero) });
+    void cliente.invalidateQueries({ queryKey: chavesDeCapitulo.lista(historiaId) });
+    void cliente.invalidateQueries({ queryKey: ['historias', historiaId, 'mapa'] });
     void cliente.invalidateQueries({ queryKey: chaves.trabalhos });
   };
   return {

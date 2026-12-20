@@ -49,6 +49,14 @@ export function situacaoDe(historia: Historia, trabalhos: Trabalho[] = []): Situ
     return { texto: t.pronto, grupo: 'pronta', rodando, progresso: 1 };
   }
   if (historia.situacao === 'escrevendo' || historia.situacao === 'pausada') {
+    if (historia.tipo === 'serie' && historia.progresso.capitulosEscritos > 0) {
+      return {
+        texto: t.capitulosNaCapa(historia.progresso.capitulosEscritos, totalPlanejado),
+        grupo: 'escrevendo',
+        rodando,
+        progresso,
+      };
+    }
     return { texto: t.parouNoMeio, grupo: 'escrevendo', rodando, progresso };
   }
   return progresso >= 1

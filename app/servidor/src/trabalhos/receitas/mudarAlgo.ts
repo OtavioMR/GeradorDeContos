@@ -4,14 +4,16 @@ import type { Caminhos } from '../../armazem/pasta.ts';
 import {
   MARCA_DE_CENA,
   lerTextoDoCapitulo,
+  recalcularProgressoDaHistoria,
   salvarCapitulo,
   separarCenas,
 } from '../../dominio/capitulos.ts';
-import { atualizarHistoria, lerHistoria } from '../../dominio/historias.ts';
+import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras } from '../../ia/posprocessamento.ts';
 import { camadaDaBiblia } from '../../pedidos/biblia.ts';
+import { camadaDoCapituloAnterior } from '../../pedidos/capitulo.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import type { DefinicaoDeReceita } from '../receita.ts';
@@ -58,15 +60,17 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
         lerRegras(caminhos),
         lerHistoria(caminhos, trabalho.historiaId ?? ''),
       ]);
-      const [camadaHistoria, camadaBiblia] = await Promise.all([
+      const [camadaHistoria, camadaBiblia, camadaAnterior] = await Promise.all([
         camadaDaHistoria(caminhos, historia),
         camadaDaBiblia(caminhos, historia),
+        camadaDoCapituloAnterior(caminhos, trabalho.historiaId ?? '', capitulo),
       ]);
       const base = {
         guia,
         regras,
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
+        ...(camadaAnterior ? { capituloAnterior: camadaAnterior } : {}),
       };
       const esquema = esquemaDeMudancas(cenas.length);
 
@@ -151,7 +155,7 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
       const atual = await lerTextoDoCapitulo(caminhos, historiaId, capitulo);
       const escrito = [...trabalho.passos].reverse().find((passo) => passo.modelo);
       const modelo = escrito?.modelo ? modeloPorId(escrito.modelo) : undefined;
-      const info = await salvarCapitulo(caminhos, historiaId, capitulo, {
+      await salvarCapitulo(caminhos, historiaId, capitulo, {
         titulo: atual?.titulo ?? '',
         corpo,
         situacao: 'pronto',
@@ -160,10 +164,7 @@ export function receitaMudarAlgo(caminhos: Caminhos): DefinicaoDeReceita {
         instrucao: p.instrucao,
         ...(modelo ? { ia: { provedor: modelo.provedor, modelo: modelo.id } } : {}),
       });
-      await atualizarHistoria(caminhos, historiaId, (h) => ({
-        ...h,
-        progresso: { ...h.progresso, palavras: info.palavras },
-      }));
+      await recalcularProgressoDaHistoria(caminhos, historiaId);
     },
   };
 }

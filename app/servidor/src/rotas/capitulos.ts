@@ -9,18 +9,21 @@ import {
   PedidoDeEscrita,
   PedidoDePlano,
   PedidoParaContinuar,
+  cenasDoTamanho,
+  tamanhoDoCapitulo,
   type Historia,
   type RespostaDeCapitulo,
   type RespostaDeTarefa,
+  type Tamanho,
   type Trabalho,
 } from '@gc/compartilhado';
-import { cenasDoTamanho } from '@gc/compartilhado';
 import {
   avaliarCapitulo,
   contarCenas,
   editarPlano,
   editarTexto,
   lerVersao,
+  recalcularProgressoDaHistoria,
   salvarCapitulo,
   gravarPlano,
   lerInfoDoCapitulo,
@@ -29,6 +32,7 @@ import {
   listarCapitulos,
 } from '../dominio/capitulos.ts';
 import { ErroHistoriaNaoEncontrada, atualizarHistoria, lerHistoria } from '../dominio/historias.ts';
+import { atualizarTamanhoNoMapa } from '../dominio/mapa.ts';
 import { ErroHttp } from '../erros.ts';
 import type { Contexto } from '../servidor.ts';
 import { ErroDeEstado, novoIdDeTrabalho } from '../trabalhos/fila.ts';
@@ -66,14 +70,73 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     }
   };
 
-  /** Por enquanto só existem contos, e um conto tem um capítulo só. */
-  const numeroOuErro = (bruto: string): number => {
+  /** Um conto aceita só o capítulo 1; uma série aceita de 1 até `capitulosPlanejados`. */
+  const numeroOuErro = (bruto: string, historia: Historia): number => {
     const numero = Number(bruto);
     if (!Number.isInteger(numero) || numero < 1) {
       throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O número do capítulo não é válido.');
     }
-    if (numero !== 1) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');
+    const limite =
+      historia.tipo === 'serie' && historia.serie ? historia.serie.capitulosPlanejados : 1;
+    if (numero > limite) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');
     return numero;
+  };
+
+  const mesmoTamanho = (a: Tamanho, b: Tamanho): boolean => {
+    if (a.tipo !== b.tipo) return false;
+    if (a.tipo === 'personalizado' && b.tipo === 'personalizado') {
+      return a.palavras === b.palavras && a.cenas === b.cenas;
+    }
+    return true;
+  };
+
+  /**
+   * Em conto, muda `historia.tamanho`. Em série, grava ou remove só a exceção do capítulo em
+   * `serie.tamanhoPorCapitulo` (e no mapa), preservando o tamanho padrão da série.
+   */
+  const aplicarTamanhoEscolhido = async (
+    historia: Historia,
+    numero: number,
+    tamanho: Tamanho,
+    opcoes?: { iniciarEscrita?: boolean },
+  ): Promise<void> => {
+    if (historia.tipo === 'serie' && historia.serie) {
+      const ehPadrao = mesmoTamanho(tamanho, historia.tamanho);
+      await atualizarHistoria(caminhos, historia.id, (atual) => {
+        const serie = atual.serie;
+        const mapaDeTamanhos: Record<string, Tamanho> = { ...(serie?.tamanhoPorCapitulo ?? {}) };
+        if (ehPadrao) delete mapaDeTamanhos[String(numero)];
+        else mapaDeTamanhos[String(numero)] = tamanho;
+        const nova: Historia = {
+          ...atual,
+          ...(opcoes?.iniciarEscrita ? { situacao: 'escrevendo' } : {}),
+          ...(serie
+            ? {
+                serie: {
+                  capitulosPlanejados: serie.capitulosPlanejados,
+                  ...(Object.keys(mapaDeTamanhos).length > 0
+                    ? { tamanhoPorCapitulo: mapaDeTamanhos }
+                    : {}),
+                },
+              }
+            : {}),
+        };
+        if (opcoes?.iniciarEscrita) delete nova.rascunhoDoPassoAPasso;
+        return nova;
+      });
+      await atualizarTamanhoNoMapa(caminhos, historia.id, numero, ehPadrao ? null : tamanho);
+    } else {
+      await atualizarHistoria(caminhos, historia.id, (atual) => {
+        const nova: Historia = {
+          ...atual,
+          tamanho,
+          ...(opcoes?.iniciarEscrita ? { situacao: 'escrevendo' } : {}),
+        };
+        if (opcoes?.iniciarEscrita) delete nova.rascunhoDoPassoAPasso;
+        return nova;
+      });
+    }
+    avisar(historia.id);
   };
 
   const trabalhosDo = (historiaId: string, capitulo: number): Trabalho[] =>
@@ -110,8 +173,8 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     '/api/historias/:id/capitulos/:n',
     async (requisicao) => {
       const { id } = requisicao.params;
-      await historiaOuErro(id);
-      const numero = numeroOuErro(requisicao.params.n);
+      const historia = await historiaOuErro(id);
+      const numero = numeroOuErro(requisicao.params.n, historia);
       const [info, texto, plano] = await Promise.all([
         lerInfoDoCapitulo(caminhos, id, numero),
         lerTextoDoCapitulo(caminhos, id, numero),
@@ -134,12 +197,12 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       const pedido = PedidoDePlano.safeParse(requisicao.body ?? {});
       if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
       const historia = await historiaOuErro(requisicao.params.id);
-      const numero = numeroOuErro(requisicao.params.n);
+      const numero = numeroOuErro(requisicao.params.n, historia);
       exigirLivre(historia.id, numero);
       if (await lerInfoDoCapitulo(caminhos, historia.id, numero)) {
         throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Este capítulo já tem texto.');
       }
-      const tamanho = pedido.data.tamanho ?? historia.tamanho;
+      const tamanho = pedido.data.tamanho ?? tamanhoDoCapitulo(historia, numero);
       const modelo = modeloOuErro(pedido.data.modelo, historia);
       const trabalho = await fila.criar({
         receita: 'gerar_capitulo',
@@ -154,8 +217,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         },
       });
       if (pedido.data.tamanho) {
-        await atualizarHistoria(caminhos, historia.id, (atual) => ({ ...atual, tamanho }));
-        avisar(historia.id);
+        await aplicarTamanhoEscolhido(historia, numero, tamanho);
       }
       return resp.status(201).send(resposta(trabalho.id));
     },
@@ -166,8 +228,8 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     async (requisicao) => {
       const edicao = EdicaoDoPlano.safeParse(requisicao.body);
       if (!edicao.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O plano não é válido.');
-      await historiaOuErro(requisicao.params.id);
-      const numero = numeroOuErro(requisicao.params.n);
+      const historia = await historiaOuErro(requisicao.params.id);
+      const numero = numeroOuErro(requisicao.params.n, historia);
       const plano = await editarPlano(caminhos, requisicao.params.id, numero, edicao.data);
       if (!plano) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Este capítulo ainda não tem plano.');
       return plano;
@@ -180,7 +242,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       const pedido = PedidoDeEscrita.safeParse(requisicao.body ?? {});
       if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
       const historia = await historiaOuErro(requisicao.params.id);
-      const numero = numeroOuErro(requisicao.params.n);
+      const numero = numeroOuErro(requisicao.params.n, historia);
       exigirLivre(historia.id, numero);
       const info = await lerInfoDoCapitulo(caminhos, historia.id, numero);
       if (info) {
@@ -193,7 +255,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         );
       }
 
-      const tamanho = pedido.data.tamanho ?? historia.tamanho;
+      const tamanho = pedido.data.tamanho ?? tamanhoDoCapitulo(historia, numero);
       const modelo = modeloOuErro(pedido.data.modelo, historia);
       const plano = await lerPlano(caminhos, historia.id, numero);
       const planoServe = plano !== undefined && plano.cenas.length === cenasDoTamanho(tamanho);
@@ -214,12 +276,16 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       });
 
       // O planejamento acabou: a história passa a ser uma história em escrita.
-      await atualizarHistoria(caminhos, historia.id, (atual) => {
-        const nova: Historia = { ...atual, tamanho, situacao: 'escrevendo' };
-        delete nova.rascunhoDoPassoAPasso;
-        return nova;
-      });
-      avisar(historia.id);
+      if (pedido.data.tamanho) {
+        await aplicarTamanhoEscolhido(historia, numero, tamanho, { iniciarEscrita: true });
+      } else {
+        await atualizarHistoria(caminhos, historia.id, (atual) => {
+          const nova: Historia = { ...atual, situacao: 'escrevendo' };
+          delete nova.rascunhoDoPassoAPasso;
+          return nova;
+        });
+        avisar(historia.id);
+      }
       return resp.status(201).send(resposta(trabalho.id));
     },
   );
@@ -235,7 +301,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       const pedido = PedidoParaContinuar.safeParse(requisicao.body ?? {});
       if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
       const historia = await historiaOuErro(requisicao.params.id);
-      const numero = numeroOuErro(requisicao.params.n);
+      const numero = numeroOuErro(requisicao.params.n, historia);
       const info = await lerInfoDoCapitulo(caminhos, historia.id, numero);
       const modelo = modeloOuErro(pedido.data.modelo, historia);
 
@@ -259,7 +325,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
       const texto = await lerTextoDoCapitulo(caminhos, historia.id, numero);
       if (!info || !texto)
         throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Este capítulo ainda não tem texto.');
-      const tamanho = info.tamanho ?? historia.tamanho;
+      const tamanho = info.tamanho ?? tamanhoDoCapitulo(historia, numero);
       const plano = await lerPlano(caminhos, historia.id, numero);
       if (!plano)
         throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Este capítulo não tem plano de cenas.');
@@ -289,7 +355,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
   /** O capítulo com texto e nada andando sobre ele: o ponto de partida de um ajuste. */
   const prontoOuErro = async (bruto: { id: string; n: string }) => {
     const historia = await historiaOuErro(bruto.id);
-    const numero = numeroOuErro(bruto.n);
+    const numero = numeroOuErro(bruto.n, historia);
     exigirLivre(historia.id, numero);
     const info = await lerInfoDoCapitulo(caminhos, historia.id, numero);
     const texto = await lerTextoDoCapitulo(caminhos, historia.id, numero);
@@ -299,11 +365,8 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     return { historia, numero, info, texto };
   };
 
-  const guardarPalavras = async (historiaId: string, palavras: number) => {
-    await atualizarHistoria(caminhos, historiaId, (atual) => ({
-      ...atual,
-      progresso: { ...atual.progresso, palavras },
-    }));
+  const guardarPalavras = async (historiaId: string) => {
+    await recalcularProgressoDaHistoria(caminhos, historiaId);
     avisar(historiaId);
   };
 
@@ -367,7 +430,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     }
     const info = await editarTexto(caminhos, historia.id, numero, pedido.data.texto);
     if (!info) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');
-    await guardarPalavras(historia.id, info.palavras);
+    await guardarPalavras(historia.id);
     return info;
   });
 
@@ -375,8 +438,13 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     '/api/historias/:id/capitulos/:n/versoes/:v',
     async (requisicao) => {
       const { id, v } = requisicao.params;
-      await historiaOuErro(id);
-      const versao = await lerVersao(caminhos, id, numeroOuErro(requisicao.params.n), Number(v));
+      const historia = await historiaOuErro(id);
+      const versao = await lerVersao(
+        caminhos,
+        id,
+        numeroOuErro(requisicao.params.n, historia),
+        Number(v),
+      );
       if (!versao) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Essa versão não existe.');
       return { titulo: versao.titulo, texto: versao.corpo };
     },
@@ -399,7 +467,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         motivo: 'restaurado',
         instrucao: `Versão ${escolhida}`,
       });
-      await guardarPalavras(historia.id, nova.palavras);
+      await guardarPalavras(historia.id);
       return nova;
     },
   );
@@ -408,7 +476,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     const pedido = PedidoDeAvaliacao.safeParse(requisicao.body);
     if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'A avaliação não é válida.');
     const historia = await historiaOuErro(requisicao.params.id);
-    const numero = numeroOuErro(requisicao.params.n);
+    const numero = numeroOuErro(requisicao.params.n, historia);
     const { nota, comentario } = pedido.data;
     const info = await avaliarCapitulo(caminhos, historia.id, numero, nota, comentario);
     if (!info) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse capítulo não existe.');

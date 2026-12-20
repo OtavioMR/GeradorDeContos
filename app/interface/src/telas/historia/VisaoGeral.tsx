@@ -13,7 +13,7 @@ import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
 import { Menu } from '../../componentes/Menu.tsx';
 import { TituloDeTela } from '../../componentes/TituloDeTela.tsx';
-import { useCapitulo } from '../../dados/capitulos.ts';
+import { useCapitulo, useCapitulos } from '../../dados/capitulos.ts';
 import { useBiblia } from '../../dados/biblia.ts';
 import { useMapa } from '../../dados/mapa.ts';
 import { useTrabalhos } from '../../dados/consultas.ts';
@@ -102,6 +102,7 @@ export function VisaoGeral() {
   const bibliaDados = useBiblia(id);
   const mapaDados = useMapa(historia?.tipo === 'serie' ? id : undefined);
   const capitulo = useCapitulo(id, 1);
+  const capitulosDados = useCapitulos(historia?.tipo === 'serie' ? id : undefined);
   const { data: trabalhos } = useTrabalhos();
   const [menu, setMenu] = useState(false);
 
@@ -118,22 +119,55 @@ export function VisaoGeral() {
     month: 'long',
   });
   const serie = historia.tipo === 'serie';
-  const paraOCapitulo = `/historia/${historia.id}/capitulo/1`;
+  const paraOCapitulo = (n: number) => `/historia/${historia.id}/capitulo/${n}`;
   const paraABiblia = `/historia/${historia.id}/biblia`;
   const paraOMapa = `/historia/${historia.id}/mapa`;
   const paraOPlanejamento = serie ? `/nova/serie/${historia.id}` : `/nova/conto/${historia.id}`;
   const excecoesDeTamanho = Object.entries(historia.serie?.tamanhoPorCapitulo ?? {}).sort(
     ([a], [b]) => Number(a) - Number(b),
   );
-  const [destino, rotulo] = temTexto
-    ? [paraOCapitulo, t.continuarLendo]
-    : planejando
+  const infoPorNumero = new Map((capitulosDados.data ?? []).map((item) => [item.numero, item]));
+  const mapaPorNumero = new Map(
+    (mapaDados.data?.mapa?.capitulos ?? []).map((item) => [item.numero, item]),
+  );
+  const totalCapitulos =
+    serie && historia.serie
+      ? Math.max(
+          historia.serie.capitulosPlanejados,
+          mapaDados.data?.mapa?.capitulos.length ?? 0,
+          capitulosDados.data?.reduce((max, item) => Math.max(max, item.numero), 0) ?? 0,
+        )
+      : 1;
+  const algumEscrito = (capitulosDados.data ?? []).some(
+    (item) => item.situacao === 'pronto' || item.situacao === 'incompleto',
+  );
+  const proximoDaSerie = (() => {
+    for (let n = 1; n <= totalCapitulos; n++) {
+      const cap = infoPorNumero.get(n);
+      if (!cap || cap.situacao !== 'pronto') return { numero: n, info: cap };
+    }
+    return undefined;
+  })();
+  const [destino, rotulo] = serie
+    ? planejando
       ? [paraOPlanejamento, t.continuarPlanejamento]
-      : serie
-        ? historia.biblia.aprovada
+      : !historia.biblia.aprovada && !algumEscrito
+        ? [paraABiblia, t.abrirBiblia]
+        : !mapaDados.data?.mapa && !algumEscrito
           ? [paraOMapa, t.mapaAbrir]
-          : [paraABiblia, t.abrirBiblia]
-        : [paraOCapitulo, t.escrever];
+          : proximoDaSerie
+            ? [
+                paraOCapitulo(proximoDaSerie.numero),
+                proximoDaSerie.info?.situacao === 'incompleto'
+                  ? t.continuarCapitulo(proximoDaSerie.numero)
+                  : t.escreverCapitulo(proximoDaSerie.numero),
+              ]
+            : [paraOCapitulo(historia.ultimaLeitura?.capitulo ?? 1), t.continuarLendo]
+    : temTexto
+      ? [paraOCapitulo(1), t.continuarLendo]
+      : planejando
+        ? [paraOPlanejamento, t.continuarPlanejamento]
+        : [paraOCapitulo(1), t.escrever];
 
   return (
     <div className={estilos.tela}>
@@ -166,11 +200,13 @@ export function VisaoGeral() {
 
       <section className={estilos.secao}>
         <h2>{t.capitulos}</h2>
-        {serie && !temTexto && historia.serie ? (
+        {serie && historia.serie ? (
           <div>
-            <p className={estilos.legenda}>
-              {t.capitulosPlanejados(historia.serie.capitulosPlanejados)}
-            </p>
+            {!algumEscrito ? (
+              <p className={estilos.legenda}>
+                {t.capitulosPlanejados(historia.serie.capitulosPlanejados)}
+              </p>
+            ) : null}
             {excecoesDeTamanho.length > 0 ? (
               <p className={estilos.legenda}>
                 {t.tamanhosDiferentes}{' '}
@@ -186,6 +222,36 @@ export function VisaoGeral() {
                   .join(', ')}
               </p>
             ) : null}
+            {algumEscrito || mapaDados.data?.mapa ? (
+              <div>
+                {Array.from({ length: totalCapitulos }, (_, idx) => {
+                  const numero = idx + 1;
+                  const cap = infoPorNumero.get(numero);
+                  const planejado = mapaPorNumero.get(numero);
+                  const nome =
+                    cap?.titulo || planejado?.tituloProvisorio || textos.leitor.capitulo(numero);
+                  const estado =
+                    cap?.situacao === 'pronto'
+                      ? t.pronto
+                      : cap?.situacao === 'incompleto'
+                        ? t.incompleto
+                        : t.planejado;
+                  return (
+                    <div key={numero} className={estilos.capitulo}>
+                      <span>{String(numero)}</span>
+                      <strong>{nome}</strong>
+                      {cap && cap.palavras > 0 ? (
+                        <span>{textos.biblioteca.palavras(cap.palavras)}</span>
+                      ) : null}
+                      <span>{estado}</span>
+                      <Link className={estilos.ligacao} to={paraOCapitulo(numero)}>
+                        {cap ? t.ler : textos.mapa.escrever}
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
         ) : (
           <div className={estilos.capitulo}>
@@ -196,7 +262,7 @@ export function VisaoGeral() {
             ) : null}
             <span>{situacao.texto}</span>
             {temTexto ? (
-              <Link className={estilos.ligacao} to={paraOCapitulo}>
+              <Link className={estilos.ligacao} to={paraOCapitulo(1)}>
                 {t.ler}
               </Link>
             ) : null}

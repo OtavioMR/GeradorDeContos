@@ -736,3 +736,48 @@ export async function restaurarVersaoDoMapa(
   };
   return persistir(caminhos, pasta, historiaId, novo, true);
 }
+
+/**
+ * Atualiza só a situação de um capítulo no mapa (ex.: marcar como `'escrito'` ao concluir a
+ * geração), sem incrementar a versão nem criar cópia em `mapa.versoes/`.
+ */
+export async function marcarCapituloNoMapa(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  situacao: CapituloPlanejado['situacao'],
+): Promise<void> {
+  const pasta = await pastaDa(caminhos, historiaId);
+  const arquivo = caminhosDoMapa(pasta).json;
+  const atual = await lerJson(arquivo, MapaDeCapitulos);
+  if (!atual) return;
+  const indice = atual.capitulos.findIndex((cap) => cap.numero === numero);
+  const alvo = atual.capitulos[indice];
+  if (!alvo || alvo.situacao === situacao) return;
+  const capitulos = atual.capitulos.map((cap, i) => (i === indice ? { ...cap, situacao } : cap));
+  await gravarJson(arquivo, MapaDeCapitulos, { ...atual, capitulos });
+}
+
+/**
+ * Atualiza só o tamanho explícito de um capítulo `'planejado'` no mapa (ou remove se `null`),
+ * sem incrementar a versão nem criar cópia em `mapa.versoes/`.
+ */
+export async function atualizarTamanhoNoMapa(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  tamanho: Tamanho | null,
+): Promise<void> {
+  const pasta = await pastaDa(caminhos, historiaId);
+  const arquivo = caminhosDoMapa(pasta).json;
+  const atual = await lerJson(arquivo, MapaDeCapitulos);
+  if (!atual) return;
+  const indice = atual.capitulos.findIndex((cap) => cap.numero === numero);
+  const alvo = atual.capitulos[indice];
+  if (!alvo || alvo.situacao !== 'planejado') return;
+  const proximo: CapituloPlanejado = { ...alvo };
+  if (tamanho === null) delete proximo.tamanho;
+  else proximo.tamanho = tamanho;
+  const capitulos = atual.capitulos.map((cap, i) => (i === indice ? proximo : cap));
+  await gravarJson(arquivo, MapaDeCapitulos, { ...atual, capitulos });
+}

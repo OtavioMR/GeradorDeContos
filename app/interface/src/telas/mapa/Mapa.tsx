@@ -5,7 +5,7 @@ import {
 } from '@gc/compartilhado';
 import { ArrowLeft, History, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { AreaDeTexto } from '../../componentes/CampoDeTexto.tsx';
@@ -34,6 +34,7 @@ const t = textos.mapa;
 /** Tela do Mapa de capítulos da série (`/historia/:id/mapa`, 05_interface.md, seção 7.4). */
 export function Mapa() {
   const { id } = useParams();
+  const navegar = useNavigate();
   const avisar = useAvisos();
   const historia = useHistoria(id);
   const dados = useMapa(id);
@@ -263,6 +264,19 @@ export function Mapa() {
         </div>
         {mapa ? (
           <div className={estilos.acoesDoTopo}>
+            {capitulos.find((cap) => cap.situacao === 'planejado') ? (
+              <Botao
+                variante="principal"
+                onClick={() => {
+                  const proximo = capitulos.find((cap) => cap.situacao === 'planejado');
+                  if (proximo) void navegar(`/historia/${h.id}/capitulo/${proximo.numero}`);
+                }}
+              >
+                {t.escreverCapitulo(
+                  capitulos.find((cap) => cap.situacao === 'planejado')?.numero ?? 1,
+                )}
+              </Botao>
+            ) : null}
             <Botao variante="normal" onClick={() => setVersoesAberto(true)}>
               <History size={16} strokeWidth={1.5} aria-hidden="true" />
               {t.versoes}
@@ -365,6 +379,7 @@ export function Mapa() {
               return (
                 <CartaoDeCapitulo
                   key={cap.numero}
+                  historiaId={h.id}
                   capitulo={cap}
                   indice={idx}
                   total={capitulos.length}

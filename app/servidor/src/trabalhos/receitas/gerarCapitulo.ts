@@ -15,13 +15,21 @@ import {
   contarCenas,
   gravarPlano,
   lerPlano,
+  recalcularProgressoDaHistoria,
   salvarCapitulo,
 } from '../../dominio/capitulos.ts';
-import { atualizarHistoria, lerHistoria } from '../../dominio/historias.ts';
+import { lerHistoria } from '../../dominio/historias.ts';
 import { lerGuia, lerRegras } from '../../dominio/gosto.ts';
+import { lerMapa, marcarCapituloNoMapa } from '../../dominio/mapa.ts';
 import { esquemaParaIA } from '../../ia/esquemas.ts';
 import { contarPalavras, ultimaFraseCompleta } from '../../ia/posprocessamento.ts';
-import { alvoDaCena, formatarPlano, nomeDoFinal } from '../../pedidos/capitulo.ts';
+import {
+  alvoDaCena,
+  camadaDoCapituloAnterior,
+  formatarCapituloDoMapa,
+  formatarPlano,
+  nomeDoFinal,
+} from '../../pedidos/capitulo.ts';
 import { camadaDaBiblia } from '../../pedidos/biblia.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
@@ -105,18 +113,29 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       ]);
       const meta = palavrasAlvoDoTamanho(p.tamanho);
       const total = cenasDoPlano(p.tamanho);
-      const [camadaHistoria, camadaBiblia] = await Promise.all([
+      const [camadaHistoria, camadaBiblia, camadaAnterior] = await Promise.all([
         camadaDaHistoria(caminhos, historia),
         camadaDaBiblia(caminhos, historia),
+        camadaDoCapituloAnterior(caminhos, historiaId, capitulo),
       ]);
       const base = {
         guia,
         regras,
         historia: camadaHistoria,
         ...(camadaBiblia ? { biblia: camadaBiblia } : {}),
+        ...(camadaAnterior ? { capituloAnterior: camadaAnterior } : {}),
       };
+      const temCapituloAnterior = Boolean(camadaAnterior);
 
       if (passo.tarefa === 'plano_de_cenas') {
+        let capituloDoMapa: string | undefined;
+        if (historia.tipo === 'serie') {
+          const mapa = await lerMapa(caminhos, historiaId).catch(() => undefined);
+          const capMapa = mapa?.capitulos.find((item) => item.numero === capitulo);
+          if (capMapa) {
+            capituloDoMapa = formatarCapituloDoMapa(capMapa, historia.acontecimentos);
+          }
+        }
         const esquema = esquemaDoPlano(total);
         const pedido = await montarPedido({
           ...base,
@@ -125,6 +144,8 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
             capitulo,
             cenas: total,
             palavras: meta,
+            temCapituloAnterior,
+            ...(capituloDoMapa ? { capituloDoMapa } : {}),
             ...pedidoDoLeitor(p),
           },
         });
@@ -159,6 +180,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
             palavras: meta,
             minimo: TAMANHOS.curto.minimo,
             maximo: TAMANHOS.curto.maximo,
+            temCapituloAnterior,
           },
         });
         return {
@@ -224,6 +246,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
           minimo: Math.round(alvo * 0.85),
           maximo: Math.round(alvo * 1.15),
           temTextoAnterior: jaEscrito !== '',
+          temCapituloAnterior,
         },
       });
       return {
@@ -300,7 +323,7 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
       const terminou = trabalho.estado === 'concluido';
       const passoDeEscrita = [...trabalho.passos].reverse().find((passo) => passo.modelo);
       const modelo = passoDeEscrita?.modelo ? modeloPorId(passoDeEscrita.modelo) : undefined;
-      const info = await salvarCapitulo(caminhos, historiaId, capitulo, {
+      await salvarCapitulo(caminhos, historiaId, capitulo, {
         titulo: plano?.titulo ?? historia.titulo,
         corpo,
         situacao: terminou ? 'pronto' : 'incompleto',
@@ -313,18 +336,13 @@ export function receitaGerarCapitulo(caminhos: Caminhos): DefinicaoDeReceita {
         cenas: (p.textoInicial ? cenasEscritasNoTexto(p.textoInicial) : 0) + cenasDoTrabalho,
       });
 
-      // 3. A história: o progresso e, se ainda não tinha, o título do capítulo.
-      await atualizarHistoria(caminhos, historiaId, (atual) => ({
-        ...atual,
-        ...(atual.titulo.trim() === '' && plano?.titulo ? { titulo: plano.titulo } : {}),
-        situacao: terminou && atual.tipo === 'conto' ? 'concluida' : 'escrevendo',
-        progresso: {
-          capitulosEscritos: terminou
-            ? Math.max(atual.progresso.capitulosEscritos, capitulo)
-            : atual.progresso.capitulosEscritos,
-          palavras: info.palavras,
-        },
-      }));
+      // 3. A história: progresso somado de todos os capítulos e situação no mapa (séries).
+      await recalcularProgressoDaHistoria(caminhos, historiaId, {
+        tituloFallback: historia.tipo === 'conto' ? plano?.titulo : undefined,
+      });
+      if (terminou && historia.tipo === 'serie') {
+        await marcarCapituloNoMapa(caminhos, historiaId, capitulo, 'escrito');
+      }
     },
   };
 }

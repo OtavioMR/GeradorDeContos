@@ -4,6 +4,7 @@ import {
   CapituloInfo,
   PlanoDeCenas,
   type EdicaoDoPlano,
+  type Historia,
   type Provedor,
   type Tamanho,
   type VersaoInfo,
@@ -11,7 +12,7 @@ import {
 import { gravarJson, gravarTexto, lerJson, lerTextoOpcional } from '../armazem/json.ts';
 import type { Caminhos } from '../armazem/pasta.ts';
 import { contarPalavras } from '../ia/posprocessamento.ts';
-import { ErroHistoriaNaoEncontrada, pastaDaHistoria } from './historias.ts';
+import { ErroHistoriaNaoEncontrada, atualizarHistoria, pastaDaHistoria } from './historias.ts';
 
 /** Capítulos (03_dados.md, seção 5.3): `capitulos/NN.md`, `NN.json`, `NN.plano.json`, `NN.versoes/`. */
 
@@ -310,4 +311,30 @@ export async function avaliarCapitulo(
     nova.avaliacao = { nota, ...(comentario ? { comentario } : {}), em: new Date().toISOString() };
   }
   return gravarJson(lugar.info, CapituloInfo, nova);
+}
+
+/**
+ * Recalcula `progresso.capitulosEscritos`, `progresso.palavras` e `situacao` a partir de todos os
+ * capítulos gravados no disco.
+ */
+export async function recalcularProgressoDaHistoria(
+  caminhos: Caminhos,
+  historiaId: string,
+  opcoes?: { tituloFallback?: string | undefined },
+): Promise<Historia> {
+  const capitulos = await listarCapitulos(caminhos, historiaId);
+  const palavras = capitulos.reduce((soma, item) => soma + item.palavras, 0);
+  const capitulosEscritos = capitulos.filter((item) => item.situacao === 'pronto').length;
+  return atualizarHistoria(caminhos, historiaId, (atual) => {
+    const totalPlanejado =
+      atual.tipo === 'serie' && atual.serie ? atual.serie.capitulosPlanejados : 1;
+    const tituloFallback = opcoes?.tituloFallback?.trim();
+    return {
+      ...atual,
+      ...(atual.titulo.trim() === '' && tituloFallback ? { titulo: tituloFallback } : {}),
+      situacao:
+        capitulosEscritos >= totalPlanejado && totalPlanejado > 0 ? 'concluida' : 'escrevendo',
+      progresso: { capitulosEscritos, palavras },
+    };
+  });
 }

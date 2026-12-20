@@ -23,7 +23,7 @@
 | 2.5 | Mini bíblia no conto (**v0.2**) | Pronto (19/12/2026); publicação (`npm run publicar`) não rodada nesta sessão |
 | 3.1 | Nova série | Pronto (19/12/2026) |
 | 3.2 | Mapa de capítulos | Pronto (19/12/2026) |
-| 3.3 | Escrita em série | A fazer |
+| 3.3 | Escrita em série | Pronto (19/12/2026) |
 | 3.4 | Continuidade | A fazer |
 | 3.5 | Painel da história | A fazer |
 | 3.6 | Raio-x e revisão automática | A fazer |
@@ -290,6 +290,12 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Servidor: `app/servidor/src/dominio/mapa.ts` (`mapa.json` e `mapa.versoes/vNNN.json`), modelos `mapa_de_capitulos.hbs` e `replanejar_capitulo.hbs`, receitas em `app/servidor/src/trabalhos/receitas/mapa.ts` e rotas em `app/servidor/src/rotas/mapa.ts`.
 - Interface: tela `/historia/:id/mapa` (`Mapa.tsx`, `LinhaDoTempo.tsx`, `CartaoDeCapitulo.tsx`, `DialogoDividir.tsx`, `Mapa.module.css`) com estado vazio, linha do tempo horizontal com losangos dourados nos grandes acontecimentos (e alocação rápida de acontecimentos soltos), cartões editáveis com salvamento automático e `409 CONFLITO`, reordenação por arrastar e pelo teclado (setas na alça e **Mover para cima/baixo** no menu `⋯`), juntar, dividir com escolha de parte para cada acontecimento, refazer um capítulo (`replanejar_capitulo`), travas e histórico de versões com **Usar esta versão** / **Desfazer**. Ligado em `VisaoGeral.tsx`, `PassoBiblia.tsx` (agora aprova a bíblia da série e abre o mapa) e `BuscaRapida.tsx`.
 - Decisões D79 a D82 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.3):**
+- **Pronto quando:** [x] três capítulos seguidos sem recapitular nem contradizer o anterior (camada 7 `<capitulo_anterior>` com até 1.500 palavras preservando fronteira de parágrafo, contexto do capítulo do mapa em `plano_de_cenas` e instruções explícitas para não recapitular nem contradizer nos modelos `.hbs`; testado em `app/servidor/src/pedidos/capitulo.test.ts`, `app/servidor/src/rotas/serieEscrita.test.ts`, `app/interface/src/telas/capitulo/Capitulo.test.tsx` e no fluxo completo no Edge `e2e/escrita-serie.spec.ts` com a IA de teste).
+- Servidor: `extrairFinalDoCapituloAnterior`, `formatarCapituloAnterior`, `camadaDoCapituloAnterior` e `formatarCapituloDoMapa` em `app/servidor/src/pedidos/capitulo.ts`; modelos `plano_de_cenas.hbs`, `escrever_cena.hbs` e `escrever_capitulo_curto.hbs` atualizados; `marcarCapituloNoMapa` e `atualizarTamanhoNoMapa` em `dominio/mapa.ts` (sem incrementar a versão do mapa); `recalcularProgressoDaHistoria` em `dominio/capitulos.ts`; `gerarCapitulo.ts` e `mudarAlgo.ts` com camada 7 e recálculo de progresso; `rotas/capitulos.ts` aceitando `1..capitulosPlanejados` em séries e respeitando `tamanhoDoCapitulo` sem sobrescrever `historia.tamanho`.
+- Interface: `useCapitulos` em `dados/capitulos.ts`; gaveta lateral `IndiceDeCapitulos.tsx` (atalho `←`/`→` entre capítulos e `Escape` para fechar); botão principal **Próximo capítulo** em `AcoesDaLeitura.tsx` nas séries (exceto no último capítulo); resumo do mapa, tamanho por capítulo e aviso gentil de capítulo anterior não escrito em `AntesDeEscrever.tsx`; `key={numero}` e link para a história em `Capitulo.tsx`; lista de capítulos planejados/escritos e ação principal dinâmica em `VisaoGeral.tsx`; contagem `X de Y capítulos` em `situacao.ts`; atalhos **Escrever**/**Ler** em `CartaoDeCapitulo.tsx` e `Mapa.tsx`.
+- Decisões D83 a D85 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

@@ -5,6 +5,8 @@ import {
   estimarEscrita,
   janelaDeCincoHoras,
   modeloPorId,
+  tamanhoDoCapitulo,
+  type CapituloPlanejado,
   type Historia,
   type IdDoModelo,
   type PlanoDeCenas,
@@ -13,12 +15,14 @@ import {
 } from '@gc/compartilhado';
 import { Loader2 } from 'lucide-react';
 import { useId, useState } from 'react';
+import { Link } from 'react-router';
 import { AreaDeTexto } from '../../componentes/CampoDeTexto.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
 import { SeletorDeIA } from '../../componentes/SeletorDeIA.tsx';
-import { useAcoesDoCapitulo } from '../../dados/capitulos.ts';
+import { useAcoesDoCapitulo, useCapitulos } from '../../dados/capitulos.ts';
 import { useConfig, useEstadoDasIAs } from '../../dados/consultas.ts';
+import { useMapa } from '../../dados/mapa.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import { jaRecusouOsAvisos, permissaoDeAvisos, recusarOsAvisos } from './avisos.ts';
 import estilos from './Capitulo.module.css';
@@ -109,11 +113,23 @@ export function AntesDeEscrever({
   const config = useConfig();
   const estadoDasIAs = useEstadoDasIAs();
   const acoes = useAcoesDoCapitulo(historia.id, numero);
+  const mapaDados = useMapa(historia.tipo === 'serie' ? historia.id : undefined);
+  const capitulosDados = useCapitulos(historia.tipo === 'serie' ? historia.id : undefined);
   const idDoGrupo = useId();
   const [pedido, setPedido] = useState('');
-  const [tamanho, setTamanho] = useState<Tamanho>(historia.tamanho);
+  const [tamanho, setTamanho] = useState<Tamanho>(() => tamanhoDoCapitulo(historia, numero));
   const [escolhida, setEscolhida] = useState<IdDoModelo | undefined>(undefined);
   const [erro, setErro] = useState<string | undefined>(undefined);
+
+  const capituloDoMapa: CapituloPlanejado | undefined =
+    historia.tipo === 'serie'
+      ? mapaDados.data?.mapa?.capitulos.find((item) => item.numero === numero)
+      : undefined;
+  const anteriorPronto =
+    numero <= 1 ||
+    historia.tipo !== 'serie' ||
+    !capitulosDados.data ||
+    capitulosDados.data.some((item) => item.numero === numero - 1 && item.situacao === 'pronto');
 
   const ia =
     escolhida ?? historia.ia?.escrita ?? config.data?.ia.porGrupo.escrita ?? 'claude-sonnet';
@@ -163,6 +179,28 @@ export function AntesDeEscrever({
         </Faixa>
       ) : null}
       {erro ? <Faixa tom="erro" titulo={erro} /> : null}
+
+      {!anteriorPronto ? (
+        <Faixa tom="alerta" titulo={t.anteriorNaoEscrito(numero - 1)}>
+          <Link to={`/historia/${historia.id}/capitulo/${numero - 1}`}>
+            {t.irParaAnterior(numero - 1)}
+          </Link>
+        </Faixa>
+      ) : null}
+
+      {capituloDoMapa ? (
+        <section className={estilos.resumoDoMapa} aria-label={t.doMapa}>
+          <p className={estilos.resumoDoMapaTitulo}>
+            {capituloDoMapa.tituloProvisorio
+              ? `${t.doMapa}: ${capituloDoMapa.tituloProvisorio}`
+              : t.doMapa}
+          </p>
+          <p className={estilos.resumoDoMapaTexto}>{capituloDoMapa.objetivo}</p>
+          <p className={estilos.legenda}>
+            {`${textos.mapa.campos.conflito}: ${capituloDoMapa.conflito} · ${textos.mapa.campos.tipoDeFinal}: ${textos.mapa.finais[capituloDoMapa.final.tipo]}`}
+          </p>
+        </section>
+      ) : null}
 
       <section aria-labelledby={`${idDoGrupo}-plano`} className={estilos.secao}>
         <div className={estilos.cabecalhoDaSecao}>
