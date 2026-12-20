@@ -24,7 +24,7 @@ export function apiDoApp(request: APIRequestContext) {
       expect(resposta.ok(), `POST ${caminho}`).toBe(true);
       return (await resposta.json()) as T;
     },
-    async enviar(metodo: 'post' | 'patch', caminho: string, dados: object): Promise<void> {
+    async enviar(metodo: 'post' | 'patch' | 'put', caminho: string, dados: object): Promise<void> {
       const resposta = await request[metodo](caminho, { headers: await cabecalhos(), data: dados });
       expect(resposta.ok(), `${metodo.toUpperCase()} ${caminho}`).toBe(true);
     },

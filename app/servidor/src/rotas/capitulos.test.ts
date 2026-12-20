@@ -77,12 +77,14 @@ describe('escrever um capítulo', () => {
       'escrever_cena',
       'escrever_cena',
       'escrever_cena',
+      'revisar_capitulo',
     ]);
     expect(trabalho.passos.map((p) => p.rotulo)).toEqual([
       'Planejando as cenas',
       'Cena 1 de 3',
       'Cena 2 de 3',
       'Cena 3 de 3',
+      'Revisando o capítulo',
     ]);
 
     const lido = await capitulo(historia);
@@ -115,7 +117,7 @@ describe('escrever um capítulo', () => {
     ambiente = await criarAmbiente();
     const historia = await novaHistoria({ tipo: 'gigante' });
     const trabalho = await ate(await escrever(historia), ['concluido']);
-    expect(trabalho.passos).toHaveLength(9);
+    expect(trabalho.passos).toHaveLength(10);
     const lido = await capitulo(historia);
     expect(lido.capitulo?.cenas).toBe(8);
     expect(lido.capitulo?.palavras).toBeGreaterThanOrEqual(8000);
@@ -128,6 +130,7 @@ describe('escrever um capítulo', () => {
     expect(trabalho.passos.map((p) => p.tarefa)).toEqual([
       'plano_de_cenas',
       'escrever_capitulo_curto',
+      'revisar_capitulo',
     ]);
     expect((await capitulo(historia)).capitulo?.situacao).toBe('pronto');
   });
@@ -212,6 +215,7 @@ describe('escrever um capítulo', () => {
       'escrever_cena',
       'escrever_cena',
       'escrever_cena',
+      'revisar_capitulo',
     ]);
     await pedir('POST', `/api/trabalhos/${id}/decidir`, { opcao: 'parar' });
     await ate(id, ['cancelado']);

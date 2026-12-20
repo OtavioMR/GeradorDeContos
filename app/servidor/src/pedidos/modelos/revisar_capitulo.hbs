@@ -1,0 +1,24 @@
+<tarefa>
+Faça uma revisão cuidadosa de continuidade e coerência do capítulo {{capitulo}}, seguindo o formato JSON pedido.
+
+O que procurar (por ordem de prioridade):
+1. **Continuidade física e de objetos (`continuidade`):** quem segura, guarda, perde, entrega ou quebra cada objeto (ex.: copos, chaves, cadernos, guarda-chuva, celular, roupas), ferimentos, posições e ações que se contradizem dentro do próprio capítulo ou com o capítulo anterior.
+2. **Contradições (`contradicao`):** fatos que contradizem a bíblia, os fatos fixos, a continuidade ou o que cada personagem sabe/esconde.
+3. **Nomes e tempo (`nome`, `tempo`):** nomes trocados, grafias erradas não listadas no Raio-x, horários, dias da semana ou passagens de tempo impossíveis.
+4. **Repetições importantes (`repeticao`):** eco de emoções, frases ou imagens que o Raio-x local não pegou (não repita exatamente os itens que já estão no Raio-x abaixo).
+
+Regras obrigatórias para cada aviso:
+- `trecho`: copie uma citação **EXATA** do capítulo, caractere por caractere (sem mudar pontuação, acento ou maiúscula). Inclua palavras suficientes ao redor para que o `trecho` apareça **exatamente uma vez** no texto.
+- `problema`: explique de forma direta e objetiva onde está o erro (ex.: "Quem ficou com o copo vazio foi ela, na cena anterior.").
+- `sugestao`: escreva o texto exato que substitui o `trecho`, preservando a voz, o estilo, os travessões e a pontuação em português do Brasil.
+- `referencia`: indique onde está a evidência (ex.: "cena 1, parágrafo final" ou "capítulo 3, cena 2").
+- Não invente problemas só para preencher a lista. Se não houver erros reais, devolva `avisos: []`.
+
+{{#if raioX}}
+Pontos já encontrados pelo Raio-x local (evite repetir exatamente os mesmos):
+{{raioX}}
+{{/if}}
+
+Texto do capítulo {{capitulo}}:
+{{textoDoCapitulo}}
+</tarefa>

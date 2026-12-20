@@ -26,7 +26,7 @@
 | 3.3 | Escrita em série | Pronto (19/12/2026) |
 | 3.4 | Continuidade | Pronto (19/12/2026) |
 | 3.5 | Painel da história | Pronto (19/12/2026) |
-| 3.6 | Raio-x e revisão automática | A fazer |
+| 3.6 | Raio-x e revisão automática | Pronto (19/12/2026) |
 | 3.7 | Mudanças de rumo (**v0.3**) | A fazer |
 | 4.1 a 4.7 | Refinamentos (**v1.0**) | A fazer |
 
@@ -309,6 +309,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Interface: `/historia/:id/continuidade` ganhou as 5 abas completas de [05_interface.md](05_interface.md) §7.5 (`Relações`, `Quem sabe o quê`, `Pontas soltas`, `Fatos fixos`, `Registros`) e barra de resumo no topo (`Até o capítulo N`, `Período atual`, `Próximo passo`); `GraficoDeRelacao.tsx` (SVG próprio sem dependência externa, linhas e marcadores distintos por métrica usando apenas tokens de `tokens.css`, inspeção por capítulo, estado atual calculado e tabela alternável), `PainelRelacoes.tsx` (com filtro por personagem), `PainelQuemSabe.tsx` (tabela 4 estados: `Sabe`, `Suspeita`, `Acredita errado` com crença, `Não sabe` + cartões de situação dos personagens com lista recolhível de saberes), `PainelPontasSoltas.tsx` (filtros `Abertas`/`Resolvidas`/`Todas` e atalho **Ver capítulo N** para `Registros`), filtro por tipo em **Fatos fixos**, e links em `VisaoGeral.tsx`, `BuscaRapida.tsx` e `IndiceDeCapitulos.tsx`.
 - Testes: `app/interface/src/telas/continuidade/Continuidade.test.tsx` (estados vazio, erro e cheio com 3 capítulos, inspeção do gráfico, matriz 4 estados, pontas soltas, fatos fixos e edição de registro) e `e2e/continuidade.spec.ts` no Edge.
 - Decisões D90 e D91 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 3.6):**
+- **Pronto quando:** [x] o Raio-x acha as repetições do capítulo gigante de teste (testado em `app/servidor/src/analise/raioX.test.ts`, no fluxo no Edge `e2e/revisao.spec.ts` e na história `zijhm80k` em `.dados-dev/`: achou `"com o copo vazio"` 3×, gestos `canto da boca`, `piscar`, `sobrancelhas`, `franzir a testa`, palavras em excesso `olhou`/`copo`/`guarda-chuva`, vício `"não era X, era Y"` e ritmo das 6 cenas); [x] a revisão acha o erro dos copos de café (validado com o Claude Sonnet `claude-sonnet-5-5` em 36,6 s sobre o capítulo gigante real em `zijhm80k`: apontou `"Caio enfiou o copo vazio dentro do outro, abriu o guarda-chuva"` com gravidade alta e `aplicavel: true`, mais um segundo erro real de continuidade; registrado em [08](08_testes_realizados.md)).
+- Compartilhado: tipos/esquemas do Raio-x e da revisão (`AvisoDeRevisao`, `RevisaoDoCapitulo`, `ResultadoDoRaioX`) em `app/compartilhado/src/esquemas/capitulo.ts`; `revisar_capitulo` em `TarefaDeIA`, `Receita`, `TAREFAS` (grupo `revisao`, faixa `longa`, estruturada) e `RevisaoDaIA` em `saidasDasTarefas.ts`; contratos `AvisoDeRevisaoComStatus`, `RespostaDeRaioX`, `PedidoDeRevisarCapitulo`, `PedidoDeAplicarRevisao`, `RespostaDeAplicarRevisao` e `RespostaDeIgnorarAviso` em `api.ts`.
+- Servidor: `app/servidor/src/analise/raioX.ts` (`analisarRaioX`, `contarOcorrenciasExatas`, `substituirTrechosUnicos`, `formatarRaioXParaPedido`); modelo `pedidos/modelos/revisar_capitulo.hbs`; receita avulsa `trabalhos/receitas/revisao.ts` e passo opcional em `gerarCapitulo.ts` (guiado por `config.escrita.revisaoAutomatica`, sem bloquear o estado `'pronto'`); funções `enriquecerAvisosDeRevisao`, `gravarRevisaoDaIA` (preservando ignorados por assinatura), `ignorarAvisoDeRevisao` e `aplicarAvisosDeRevisao` (uma versão nova `revisao_aplicada`) em `dominio/capitulos.ts`; rotas `GET .../raio-x`, `POST .../revisar`, `POST .../revisao/aplicar` e `POST .../revisao/:avisoId/ignorar` em `rotas/capitulos.ts`.
+- Interface: painel lateral `PainelDeRevisao.tsx` (abas **Raio-x** e **Revisão**, filtros `Abertos`/`Ignorados`/`Aplicados`, seletor de IA, **Revisar com a IA**, **Aplicar**, **Aplicar todos**, **Ignorar**, clique para rolar até a ocorrência); marcações `<mark>` no `Leitor.tsx` (`repeticao`, `vicio`, `nome`, `aviso` e foco); botão **Raio-x e revisão (N)** em `Capitulo.tsx` (mantendo a leitura ativa durante `revisar_capitulo` e com **Desfazer** via `FaixaDeVersaoNova` após `revisao_aplicada`); alternador **Revisão automática** em Configurações › Escrita (`AbaDeEscrita.tsx`).
+- Testes: `app/servidor/src/analise/raioX.test.ts`, `app/servidor/src/rotas/revisao.test.ts`, `app/interface/src/telas/capitulo/PainelDeRevisao.test.tsx`, `app/servidor/src/rotas/capitulos.test.ts` (atualizado para o passo `revisar_capitulo` quando `revisaoAutomatica` está ligada) e `e2e/revisao.spec.ts`.
+- Decisões D92 a D95 em [07](07_qualidade_e_riscos.md), todas decididas sem consulta (conforme autorização do usuário).
 
 ---
 

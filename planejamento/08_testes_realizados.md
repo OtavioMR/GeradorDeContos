@@ -309,3 +309,18 @@ Série de teste criada em `.dados-dev/` (`c64prup2`, "A Chave da Varanda", 3 cap
 - **Quem sabe o quê:** exibiu 11 segredos consolidados nas 4 colunas (`Isadora`, `Caio`, `Tia Marta`, `Renato`), incluindo `Acredita errado` ("Acredita: O diário ainda está desaparecido e a chave da varanda se perdeu há anos.") e atualização de `Sabe` após revelações, além dos cartões de situação dos 4 personagens.
 - **Pontas soltas e Fatos fixos:** 2 pontas abertas e 7 resolvidas ao longo dos 3 capítulos; 36 fatos fixos extraídos dos capítulos. A inspeção visual levou ao ajuste de alinhamento do botão **Ver capítulo** em textos longos e ao recolhimento da lista `O que sabe` acima de 5 itens nos cartões de personagens.
 
+---
+
+## Marco 3.6: Raio-x e revisão automática no capítulo gigante (19/12/2026)
+
+Validação feita em `.dados-dev/` (`zijhm80k`, "Teste Raio-x e Revisão (Gigante)") usando o texto real de [claude_sonnet_capitulo_gigante.md](amostras/textos/claude_sonnet_capitulo_gigante.md) (7.802 palavras, 6 cenas) e o próprio código do app (`montarPedidoDeRevisao` + `ProvedorClaude`, modelo `claude-sonnet-5-5`, esforço médio, sem chave de API).
+
+| Etapa | Resultado |
+|---|---|
+| **Raio-x local** (sem IA) | Achou `"com o copo vazio"` (3×), gestos repetidos (`canto da boca` 3×, `piscar` 3×, `sobrancelhas` 2×, `franzir a testa` 2×), palavras em excesso (ex.: `olhou`, `copo`, `guarda-chuva`, sem incluir `Caio`/`Isadora`), vício `"não era X, era Y"` e ritmo completo (52% diálogo, 9,5 palavras/frase, 22,4 palavras/parágrafo, 6 cenas entre 1.182 e 1.418 palavras). |
+| **`revisar_capitulo` (real)** | **36,6 s**, `34.936` tokens de entrada / `4.947` de saída (`cacheLido: 0`). Cota do Claude mantida em **91%** (5 h) e **40%** (semanal). Devolveu **2 avisos**, ambos com citação exata única (`ocorrencias: 1`, `aplicavel: true`): **(1) Alta — continuidade:** `"Caio enfiou o copo vazio dentro do outro, abriu o guarda-chuva"` (apontou que Isadora havia ficado com o copo vazio e Caio não havia esvaziado o dele); **(2) Baixa — continuidade:** `"de mãos nos bolsos, o caderno frio contra a barriga"` (apontou que Caio segurava o guarda-chuva aberto e o caderno aberto na mão). |
+
+**Conferência visual no Edge (`.dados-dev/`, temas escuro e claro, 1280×860 e 640×800):**
+- Painel **Raio-x e revisão** ao lado da leitura com excelente legibilidade nos dois temas, barras douradas por cena, sublinhado ondulado `--alerta` em `"com o copo vazio"` e `--erro` + foco `--foco` no trecho dos copos de café, além de alternador **Revisão automática** em Configurações › Escrita.
+- Ajuste fino pós-inspeção: adicionado `padding: 0 2px`, `border-radius: 3px` e `box-decoration-break: clone` em `.marcacao[data-foco='true']` para dar respiro ao contorno quando um aviso quebra de linha.
+

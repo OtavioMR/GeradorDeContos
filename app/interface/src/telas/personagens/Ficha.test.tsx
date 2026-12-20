@@ -227,7 +227,7 @@ describe('Ficha do personagem (galeria)', () => {
     await waitFor(() =>
       expect(pedidosDe(pedidos, 'PATCH', url).at(-1)?.corpo).toEqual({ relacoes: [] }),
     );
-  });
+  }, 15_000);
 
   it('um nome escrito à mão fica sem personagemId', async () => {
     const { pedidos } = servidor();

@@ -2,9 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import {
   AJUSTES_RAPIDOS,
   EdicaoDoPlano,
+  PedidoDeAplicarRevisao,
   PedidoDeAvaliacao,
   PedidoDeEdicao,
   PedidoDeMudanca,
+  PedidoDeRevisarCapitulo,
   PedidoParaRefazer,
   PedidoDeEscrita,
   PedidoDePlano,
@@ -12,16 +14,23 @@ import {
   cenasDoTamanho,
   tamanhoDoCapitulo,
   type Historia,
+  type RespostaDeAplicarRevisao,
   type RespostaDeCapitulo,
+  type RespostaDeIgnorarAviso,
+  type RespostaDeRaioX,
   type RespostaDeTarefa,
   type Tamanho,
   type Trabalho,
 } from '@gc/compartilhado';
+import { analisarRaioX } from '../analise/raioX.ts';
 import {
+  aplicarAvisosDeRevisao,
   avaliarCapitulo,
   contarCenas,
   editarPlano,
   editarTexto,
+  enriquecerAvisosDeRevisao,
+  ignorarAvisoDeRevisao,
   lerVersao,
   recalcularProgressoDaHistoria,
   salvarCapitulo,
@@ -31,11 +40,14 @@ import {
   lerTextoDoCapitulo,
   listarCapitulos,
 } from '../dominio/capitulos.ts';
+import { lerConfig } from '../dominio/config.ts';
+import { lerRegras } from '../dominio/gosto.ts';
 import { ErroHistoriaNaoEncontrada, atualizarHistoria, lerHistoria } from '../dominio/historias.ts';
 import { atualizarTamanhoNoMapa } from '../dominio/mapa.ts';
 import { ErroHttp } from '../erros.ts';
 import type { Contexto } from '../servidor.ts';
 import { ErroDeEstado, novoIdDeTrabalho } from '../trabalhos/fila.ts';
+import { nomesConhecidosDaHistoria } from '../trabalhos/receitas/revisao.ts';
 
 const RECEITAS_DO_CAPITULO = new Set([
   'gerar_capitulo',
@@ -43,6 +55,7 @@ const RECEITAS_DO_CAPITULO = new Set([
   'refazer_capitulo',
   'mudar_algo',
   'ajuste_rapido',
+  'revisar_capitulo',
 ]);
 const ESTADOS_PARADOS = new Set([
   'pausado',
@@ -185,6 +198,9 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
         texto: texto?.corpo ?? '',
         plano: plano ?? null,
         trabalhoId: trabalhosDo(id, numero)[0]?.id ?? null,
+        ...(info?.revisao
+          ? { revisaoAvisos: enriquecerAvisosDeRevisao(info.revisao, texto?.corpo ?? '') }
+          : {}),
       };
       return corpo;
     },
@@ -257,7 +273,10 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
 
       const tamanho = pedido.data.tamanho ?? tamanhoDoCapitulo(historia, numero);
       const modelo = modeloOuErro(pedido.data.modelo, historia);
-      const plano = await lerPlano(caminhos, historia.id, numero);
+      const [plano, config] = await Promise.all([
+        lerPlano(caminhos, historia.id, numero),
+        lerConfig(caminhos),
+      ]);
       const planoServe = plano !== undefined && plano.cenas.length === cenasDoTamanho(tamanho);
       if (plano && planoServe)
         await gravarPlano(caminhos, historia.id, { ...plano, aprovado: true });
@@ -271,6 +290,7 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
           tamanho,
           fazerPlano: !planoServe,
           ...(historia.tipo === 'serie' ? { registrarContinuidade: true } : {}),
+          ...(config.escrita.revisaoAutomatica ? { revisarCapitulo: true } : {}),
           ...(pedido.data.pedido ? { pedido: pedido.data.pedido } : {}),
           ...(modelo ? { modelo } : {}),
         },
@@ -487,4 +507,105 @@ export function rotasDeCapitulos(app: FastifyInstance, contexto: Contexto): void
     avisar(historia.id);
     return info;
   });
+
+  /** Raio-x local do texto, na hora e sem IA (04_ia.md, seção 12.3). */
+  app.get<DoCapitulo>('/api/historias/:id/capitulos/:n/raio-x', async (requisicao) => {
+    const historia = await historiaOuErro(requisicao.params.id);
+    const numero = numeroOuErro(requisicao.params.n, historia);
+    const [texto, textoAnterior, regras, nomes] = await Promise.all([
+      lerTextoDoCapitulo(caminhos, historia.id, numero),
+      numero > 1 ? lerTextoDoCapitulo(caminhos, historia.id, numero - 1) : undefined,
+      lerRegras(caminhos),
+      nomesConhecidosDaHistoria(caminhos, historia.id),
+    ]);
+    if (!texto || texto.corpo.trim() === '') {
+      throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Este capítulo ainda não tem texto.');
+    }
+    const corpo: RespostaDeRaioX = {
+      raioX: analisarRaioX({
+        corpo: texto.corpo,
+        textoAnterior: textoAnterior?.corpo,
+        regras,
+        nomesConhecidos: nomes,
+      }),
+    };
+    return corpo;
+  });
+
+  /** Dispara a revisão por IA (`revisar_capitulo`) sobre um capítulo pronto. */
+  app.post<DoCapitulo>('/api/historias/:id/capitulos/:n/revisar', async (requisicao, resp) => {
+    const pedido = PedidoDeRevisarCapitulo.safeParse(requisicao.body ?? {});
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
+    const { historia, numero, info } = await prontoOuErro(requisicao.params);
+    if (info.situacao === 'incompleto') {
+      throw new ErroHttp(409, 'ESTADO_INVALIDO', 'Termine o capítulo antes de revisar.');
+    }
+    if (pedido.data.modelo !== undefined && !ia.modelosDisponiveis().includes(pedido.data.modelo)) {
+      throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'Essa IA não existe nesta versão do app.');
+    }
+    const modelo = pedido.data.modelo ?? historia.ia?.revisao;
+    const trabalho = await fila.criar({
+      receita: 'revisar_capitulo',
+      faixa: 'longa',
+      historiaId: historia.id,
+      capitulo: numero,
+      parametros: {
+        ...(modelo ? { modelo } : {}),
+      },
+    });
+    return resp.status(201).send(resposta(trabalho.id));
+  });
+
+  /** Aplica 1 ou vários avisos abertos da revisão, criando uma única versão `revisao_aplicada`. */
+  app.post<DoCapitulo>('/api/historias/:id/capitulos/:n/revisao/aplicar', async (requisicao) => {
+    const pedido = PedidoDeAplicarRevisao.safeParse(requisicao.body);
+    if (!pedido.success) throw new ErroHttp(400, 'PEDIDO_INVALIDO', 'O pedido não é válido.');
+    const { historia, numero, info } = await prontoOuErro(requisicao.params);
+    if (!info.revisao) {
+      throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Este capítulo ainda não tem revisão.');
+    }
+    const resultado = await aplicarAvisosDeRevisao(
+      caminhos,
+      historia.id,
+      numero,
+      pedido.data.avisoIds,
+      novoIdDeTrabalho(),
+    );
+    if (!resultado) {
+      throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Não encontrei a revisão deste capítulo.');
+    }
+    if (resultado.aplicados === 0) {
+      throw new ErroHttp(
+        409,
+        'ESTADO_INVALIDO',
+        'Nenhum aviso pôde ser aplicado porque o trecho não aparece exatamente uma vez.',
+      );
+    }
+    await guardarPalavras(historia.id);
+    const corpo: RespostaDeAplicarRevisao = resultado;
+    return corpo;
+  });
+
+  /** Ignora um aviso da revisão para que ele não volte em revisões futuras. */
+  app.post<{ Params: { id: string; n: string; avisoId: string } }>(
+    '/api/historias/:id/capitulos/:n/revisao/:avisoId/ignorar',
+    async (requisicao) => {
+      const historia = await historiaOuErro(requisicao.params.id);
+      const numero = numeroOuErro(requisicao.params.n, historia);
+      const texto = await lerTextoDoCapitulo(caminhos, historia.id, numero);
+      const info = await ignorarAvisoDeRevisao(
+        caminhos,
+        historia.id,
+        numero,
+        requisicao.params.avisoId,
+      );
+      if (!info) throw new ErroHttp(404, 'NAO_ENCONTRADO', 'Esse aviso não existe.');
+      avisar(historia.id);
+      const corpo: RespostaDeIgnorarAviso = {
+        capitulo: info,
+        revisaoAvisos: enriquecerAvisosDeRevisao(info.revisao, texto?.corpo ?? ''),
+      };
+      return corpo;
+    },
+  );
 }

@@ -279,7 +279,7 @@ interface CapituloInfo {
   versaoAtual: number;
   versoes: VersaoInfo[];
   avaliacao?: { nota: 'gostei' | 'nao_gostei'; comentario?: string; em: DataHora };
-  revisao?: { em: DataHora; avisos: AvisoDeRevisao[] };        // Etapa 3
+  revisao?: { em: DataHora; versao?: number; avisos: AvisoDeRevisao[] }; // Etapa 3 (marco 3.6, cada aviso com id e estado: aberto | aplicado | ignorado)
   ultimoPedido?: string;                 // "Neste capítulo eu quero..."
   tamanho?: Tamanho;                     // tamanho usado ao escrever (para detectar capítulo curto)
 }

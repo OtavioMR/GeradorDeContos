@@ -543,6 +543,12 @@ A faixa aparece no topo do capítulo. **Continuar** retoma do ponto exato, sem r
 
 **Painéis da Etapa 3 nesta tela:** **Raio-x** (marcas no texto: sublinhado ondulado em `--alerta` para repetições, pontilhado para vícios; a lista fica no painel à direita) e **Revisão** (avisos da IA com o trecho citado, a sugestão, **Aplicar** e **Ignorar**; clicar num aviso rola até o trecho).
 
+**Como ficou no marco 3.6:**
+- Botão **Raio-x e revisão** (com contagem de avisos abertos) na barra superior da leitura abre o painel lateral direito (`PainelDeRevisao.tsx`), com duas abas navegáveis por setas (**Raio-x** e **Revisão**).
+- Na aba **Raio-x**: ritmo (palavras, % em diálogo, médias e barras por cena), frases repetidas (incluindo as do capítulo anterior), gestos repetidos, vícios das regras ativas, nomes suspeitos e palavras em excesso (clicáveis para destacar e percorrer no texto).
+- Na aba **Revisão**: seletor de IA, **Revisar com a IA** / **Revisar de novo**, **Aplicar todos (N)** quando há 2+ aplicáveis, filtros (`Abertos`, `Ignorados`, `Aplicados`), clique no trecho para rolar até a marcação no `Leitor` (sublinhado ondulado `--erro` para gravidade alta e `--alerta` para média/baixa), **Aplicar** (só quando o trecho ocorre exatamente uma vez no texto) e **Ignorar** (persistido). Aplicar gera uma única versão `revisao_aplicada` com faixa de **Desfazer**.
+- Em Configurações › Escrita, entrou o alternador **Revisão automática**.
+
 ### 6.6 Versões do capítulo
 
 - **Etapa 1:** lista das versões (número, data, motivo em palavras, IA e palavras), com **Ler** e **Usar esta versão**.

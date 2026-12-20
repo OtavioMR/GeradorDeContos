@@ -98,3 +98,51 @@
     -0.75rem 0 0 0 var(--superficie),
     0.75rem 0 0 0 var(--superficie);
 }
+
+/* Marcações do Raio-x e da revisão (05_interface.md, seção 6.5) */
+.marcacao {
+  color: inherit;
+  background: transparent;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1.5px;
+  border-radius: 2px;
+}
+
+.marcacao[data-tipo='repeticao'] {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--alerta);
+}
+
+.marcacao[data-tipo='vicio'] {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--alerta);
+}
+
+.marcacao[data-tipo='nome'] {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--erro);
+}
+
+.marcacao[data-tipo='aviso'] {
+  background: var(--superficie-2);
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--alerta);
+}
+
+.marcacao[data-tipo='aviso'][data-gravidade='alta'] {
+  text-decoration-color: var(--erro);
+}
+
+.marcacao[data-foco='true'] {
+  background: var(--superficie-2);
+  padding: 0 2px;
+  border-radius: 3px;
+  outline: 2px solid var(--foco);
+  outline-offset: 1px;
+  box-decoration-break: clone;
+}

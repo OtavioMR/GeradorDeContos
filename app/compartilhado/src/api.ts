@@ -4,7 +4,13 @@ import { z } from 'zod';
 import { IDS_DOS_AJUSTES } from './ajustes.ts';
 import { Config } from './esquemas/config.ts';
 import { Escolha, GrupoDeTarefa, Id, IdDoModelo, Tamanho } from './esquemas/comuns.ts';
-import { CapituloInfo, PlanoDeCenas, TipoDeFinal } from './esquemas/capitulo.ts';
+import {
+  AvisoDeRevisao,
+  CapituloInfo,
+  PlanoDeCenas,
+  ResultadoDoRaioX,
+  TipoDeFinal,
+} from './esquemas/capitulo.ts';
 import { Biblia, IdDaSecaoDaBiblia, ResumoDeVersaoDaBiblia } from './esquemas/biblia.ts';
 import { MapaDeCapitulos, ResumoDeVersaoDoMapa } from './esquemas/mapa.ts';
 import {
@@ -295,6 +301,13 @@ export type MudancaDeEscolhas = z.infer<typeof MudancaDeEscolhas>;
 /** `GET /api/historias/:id/capitulos` */
 export const RespostaDeCapitulos = z.array(CapituloInfo);
 
+/** Um aviso da revisão enriquecido com quantas vezes o trecho aparece no texto atual. */
+export const AvisoDeRevisaoComStatus = AvisoDeRevisao.extend({
+  ocorrencias: z.number().int().nonnegative(),
+  aplicavel: z.boolean(),
+});
+export type AvisoDeRevisaoComStatus = z.infer<typeof AvisoDeRevisaoComStatus>;
+
 /**
  * `GET /api/historias/:id/capitulos/:n`: o que a tela de escrita e leitura precisa. `capitulo` é
  * vazio antes de qualquer texto; `trabalhoId` é o último trabalho que escreveu (ou planejou) este
@@ -305,8 +318,42 @@ export const RespostaDeCapitulo = z.object({
   texto: z.string(),
   plano: PlanoDeCenas.nullable(),
   trabalhoId: Id.nullable(),
+  revisaoAvisos: z.array(AvisoDeRevisaoComStatus).optional(),
 });
 export type RespostaDeCapitulo = z.infer<typeof RespostaDeCapitulo>;
+
+/** `GET /api/historias/:id/capitulos/:n/raio-x` */
+export const RespostaDeRaioX = z.object({
+  raioX: ResultadoDoRaioX,
+});
+export type RespostaDeRaioX = z.infer<typeof RespostaDeRaioX>;
+
+/** `POST /api/historias/:id/capitulos/:n/revisar` */
+export const PedidoDeRevisarCapitulo = z.object({
+  modelo: IdDoModelo.optional(),
+});
+export type PedidoDeRevisarCapitulo = z.infer<typeof PedidoDeRevisarCapitulo>;
+
+/** `POST /api/historias/:id/capitulos/:n/revisao/aplicar` */
+export const PedidoDeAplicarRevisao = z.object({
+  avisoIds: z.array(Id).min(1),
+});
+export type PedidoDeAplicarRevisao = z.infer<typeof PedidoDeAplicarRevisao>;
+
+export const RespostaDeAplicarRevisao = z.object({
+  capitulo: CapituloInfo,
+  revisaoAvisos: z.array(AvisoDeRevisaoComStatus),
+  aplicados: z.number().int().nonnegative(),
+  ignoradosPorTrecho: z.array(Id),
+  versaoCriada: z.number().int().positive().nullable(),
+});
+export type RespostaDeAplicarRevisao = z.infer<typeof RespostaDeAplicarRevisao>;
+
+export const RespostaDeIgnorarAviso = z.object({
+  capitulo: CapituloInfo,
+  revisaoAvisos: z.array(AvisoDeRevisaoComStatus),
+});
+export type RespostaDeIgnorarAviso = z.infer<typeof RespostaDeIgnorarAviso>;
 
 /** `POST /api/historias/:id/capitulos/:n/escrever` */
 export const PedidoDeEscrita = z.object({

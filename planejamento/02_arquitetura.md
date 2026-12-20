@@ -239,7 +239,7 @@ Toda a comunicação é HTTP com JSON em `http://127.0.0.1:<porta>/api/...`. Os 
 | Tarefas de IA | `POST /api/tarefas` com `{ tarefa, historiaId?, capitulo?, parametros }` → `{ trabalhoId }` | 1 |
 | Trabalhos | `GET /api/trabalhos`, `GET /api/trabalhos/:id`, `GET /api/trabalhos/:id/eventos` (SSE), `POST .../pausar`, `.../continuar`, `.../cancelar`, `.../decidir` | 1 |
 | IAs | `GET /api/ia` (programas, modelos, cota), `POST /api/ia/testar`, `POST /api/ia/cota/atualizar` | 1 |
-| Análise | `GET .../capitulos/:n/raio-x` | 3 |
+| Análise e revisão | `GET .../capitulos/:n/raio-x`, `POST .../capitulos/:n/revisar`, `POST .../capitulos/:n/revisao/aplicar`, `POST .../capitulos/:n/revisao/:avisoId/ignorar` | 3 |
 | Exportar | `POST /api/exportar` com `{ historiaId, capitulos?, formato }` (md e txt são feitos na própria janela, D49) | 4 (docx, pdf, epub) |
 | Dados e lixeira | `GET /api/dados` (pasta, cópias, lixeira), `POST /api/dados/copias`, `POST /api/dados/abrir`, `POST /api/lixeira/:id/restaurar`, `DELETE /api/lixeira` (esvaziar) | 1 |
 | Restaurar cópia | `POST /api/backups/:nome/restaurar` | 4 |

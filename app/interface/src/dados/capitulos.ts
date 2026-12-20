@@ -8,11 +8,16 @@ import {
   type PedidoDeMudanca,
   type PedidoParaRefazer,
   PlanoDeCenas,
+  RespostaDeAplicarRevisao,
   RespostaDeCapitulo,
+  RespostaDeIgnorarAviso,
+  RespostaDeRaioX,
   RespostaDeTarefa,
   type EdicaoDoPlano,
+  type PedidoDeAplicarRevisao,
   type PedidoDeEscrita,
   type PedidoDePlano,
+  type PedidoDeRevisarCapitulo,
   type PedidoParaContinuar,
   type Trabalho,
 } from '@gc/compartilhado';
@@ -53,6 +58,23 @@ export function useCapitulo(historiaId: string | undefined, numero: number) {
         sinal: signal,
       }),
     enabled: historiaId !== undefined,
+  });
+}
+
+export function useRaioX(
+  historiaId: string | undefined,
+  numero: number,
+  ativo: boolean,
+  versaoAtual?: number,
+) {
+  return useQuery({
+    queryKey: [...chavesDeCapitulo.um(historiaId ?? '', numero), 'raio-x', versaoAtual ?? 0],
+    queryFn: ({ signal }) =>
+      chamar(`/api/historias/${historiaId}/capitulos/${numero}/raio-x`, {
+        esquema: RespostaDeRaioX,
+        sinal: signal,
+      }),
+    enabled: historiaId !== undefined && ativo,
   });
 }
 
@@ -124,6 +146,28 @@ export function useAcoesDoCapitulo(historiaId: string, numero: number) {
         chamar(`${base}/continuar`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
       onSettled: recarregar,
     }),
+    revisar: useMutation({
+      mutationFn: (pedido: PedidoDeRevisarCapitulo) =>
+        chamar(`${base}/revisar`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
+      onSettled: recarregar,
+    }),
+    aplicarRevisao: useMutation({
+      mutationFn: (pedido: PedidoDeAplicarRevisao) =>
+        chamar(`${base}/revisao/aplicar`, {
+          metodo: 'POST',
+          corpo: pedido,
+          esquema: RespostaDeAplicarRevisao,
+        }),
+      onSettled: recarregar,
+    }),
+    ignorarAviso: useMutation({
+      mutationFn: (avisoId: string) =>
+        chamar(`${base}/revisao/${avisoId}/ignorar`, {
+          metodo: 'POST',
+          esquema: RespostaDeIgnorarAviso,
+        }),
+      onSettled: recarregar,
+    }),
   };
 }
 
@@ -152,7 +196,12 @@ export function montarTextoDoTrabalho(
   }
   if (typeof inicial === 'string' && inicial.trim() !== '') partes.push(inicial.trim());
   for (const passo of trabalho.passos) {
-    if (passo.tarefa === 'plano_de_cenas' || passo.tarefa === 'registrar_continuidade') continue;
+    if (
+      passo.tarefa === 'plano_de_cenas' ||
+      passo.tarefa === 'registrar_continuidade' ||
+      passo.tarefa === 'revisar_capitulo'
+    )
+      continue;
     const texto = (textos[passo.numero] ?? '').trim();
     if (texto !== '') partes.push(texto);
   }

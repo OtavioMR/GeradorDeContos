@@ -62,6 +62,21 @@ export function AbaDeEscrita() {
           </label>
         </div>
       </fieldset>
+
+      <fieldset className={estilos.grupo}>
+        <legend className={estilos.legenda}>{t.revisaoAutomatica}</legend>
+        <p>{t.revisaoAutomaticaExplicacao}</p>
+        <label className={estilos.opcao}>
+          <input
+            type="checkbox"
+            checked={config.escrita.revisaoAutomatica}
+            onChange={(evento) =>
+              mudar.mutate({ escrita: { revisaoAutomatica: evento.target.checked } })
+            }
+          />
+          {t.revisaoAutomaticaAtiva}
+        </label>
+      </fieldset>
     </div>
   );
 }

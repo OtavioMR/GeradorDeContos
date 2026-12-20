@@ -18,7 +18,8 @@ const passosDeEscrita = (trabalho: Trabalho) =>
     (passo) =>
       passo.tarefa !== 'plano_de_cenas' &&
       passo.tarefa !== 'localizar_mudanca' &&
-      passo.tarefa !== 'registrar_continuidade',
+      passo.tarefa !== 'registrar_continuidade' &&
+      passo.tarefa !== 'revisar_capitulo',
   );
 
 export function nomeDaCota(idDoModelo: string | undefined): string {
@@ -64,20 +65,24 @@ export function BarraDeEscrita({ trabalho, capitulo }: { trabalho: Trabalho; cap
   const registrandoContinuidade =
     trabalho.passos.find((passo) => passo.estado === 'rodando')?.tarefa ===
     'registrar_continuidade';
+  const revisando =
+    trabalho.passos.find((passo) => passo.estado === 'rodando')?.tarefa === 'revisar_capitulo';
   const ocupado = acao.isPending;
 
   const titulo = mudanca ? textos.ajustes.mudando(capitulo) : t.titulo(capitulo);
-  const rotulo = registrandoContinuidade
-    ? t.registrandoContinuidade
-    : procurando
-      ? textos.ajustes.procurando
-      : planejando
-        ? t.planejando
-        : trabalho.parametros.cenaExtra === true
-          ? t.cenaExtra
-          : total > 1
-            ? t.cena(atual, total)
-            : t.escrevendoOCapitulo;
+  const rotulo = revisando
+    ? t.revisandoCapitulo
+    : registrandoContinuidade
+      ? t.registrandoContinuidade
+      : procurando
+        ? textos.ajustes.procurando
+        : planejando
+          ? t.planejando
+          : trabalho.parametros.cenaExtra === true
+            ? t.cenaExtra
+            : total > 1
+              ? t.cena(atual, total)
+              : t.escrevendoOCapitulo;
 
   if (trabalho.estado === 'aguardando_decisao' && trabalho.decisao) {
     const hora = formatarHora(trabalho.decisao.ate);

@@ -1,14 +1,20 @@
+import { randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import {
   CapituloInfo,
   PlanoDeCenas,
+  type AvisoDeRevisao,
+  type AvisoDeRevisaoComStatus,
   type EdicaoDoPlano,
   type Historia,
   type Provedor,
+  type RevisaoDaIA,
+  type RevisaoDoCapitulo,
   type Tamanho,
   type VersaoInfo,
 } from '@gc/compartilhado';
+import { contarOcorrenciasExatas, substituirTrechosUnicos } from '../analise/raioX.ts';
 import { gravarJson, gravarTexto, lerJson, lerTextoOpcional } from '../armazem/json.ts';
 import type { Caminhos } from '../armazem/pasta.ts';
 import { contarPalavras } from '../ia/posprocessamento.ts';
@@ -146,6 +152,8 @@ export interface SalvarCapitulo {
   instrucao?: string;
   /** Cenas já escritas (o texto pode ter uma cena pela metade). */
   cenas?: number;
+  /** Mantém ou substitui o registro de revisão (por padrão, um trabalho novo limpa a revisão antiga). */
+  revisao?: RevisaoDoCapitulo;
 }
 
 /**
@@ -204,6 +212,9 @@ export async function salvarCapitulo(
     versaoAtual,
     versoes,
     ...(anterior?.avaliacao ? { avaliacao: anterior.avaliacao } : {}),
+    ...((entrada.revisao ?? (daqui >= 0 ? anterior?.revisao : undefined))
+      ? { revisao: entrada.revisao ?? anterior?.revisao }
+      : {}),
     ...((entrada.pedido ?? anterior?.ultimoPedido)
       ? { ultimoPedido: entrada.pedido ?? anterior?.ultimoPedido }
       : {}),
@@ -311,6 +322,182 @@ export async function avaliarCapitulo(
     nova.avaliacao = { nota, ...(comentario ? { comentario } : {}), em: new Date().toISOString() };
   }
   return gravarJson(lugar.info, CapituloInfo, nova);
+}
+
+function novoIdDeAviso(): string {
+  return randomBytes(6).toString('hex').slice(0, 8);
+}
+
+function assinaturaDoAviso(aviso: Pick<AvisoDeRevisao, 'tipo' | 'trecho' | 'problema'>): string {
+  const norm = (texto: string) => texto.replace(/\s+/g, ' ').trim().toLowerCase();
+  return `${aviso.tipo}|${norm(aviso.trecho)}|${norm(aviso.problema)}`;
+}
+
+/** Enriquecimento dos avisos da revisão com a contagem exata no texto atual. */
+export function enriquecerAvisosDeRevisao(
+  revisao: RevisaoDoCapitulo | undefined,
+  corpo: string,
+): AvisoDeRevisaoComStatus[] {
+  if (!revisao) return [];
+  return revisao.avisos.map((aviso) => {
+    const ocorrencias = contarOcorrenciasExatas(corpo, aviso.trecho);
+    return {
+      ...aviso,
+      ocorrencias,
+      aplicavel: aviso.estado === 'aberto' && ocorrencias === 1,
+    };
+  });
+}
+
+/**
+ * Grava a revisão da IA no capítulo, mantendo como "ignorado" qualquer aviso que o leitor já
+ * havia ignorado com a mesma assinatura (04_ia.md, seção 12.4).
+ */
+export async function gravarRevisaoDaIA(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  saida: RevisaoDaIA,
+  em: string = new Date().toISOString(),
+): Promise<CapituloInfo | undefined> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  if (!info) return undefined;
+
+  const ignorados = new Set(
+    (info.revisao?.avisos ?? [])
+      .filter((aviso) => aviso.estado === 'ignorado')
+      .map(assinaturaDoAviso),
+  );
+
+  const avisos: AvisoDeRevisao[] = saida.avisos.map((item) => ({
+    id: novoIdDeAviso(),
+    tipo: item.tipo,
+    gravidade: item.gravidade,
+    trecho: item.trecho,
+    problema: item.problema,
+    sugestao: item.sugestao,
+    referencia: item.referencia,
+    estado: ignorados.has(assinaturaDoAviso(item)) ? 'ignorado' : 'aberto',
+  }));
+
+  const revisao: RevisaoDoCapitulo = {
+    em,
+    versao: info.versaoAtual,
+    avisos,
+  };
+  return gravarJson(lugar.info, CapituloInfo, { ...info, revisao });
+}
+
+/** Marca um aviso da revisão como ignorado para que ele não volte. */
+export async function ignorarAvisoDeRevisao(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  avisoId: string,
+): Promise<CapituloInfo | undefined> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  if (!info?.revisao) return undefined;
+  let achou = false;
+  const avisos = info.revisao.avisos.map((aviso) => {
+    if (aviso.id !== avisoId) return aviso;
+    achou = true;
+    return { ...aviso, estado: 'ignorado' as const };
+  });
+  if (!achou) return undefined;
+  return gravarJson(lugar.info, CapituloInfo, {
+    ...info,
+    revisao: { ...info.revisao, avisos },
+  });
+}
+
+/**
+ * Aplica 1 ou vários avisos abertos da revisão cuja citação apareça exatamente uma vez no texto,
+ * gerando uma única versão nova com motivo `revisao_aplicada` (04_ia.md, seção 12.4).
+ */
+export async function aplicarAvisosDeRevisao(
+  caminhos: Caminhos,
+  historiaId: string,
+  numero: number,
+  avisoIds: readonly string[],
+  trabalhoId: string,
+): Promise<
+  | {
+      capitulo: CapituloInfo;
+      revisaoAvisos: AvisoDeRevisaoComStatus[];
+      aplicados: number;
+      ignoradosPorTrecho: string[];
+      versaoCriada: number | null;
+    }
+  | undefined
+> {
+  const lugar = arquivos(await pastaDosCapitulos(caminhos, historiaId), numero);
+  const info = await lerJson(lugar.info, CapituloInfo);
+  const arquivo = await lerTextoOpcional(lugar.texto);
+  if (!info?.revisao || arquivo === undefined) return undefined;
+
+  const { titulo, corpo } = separarTitulo(arquivo);
+  const pedidos = new Set(avisoIds);
+  const selecionados = info.revisao.avisos.filter(
+    (aviso) => pedidos.has(aviso.id) && aviso.estado === 'aberto',
+  );
+  if (selecionados.length === 0) {
+    return {
+      capitulo: info,
+      revisaoAvisos: enriquecerAvisosDeRevisao(info.revisao, corpo),
+      aplicados: 0,
+      ignoradosPorTrecho: [...avisoIds],
+      versaoCriada: null,
+    };
+  }
+
+  const resultado = substituirTrechosUnicos(
+    corpo,
+    selecionados.map((aviso) => ({ id: aviso.id, trecho: aviso.trecho, sugestao: aviso.sugestao })),
+  );
+  if (resultado.aplicados.length === 0) {
+    return {
+      capitulo: info,
+      revisaoAvisos: enriquecerAvisosDeRevisao(info.revisao, corpo),
+      aplicados: 0,
+      ignoradosPorTrecho: resultado.ignorados,
+      versaoCriada: null,
+    };
+  }
+
+  const aplicadosSet = new Set(resultado.aplicados);
+  const novosAvisos = info.revisao.avisos.map((aviso) =>
+    aplicadosSet.has(aviso.id) ? { ...aviso, estado: 'aplicado' as const } : aviso,
+  );
+  const novaRevisao: RevisaoDoCapitulo = {
+    ...info.revisao,
+    avisos: novosAvisos,
+  };
+  const instrucao =
+    resultado.aplicados.length === 1
+      ? '1 sugestão aplicada'
+      : `${resultado.aplicados.length} sugestões aplicadas`;
+
+  const atualizado = await salvarCapitulo(caminhos, historiaId, numero, {
+    titulo,
+    corpo: resultado.texto,
+    situacao: info.situacao,
+    trabalho: trabalhoId,
+    motivo: 'revisao_aplicada',
+    instrucao,
+    ...(info.tamanho ? { tamanho: info.tamanho } : {}),
+    ...(info.ultimoPedido ? { pedido: info.ultimoPedido } : {}),
+    revisao: { ...novaRevisao, versao: info.versaoAtual + 1 },
+  });
+
+  return {
+    capitulo: atualizado,
+    revisaoAvisos: enriquecerAvisosDeRevisao(atualizado.revisao, resultado.texto),
+    aplicados: resultado.aplicados.length,
+    ignoradosPorTrecho: resultado.ignorados,
+    versaoCriada: atualizado.versaoAtual,
+  };
 }
 
 /**

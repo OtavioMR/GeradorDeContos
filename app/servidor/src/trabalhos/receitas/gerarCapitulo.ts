@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   RegistroDeContinuidadeDaIA,
+  RevisaoDaIA,
   TAMANHOS,
   Tamanho,
   cenasDoTamanho,
@@ -15,6 +16,8 @@ import {
   MARCA_DE_CENA,
   contarCenas,
   gravarPlano,
+  gravarRevisaoDaIA,
+  lerInfoDoCapitulo,
   lerPlano,
   recalcularProgressoDaHistoria,
   salvarCapitulo,
@@ -37,6 +40,7 @@ import { camadaDaContinuidade } from '../../pedidos/continuidade.ts';
 import { camadaDaHistoria } from '../../pedidos/historia.ts';
 import { montarPedido } from '../../pedidos/montador.ts';
 import { montarPedidoDeContinuidade } from './continuidade.ts';
+import { montarPedidoDeRevisao } from './revisao.ts';
 import type { DefinicaoDeReceita, PassoPlanejado } from '../receita.ts';
 
 type Emitir = (evento: string, dados: unknown) => void;
@@ -58,6 +62,8 @@ export const ParametrosDaEscrita = z.object({
   instrucao: z.string().optional(),
   /** Séries: registra a continuidade ao fim da escrita sem atrasar o estado pronto do capítulo. */
   registrarContinuidade: z.boolean().optional(),
+  /** Roda `revisar_capitulo` ao fim da escrita sem atrasar o estado pronto do capítulo. */
+  revisarCapitulo: z.boolean().optional(),
 });
 export type ParametrosDaEscrita = z.infer<typeof ParametrosDaEscrita>;
 
@@ -113,6 +119,12 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
             tarefa: 'registrar_continuidade',
           });
         }
+        if (p.revisarCapitulo) {
+          passos.push({
+            rotulo: 'Revisando o capítulo',
+            tarefa: 'revisar_capitulo',
+          });
+        }
       }
       return passos;
     },
@@ -122,17 +134,23 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
       const capitulo = trabalho.capitulo ?? 1;
       const historiaId = trabalho.historiaId ?? '';
 
-      if (passo.tarefa === 'registrar_continuidade') {
+      if (passo.tarefa === 'registrar_continuidade' || passo.tarefa === 'revisar_capitulo') {
         const partes: string[] = [];
         if (p.textoInicial?.trim()) partes.push(p.textoInicial.trim());
         for (const item of trabalho.passos) {
-          if (item.tarefa === 'plano_de_cenas' || item.tarefa === 'registrar_continuidade') {
+          if (
+            item.tarefa === 'plano_de_cenas' ||
+            item.tarefa === 'registrar_continuidade' ||
+            item.tarefa === 'revisar_capitulo'
+          ) {
             continue;
           }
           const texto = anteriores.get(item.numero)?.trim();
           if (texto) partes.push(texto);
         }
-        return montarPedidoDeContinuidade(caminhos, historiaId, capitulo, partes.join(SEPARADOR));
+        return passo.tarefa === 'registrar_continuidade'
+          ? montarPedidoDeContinuidade(caminhos, historiaId, capitulo, partes.join(SEPARADOR))
+          : montarPedidoDeRevisao(caminhos, historiaId, capitulo, partes.join(SEPARADOR));
       }
 
       const [guia, regras, historia, plano] = await Promise.all([
@@ -301,7 +319,11 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
       if (p.soPlano) return `O plano do capítulo ${capitulo} ficou pronto`;
       let palavras = 0;
       for (const passo of trabalho.passos) {
-        if (passo.tarefa !== 'plano_de_cenas' && passo.tarefa !== 'registrar_continuidade')
+        if (
+          passo.tarefa !== 'plano_de_cenas' &&
+          passo.tarefa !== 'registrar_continuidade' &&
+          passo.tarefa !== 'revisar_capitulo'
+        )
           palavras += contarPalavras(textos.get(passo.numero) ?? '');
       }
       return `O capítulo ${capitulo} ficou pronto (${palavras.toLocaleString('pt-BR')} palavras)`;
@@ -342,7 +364,9 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
 
       // 2. O texto do capítulo: as cenas prontas e a que está pela metade.
       const ehProsa = (tarefa: Trabalho['passos'][number]['tarefa']) =>
-        tarefa !== 'plano_de_cenas' && tarefa !== 'registrar_continuidade';
+        tarefa !== 'plano_de_cenas' &&
+        tarefa !== 'registrar_continuidade' &&
+        tarefa !== 'revisar_capitulo';
       const partes: string[] = [];
       if (p.textoInicial?.trim()) partes.push(p.textoInicial.trim());
       let cenasDoTrabalho = 0;
@@ -399,6 +423,20 @@ export function receitaGerarCapitulo(caminhos: Caminhos, emitir?: Emitir): Defin
             marcarPosterioresComoDesatualizados: Boolean(p.refazer),
           });
           emitir?.('dados-alterados', { tipo: 'continuidade', id: historiaId });
+        }
+      }
+
+      // 5. Revisão automática: salva quando o passo termina, sem bloquear o texto.
+      const passoDeRevisao = trabalho.passos.find((passo) => passo.tarefa === 'revisar_capitulo');
+      if (passoDeRevisao?.estado === 'concluido' && passoDeRevisao.fim) {
+        const infoAtual = await lerInfoDoCapitulo(caminhos, historiaId, capitulo).catch(
+          () => undefined,
+        );
+        if (infoAtual?.revisao?.em !== passoDeRevisao.fim) {
+          const bruto: unknown = JSON.parse(textos.get(passoDeRevisao.numero) ?? 'null');
+          const lido = RevisaoDaIA.parse(bruto);
+          await gravarRevisaoDaIA(caminhos, historiaId, capitulo, lido, passoDeRevisao.fim);
+          emitir?.('dados-alterados', { tipo: 'historias', id: historiaId });
         }
       }
     },

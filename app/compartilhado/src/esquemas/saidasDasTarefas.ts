@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { opcoesValidas, temOpcoesFechadas, type CampoBase } from '../campos.ts';
 import { CAMPOS_DA_FICHA } from '../ficha.ts';
-import { TipoDeFinal } from './capitulo.ts';
+import { GravidadeDeAviso, TipoDeAvisoDeRevisao, TipoDeFinal } from './capitulo.ts';
 import { Origem, type Escolha } from './comuns.ts';
 import type { IdDaSecaoDaBiblia } from './biblia.ts';
 import { TipoDeFatoFixo } from './continuidade.ts';
@@ -343,3 +343,19 @@ export const RegistroDeContinuidadeDaIA = z.object({
   proximoPasso: Texto.describe('O que tende a acontecer ou ser retomado no capítulo seguinte'),
 });
 export type RegistroDeContinuidadeDaIA = z.infer<typeof RegistroDeContinuidadeDaIA>;
+
+/** `revisar_capitulo`: revisão automática de um capítulo (04_ia.md, seção 12.4). */
+export const AvisoDeRevisaoDaIA = z.object({
+  tipo: TipoDeAvisoDeRevisao.describe('continuidade, contradicao, repeticao, nome ou tempo'),
+  gravidade: GravidadeDeAviso.describe('alta, media ou baixa'),
+  trecho: Texto.describe('Citação EXATA do capítulo, copiada caractere por caractere'),
+  problema: Texto.describe('Explicação clara do problema encontrado'),
+  sugestao: Texto.describe('Texto exato que substitui o trecho'),
+  referencia: Texto.describe('Onde está a base do problema (ex.: capítulo 3, cena 2)'),
+});
+export type AvisoDeRevisaoDaIA = z.infer<typeof AvisoDeRevisaoDaIA>;
+
+export const RevisaoDaIA = z.object({
+  avisos: z.array(AvisoDeRevisaoDaIA),
+});
+export type RevisaoDaIA = z.infer<typeof RevisaoDaIA>;

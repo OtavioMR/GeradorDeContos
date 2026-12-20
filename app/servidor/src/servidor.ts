@@ -17,6 +17,7 @@ import {
 } from './trabalhos/receitas/biblia.ts';
 import { receitaGerarMapa, receitaReplanejarCapitulo } from './trabalhos/receitas/mapa.ts';
 import { receitaRegistrarContinuidade } from './trabalhos/receitas/continuidade.ts';
+import { receitaRevisarCapitulo } from './trabalhos/receitas/revisao.ts';
 import { receitaGerarCapitulo } from './trabalhos/receitas/gerarCapitulo.ts';
 import { receitaMudarAlgo } from './trabalhos/receitas/mudarAlgo.ts';
 import { receitaTarefaRapida } from './trabalhos/receitas/tarefaRapida.ts';
@@ -145,6 +146,9 @@ export async function criarServidor(opcoes: OpcoesDoServidor): Promise<ServidorC
         eventos.emitir(evento, dados),
       ),
       registrar_continuidade: receitaRegistrarContinuidade(opcoes.caminhos, (evento, dados) =>
+        eventos.emitir(evento, dados),
+      ),
+      revisar_capitulo: receitaRevisarCapitulo(opcoes.caminhos, (evento, dados) =>
         eventos.emitir(evento, dados),
       ),
     },

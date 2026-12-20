@@ -9,17 +9,18 @@ import {
   type RespostaDeCapitulo,
   type Trabalho,
 } from '@gc/compartilhado';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
-import { Leitor } from '../../componentes/Leitor.tsx';
+import { Leitor, type MarcacaoDoTexto } from '../../componentes/Leitor.tsx';
 import { TextoAoVivo } from '../../componentes/TextoAoVivo.tsx';
 import {
   guardarPosicaoDeLeitura,
   montarTextoDoTrabalho,
   useAcoesDoCapitulo,
   useCapitulo,
+  useRaioX,
   useTextosDoTrabalho,
 } from '../../dados/capitulos.ts';
 import { useAcaoDeTrabalho, useTrabalhos } from '../../dados/consultas.ts';
@@ -33,6 +34,7 @@ import { AcoesDaLeitura } from './AcoesDaLeitura.tsx';
 import { AntesDeEscrever } from './AntesDeEscrever.tsx';
 import { BarraDeEscrita, cenaDoTrabalho } from './BarraDeEscrita.tsx';
 import { IndiceDeCapitulos } from './IndiceDeCapitulos.tsx';
+import { PainelDeRevisao } from './PainelDeRevisao.tsx';
 import { useAvisoDeCapituloPronto } from './avisos.ts';
 import estilos from './Capitulo.module.css';
 
@@ -40,7 +42,7 @@ const t = textos.capitulo;
 const ta = textos.ajustes;
 const Editor = lazy(() => import('./Editor.tsx'));
 const MUDANCAS = new Set(['mudar_algo', 'ajuste_rapido']);
-const COM_VERSAO_NOVA = new Set(['mudar_algo', 'ajuste_rapido', 'refeito']);
+const COM_VERSAO_NOVA = new Set(['mudar_algo', 'ajuste_rapido', 'refeito', 'revisao_aplicada']);
 const ATIVOS = new Set(['na_fila', 'rodando', 'aguardando_decisao']);
 const PARADOS = new Set(['pausado', 'interrompido', 'falhou', 'cancelado']);
 
@@ -161,15 +163,21 @@ function FaixaDeVersaoNova({
   );
 }
 
-/** A barra de cima da leitura: índice (séries), aparência, editar e versões. */
+/** A barra de cima da leitura: índice (séries), raio-x e revisão, aparência, editar e versões. */
 function FerramentasDaLeitura({
   versoes,
   aoEditar,
   aoAbrirIndice,
+  aoAlternarRevisao,
+  revisaoAberta,
+  avisosAbertos,
 }: {
   versoes: string;
   aoEditar: (() => void) | undefined;
   aoAbrirIndice?: (() => void) | undefined;
+  aoAlternarRevisao?: (() => void) | undefined;
+  revisaoAberta?: boolean;
+  avisosAbertos?: number;
 }) {
   const [aberta, setAberta] = useState(false);
   return (
@@ -178,6 +186,13 @@ function FerramentasDaLeitura({
         {aoAbrirIndice ? (
           <Botao variante="discreto" onClick={aoAbrirIndice}>
             {t.indice.botao}
+          </Botao>
+        ) : null}
+        {aoAlternarRevisao ? (
+          <Botao variante="discreto" aria-expanded={revisaoAberta} onClick={aoAlternarRevisao}>
+            {avisosAbertos && avisosAbertos > 0
+              ? textos.revisao.botaoComAvisos(avisosAbertos)
+              : textos.revisao.botao}
           </Botao>
         ) : null}
         <Botao
@@ -250,14 +265,110 @@ function Corpo({
   const mapaDados = useMapa(historia.tipo === 'serie' ? historia.id : undefined);
   const trabalho = trabalhos.data?.find((item) => item.id === dados.trabalhoId);
   const ativo = trabalho !== undefined && ATIVOS.has(trabalho.estado);
+  const revisando = trabalho?.receita === 'revisar_capitulo' && ativo;
   const soPlano = trabalho?.parametros.soPlano === true;
-  const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano);
+  const aoVivo = useTextosDoTrabalho(trabalho?.id, ativo && !soPlano && !revisando);
   const info = dados.capitulo;
   const [editando, setEditando] = useState(false);
   const [indiceAberto, setIndiceAberto] = useState(false);
+  const [revisaoAberta, setRevisaoAberta] = useState(false);
+  const [marcacaoFocada, setMarcacaoFocada] = useState<string | undefined>(undefined);
+  const [palavraDestacada, setPalavraDestacada] = useState<string | undefined>(undefined);
+  const indiceDaMarcacao = useRef<{ id: string; pos: number }>({ id: '', pos: -1 });
   const [descartada, setDescartada] = useState<string | undefined>(undefined);
   const mudanca = trabalho !== undefined && MUDANCAS.has(trabalho.receita);
-  const podeEditar = info?.situacao === 'pronto' && !ativo;
+  const podeEditar = info?.situacao === 'pronto' && (!ativo || revisando);
+  const raioXConsulta = useRaioX(
+    historia.id,
+    numero,
+    Boolean(info && info.situacao !== 'incompleto' && revisaoAberta && !editando),
+    info?.versaoAtual,
+  );
+  const revisaoAvisos = useMemo(() => dados.revisaoAvisos ?? [], [dados.revisaoAvisos]);
+  const avisosAbertos = revisaoAvisos.filter((a) => a.estado === 'aberto').length;
+
+  const marcacoes = useMemo<MarcacaoDoTexto[]>(() => {
+    if (!revisaoAberta || editando) return [];
+    const lista: MarcacaoDoTexto[] = [];
+    for (const aviso of revisaoAvisos) {
+      if (aviso.estado !== 'aberto' || aviso.ocorrencias === 0) continue;
+      lista.push({
+        id: `aviso-${aviso.id}`,
+        trecho: aviso.trecho,
+        tipo: 'aviso',
+        gravidade: aviso.gravidade,
+      });
+    }
+    const rx = raioXConsulta.data?.raioX;
+    if (rx) {
+      for (const frase of rx.frasesRepetidas) {
+        lista.push({
+          id: `frase-${frase.frase}`,
+          trecho: frase.frase,
+          tipo: 'repeticao',
+          caseInsensitive: true,
+          palavraInteira: true,
+        });
+      }
+      for (const gesto of rx.gestosRepetidos) {
+        for (const exemplo of gesto.exemplos) {
+          lista.push({
+            id: `gesto-${gesto.gesto}`,
+            trecho: exemplo,
+            tipo: 'repeticao',
+            caseInsensitive: true,
+            palavraInteira: true,
+          });
+        }
+      }
+      for (const vicio of rx.vicios) {
+        lista.push({
+          id: `vicio-${vicio.trecho}`,
+          trecho: vicio.trecho,
+          tipo: 'vicio',
+          caseInsensitive: true,
+        });
+      }
+      for (const nome of rx.nomesSuspeitos) {
+        lista.push({
+          id: `nome-${nome.encontrado}`,
+          trecho: nome.encontrado,
+          tipo: 'nome',
+          palavraInteira: true,
+        });
+      }
+    }
+    if (palavraDestacada) {
+      lista.push({
+        id: `palavra-${palavraDestacada}`,
+        trecho: palavraDestacada,
+        tipo: 'repeticao',
+        caseInsensitive: true,
+        palavraInteira: true,
+      });
+    }
+    return lista;
+  }, [revisaoAberta, editando, revisaoAvisos, raioXConsulta.data?.raioX, palavraDestacada]);
+
+  const irParaMarcacao = (marcacaoId: string) => {
+    setMarcacaoFocada(marcacaoId);
+    // Aguarda eventual re-render (ex.: quando uma palavra acaba de ser destacada).
+    requestAnimationFrame(() => {
+      const seletor = `[data-marcacao-id="${marcacaoId.replaceAll('"', '\\"')}"]`;
+      const elementos = document.querySelectorAll<HTMLElement>(seletor);
+      if (elementos.length === 0) return;
+      const proximo =
+        indiceDaMarcacao.current.id === marcacaoId
+          ? (indiceDaMarcacao.current.pos + 1) % elementos.length
+          : 0;
+      indiceDaMarcacao.current = { id: marcacaoId, pos: proximo };
+      const reduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      elementos[proximo]?.scrollIntoView({
+        behavior: reduzido ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    });
+  };
   const ehSerie = historia.tipo === 'serie';
   const totalCapitulos =
     ehSerie && historia.serie
@@ -301,14 +412,16 @@ function Corpo({
   }, [trabalho?.estado, refetch]);
 
   const textoAoVivo =
-    trabalho && ativo && !soPlano ? montarTextoDoTrabalho(trabalho, aoVivo.textos) : '';
+    trabalho && ativo && !soPlano && !revisando
+      ? montarTextoDoTrabalho(trabalho, aoVivo.textos)
+      : '';
   useAvisoDeCapituloPronto(
-    trabalho && !soPlano ? trabalho : undefined,
+    trabalho && !soPlano && !revisando ? trabalho : undefined,
     historia.titulo.trim() || t.semTitulo,
     info?.palavras ?? 0,
   );
 
-  const lendo = info?.situacao === 'pronto' && !ativo;
+  const lendo = info?.situacao === 'pronto' && (!ativo || revisando);
   usePosicaoDeLeitura(historia, numero, lendo);
 
   const titulo =
@@ -360,7 +473,7 @@ function Corpo({
   }
 
   // ---- escrevendo (b)
-  if (trabalho && ativo && !soPlano) {
+  if (trabalho && ativo && !soPlano && !revisando) {
     const esperandoDecisao = trabalho.estado === 'aguardando_decisao';
     const { atual, total } = cenaDoTrabalho(trabalho);
     const planejando =
@@ -445,8 +558,14 @@ function Corpo({
           <>
             <FerramentasDaLeitura
               versoes={`/historia/${historia.id}/capitulo/${numero}/versoes`}
-              aoEditar={() => setEditando(true)}
+              aoEditar={() => {
+                setRevisaoAberta(false);
+                setEditando(true);
+              }}
               aoAbrirIndice={ehSerie ? () => setIndiceAberto(true) : undefined}
+              aoAlternarRevisao={() => setRevisaoAberta(!revisaoAberta)}
+              revisaoAberta={revisaoAberta}
+              avisosAbertos={avisosAbertos}
             />
             {trabalho &&
             mudanca &&
@@ -482,7 +601,28 @@ function Corpo({
             ) : null}
             <FaixaDeVersaoNova historiaId={historia.id} numero={numero} info={info} />
             <FaixaDeCapituloCurto historia={historia} info={info} numero={numero} />
-            <Leitor numero={numero} titulo={titulo} texto={dados.texto} />
+            <div className={revisaoAberta ? estilos.gradeComPainel : undefined}>
+              <Leitor
+                numero={numero}
+                titulo={titulo}
+                texto={dados.texto}
+                marcacoes={marcacoes}
+                marcacaoFocada={marcacaoFocada}
+              />
+              {revisaoAberta ? (
+                <PainelDeRevisao
+                  historiaId={historia.id}
+                  numero={numero}
+                  info={info}
+                  avisos={revisaoAvisos}
+                  revisando={revisando}
+                  aoIrParaMarcacao={irParaMarcacao}
+                  palavraDestacada={palavraDestacada}
+                  aoDestacarPalavra={setPalavraDestacada}
+                  aoFechar={() => setRevisaoAberta(false)}
+                />
+              ) : null}
+            </div>
           </>
         )}
         <footer className={estilos.rodapeDaLeitura}>
@@ -576,7 +716,7 @@ export function Capitulo() {
     );
   }
   return (
-    <div className={estilos.tela}>
+    <div className={estilos.telaLarga}>
       <Corpo key={numero} historia={historia.data} numero={numero} dados={capitulo.data} />
     </div>
   );
