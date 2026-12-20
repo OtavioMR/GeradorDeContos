@@ -20,7 +20,7 @@
 | 2.2 | Voz dos personagens | Pronto (19/12/2026) |
 | 2.3 | Planejamento completo por rodadas | Pronto (19/12/2026) |
 | 2.4 | Bíblia | Pronto (19/12/2026) |
-| 2.5 | Mini bíblia no conto (**v0.2**) | A fazer |
+| 2.5 | Mini bíblia no conto (**v0.2**) | Pronto (19/12/2026); publicação (`npm run publicar`) não rodada nesta sessão |
 | 3.1 | Nova série | A fazer |
 | 3.2 | Mapa de capítulos | A fazer |
 | 3.3 | Escrita em série | A fazer |
@@ -254,6 +254,14 @@ Ao fim da Etapa 1 eu já uso o app de verdade: crio contos, leio, ajusto e expor
 - Rotas: `app/servidor/src/rotas/biblia.ts` (`GET/PUT /api/historias/:id/biblia`, `POST/PATCH/DELETE .../itens`, `POST .../aprovar`, `POST .../gerar`, `POST .../secoes/:secao/refazer`, `GET .../versoes`, `GET .../versoes/:v`, `POST .../versoes/:v/restaurar`).
 - Interface: tela `/historia/:id/biblia` (`telas/biblia/Biblia.tsx` e `Biblia.module.css`) com estado vazio, geração/refação em andamento, índice das seções, edição com salvamento automático e `409`, `MarcaDeOrigem`, **Travar/Destravar**, **Adicionar/Remover** (com Desfazer), **Refazer seção** com instrução, faixa de aviso quando muda após aprovação e diálogo **Versões** com **Usar esta versão**. Seção **Bíblia** na Visão geral da história (`VisaoGeral.tsx`).
 - Decisões D71 a D73 em [07](07_qualidade_e_riscos.md), todas tomadas sem consulta (conforme autorização do usuário).
+
+**Como ficou (marco 2.5):**
+- **Pronto quando:** [x] um conto feito com personagens da galeria e mini bíblia aprovada (fluxo completo no Edge com a IA de teste em `e2e/planejamento-mini-biblia.spec.ts` e testes unitários em `NovoConto.test.tsx`, `Rodadas.test.tsx` e `planejamento.test.ts`; chamadas reais das tarefas de bíblia e planejamento já validadas nos marcos 2.3 e 2.4).
+- Passos do Novo conto: `'biblia'` (**Mini bíblia**) entrou no fim de `PASSOS_DO_NOVO_CONTO` (10 passos no Completo) e de `PASSOS_DO_RITMO.rapido` (4 passos no Rápido).
+- Interface: `PainelDaBiblia` extraído de `telas/biblia/Biblia.tsx` para reutilização em `PassoBiblia.tsx` dentro de `/nova/conto/:id` (com geração sob clique, edição, trava, refação de seção, histórico de versões e **Aprovar e escrever** / **Escrever o conto**). `PassoResumo.tsx` ganhou **Mini bíblia** como ação principal, mantendo **Ver o plano de cenas antes** e **Escrever o conto** para quem quiser pular (D74). `situacao.ts` mostra **Bíblia pronta** quando aprovada mesmo mantendo o rascunho em `'biblia'` (D75).
+- Versão e publicação: `VERSAO_DO_APP` atualizada para `0.2.0`. O comando `npm run publicar` não foi rodado nesta sessão por orientação explícita do usuário.
+- Pendência à mão: a checagem de design da seção 14 de 05_interface (zoom de 200%, "reduzir movimento", só teclado, Narrador) no passo Mini bíblia e a publicação da v0.2 (`npm run publicar` quando o usuário pedir). Telas vistas no app nos dois temas (claro e escuro).
+- Decisões D74 e D75 em [07](07_qualidade_e_riscos.md), tomadas sem consulta (conforme autorização do usuário).
 
 ---
 

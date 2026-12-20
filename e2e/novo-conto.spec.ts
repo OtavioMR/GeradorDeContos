@@ -172,7 +172,7 @@ test('fechar no meio e voltar retoma no mesmo passo', async ({ page }) => {
   const livro = page
     .getByRole('listitem')
     .filter({ hasText: 'Conto sem título' })
-    .filter({ hasText: 'Planejando: passo 2 de 9' });
+    .filter({ hasText: 'Planejando: passo 2 de 10' });
   await expect(livro).toHaveCount(1);
   await livro.getByRole('link', { name: /Continuar o planejamento/ }).click();
 

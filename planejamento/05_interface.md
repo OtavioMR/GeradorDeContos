@@ -630,6 +630,10 @@ Desenho resumido. Cada uma ganha o seu detalhamento visual no começo do marco c
 - Cada rodada de perguntas (Conceito, Dinâmica, Tom, Final) usa o mesmo desenho do antigo passo Escolhas, com o painel **Até agora** agrupado por rodada. Na rodada Tom, cada escala mostra a frase de cada ponta (D68).
 - Elenco com **Escolher da galeria**, **Criar personagem novo**, **Só um nome e uma descrição** e **A IA cria os coadjuvantes que faltarem** (D70). Acontecimentos com descrição, **Começo/Meio/Fim**, **Sugerir acontecimentos**, **Aceitar** e **Descartar** (D69).
 
+**Como ficou no marco 2.5:**
+- A barra de passos agora inclui **Mini bíblia** no fim dos dois ritmos (10 passos no Completo e 4 no Rápido). No Resumo, **Mini bíblia** é a ação principal, mas **Ver o plano de cenas antes** e **Escrever o conto** continuam disponíveis para quem quiser pular (D74).
+- O passo **Mini bíblia** reutiliza o mesmo painel da tela da bíblia (5 seções curtas, edição com salvamento automático, travas, refazer seção, aprovação e versões) e termina em **Aprovar e escrever** (ou **Escrever o conto** quando já aprovada).
+
 **Etapa 3:** **Nova série** usa as mesmas rodadas, com um passo **Formato** no começo (número de capítulos e tamanho) e o **Mapa de capítulos** depois da bíblia.
 
 ### 7.3 Bíblia (Etapa 2)

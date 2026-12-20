@@ -23,6 +23,9 @@ export function situacaoDe(historia: Historia, trabalhos: Trabalho[] = []): Situ
   );
   const progresso = historia.progresso.capitulosEscritos > 0 ? 1 : 0;
   if (rodando) return { texto: t.escrevendoNaCapa, grupo: 'escrevendo', rodando, progresso };
+  if (historia.situacao === 'biblia_pronta' && progresso === 0) {
+    return { texto: t.bibliaPronta, grupo: 'planejando', rodando, progresso };
+  }
   const passo = historia.rascunhoDoPassoAPasso?.passo;
   if (passo) {
     const passos = PASSOS_DO_RITMO[historia.rascunhoDoPassoAPasso?.ritmo ?? RITMO_PADRAO];
@@ -37,9 +40,6 @@ export function situacaoDe(historia: Historia, trabalhos: Trabalho[] = []): Situ
   }
   if (historia.situacao === 'escrevendo' || historia.situacao === 'pausada') {
     return { texto: t.parouNoMeio, grupo: 'escrevendo', rodando, progresso };
-  }
-  if (historia.situacao === 'biblia_pronta' && progresso === 0) {
-    return { texto: t.bibliaPronta, grupo: 'planejando', rodando, progresso };
   }
   return progresso
     ? { texto: t.pronto, grupo: 'pronta', rodando, progresso }

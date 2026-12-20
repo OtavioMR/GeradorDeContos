@@ -629,6 +629,7 @@ export const textos = {
       final: 'Final',
       tamanho: 'Tamanho e IA',
       resumo: 'Resumo',
+      biblia: 'Mini bíblia',
     },
     salvamento: {
       salvo: 'Salvo',
@@ -769,6 +770,7 @@ export const textos = {
       emAberto: (lista: string) => `Em aberto: ${lista}.`,
       verOPlano: 'Ver o plano de cenas antes',
       escrever: 'Escrever o conto',
+      irParaBiblia: 'Mini bíblia',
       iniciando: 'Começando…',
       erroAoEscrever: 'Não consegui começar a escrita. Tente de novo.',
       tamanhoEIa: (tamanho: string, palavras: string, ia: string) =>
@@ -778,7 +780,23 @@ export const textos = {
       tentarDeNovo: 'Tentar de novo',
       guardar: 'Guardar e ir para a Biblioteca',
       guardado: 'Planejamento guardado.',
-      aviso: 'Você pode ajustar o plano de cenas antes ou começar a escrever direto.',
+      aviso:
+        'Você pode revisar a mini bíblia, ajustar o plano de cenas antes ou começar a escrever direto.',
+    },
+    biblia: {
+      titulo: 'Mini bíblia',
+      dica: 'Revise, edite, trave o que não pode mudar e aprove a mini bíblia antes de escrever.',
+      gerar: 'Gerar mini bíblia',
+      vazioTexto:
+        'A mini bíblia reúne em 5 seções curtas a identidade, a premissa, os personagens, a dinâmica e as regras de estilo do conto. Você pode editar, travar itens e aprovar antes de escrever.',
+      aprovarEEscrever: 'Aprovar e escrever',
+      aprovando: 'Aprovando e começando…',
+      escrever: 'Escrever o conto',
+      verOPlano: 'Ver o plano de cenas antes',
+      guardar: 'Guardar e ir para a Biblioteca',
+      guardado: 'Planejamento guardado.',
+      erroAoEscrever: 'Não consegui começar a escrita. Tente de novo.',
+      erroAoAprovar: 'Não consegui aprovar a mini bíblia. Tente de novo.',
     },
   },
   leitor: {

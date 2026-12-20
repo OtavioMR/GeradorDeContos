@@ -31,7 +31,8 @@ export type MomentoDoConto = z.infer<typeof MomentoDoConto>;
 
 /**
  * Os passos do "Novo conto" (05_interface.md, seções 6.3 e 7.2). O ritmo Completo passa por todos,
- * com as seis rodadas entre a premissa e o tamanho; o Rápido só pela premissa, o tamanho e o resumo.
+ * com as seis rodadas entre a premissa e o tamanho; o Rápido só pela premissa, tamanho, resumo e
+ * mini bíblia.
  */
 export const PASSOS_DO_NOVO_CONTO = [
   'premissa',
@@ -43,6 +44,7 @@ export const PASSOS_DO_NOVO_CONTO = [
   'final',
   'tamanho',
   'resumo',
+  'biblia',
 ] as const;
 
 /** Passos da Etapa 1 que mudaram de nome no marco 2.3: um rascunho antigo volta no passo novo. */
@@ -65,7 +67,7 @@ export type RitmoDoPlanejamento = z.infer<typeof RitmoDoPlanejamento>;
 export const RITMO_PADRAO: RitmoDoPlanejamento = 'completo';
 
 export const PASSOS_DO_RITMO: Record<RitmoDoPlanejamento, readonly PassoDoNovoConto[]> = {
-  rapido: ['premissa', 'tamanho', 'resumo'],
+  rapido: ['premissa', 'tamanho', 'resumo', 'biblia'],
   completo: PASSOS_DO_NOVO_CONTO,
 };
 

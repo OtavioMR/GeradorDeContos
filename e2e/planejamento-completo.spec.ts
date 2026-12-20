@@ -49,7 +49,7 @@ test('um conto planejado pelas seis rodadas, no ritmo Completo, separa o que def
     .getByRole('textbox', { name: 'Sobre o que é o seu conto?' })
     .fill('Uma restauradora de quadros encontra uma carta escondida atrás de uma tela.');
   await expect(page.getByRole('radio', { name: /^Completo/ })).toBeChecked();
-  await expect(passosDaBarra(page)).toHaveCount(9);
+  await expect(passosDaBarra(page)).toHaveCount(10);
   await irPara(page, 'Conceito');
 
   // Conceito: uma opção minha e um "Decide por mim"
@@ -95,7 +95,7 @@ test('um conto planejado pelas seis rodadas, no ritmo Completo, separa o que def
   await expect(page.getByText('Salvo', { exact: true })).toBeVisible();
   await page.reload();
   expect(await passoAtual(page)).toBe('Tom');
-  await expect(passosDaBarra(page)).toHaveCount(9);
+  await expect(passosDaBarra(page)).toHaveCount(10);
   await expect(
     campo(page, 'Drama').getByRole('radio', { name: 'Bastante', exact: true }),
   ).toBeChecked();
@@ -197,7 +197,7 @@ test('um conto planejado pelas seis rodadas, no ritmo Completo, separa o que def
   expect(historia.rascunhoDoPassoAPasso).toMatchObject({ passo: 'resumo', ritmo: 'completo' });
 });
 
-test('no ritmo Rápido são só 3 passos e o Resumo decide todas as perguntas', async ({
+test('no ritmo Rápido são 4 passos e o Resumo decide todas as perguntas', async ({
   page,
   request,
 }) => {
@@ -206,8 +206,13 @@ test('no ritmo Rápido são só 3 passos e o Resumo decide todas as perguntas', 
     .getByRole('textbox', { name: 'Sobre o que é o seu conto?' })
     .fill('Um relojoeiro que perde a noção do tempo.');
   await page.getByRole('radio', { name: /^Rápido/ }).check();
-  await expect(passosDaBarra(page)).toHaveCount(3);
-  await expect(passosDaBarra(page)).toHaveText([/Premissa/, /Tamanho e IA/, /Resumo/]);
+  await expect(passosDaBarra(page)).toHaveCount(4);
+  await expect(passosDaBarra(page)).toHaveText([
+    /Premissa/,
+    /Tamanho e IA/,
+    /Resumo/,
+    /Mini bíblia/,
+  ]);
   await irPara(page, 'Tamanho e IA');
   await botao(page, 'Ver o resumo').click();
 

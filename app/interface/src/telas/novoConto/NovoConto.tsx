@@ -10,6 +10,7 @@ import { useHistoria } from '../../dados/historias.ts';
 import { textos } from '../../textos/pt-BR.ts';
 import estilos from './NovoConto.module.css';
 import { PassoAcontecimentos } from './PassoAcontecimentos.tsx';
+import { PassoBiblia } from './PassoBiblia.tsx';
 import { PassoElenco } from './PassoElenco.tsx';
 import { PassoPremissa } from './PassoPremissa.tsx';
 import { PassoRodada } from './PassoRodada.tsx';
@@ -93,6 +94,7 @@ function Assistente({
         ) : null}
         {passo === 'tamanho' ? <PassoTamanho controle={controle} /> : null}
         {passo === 'resumo' ? <PassoResumo controle={controle} /> : null}
+        {passo === 'biblia' ? <PassoBiblia controle={controle} /> : null}
       </div>
     </div>
   );

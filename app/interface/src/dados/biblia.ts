@@ -59,9 +59,22 @@ export function useAcoesDaBiblia(historiaId: string) {
 
   return {
     gerar: useMutation({
-      mutationFn: (pedido: PedidoDeGerarBiblia = {}) =>
-        chamar(`${base}/gerar`, { metodo: 'POST', corpo: pedido, esquema: RespostaDeTarefa }),
-      onSettled: recarregar,
+      mutationFn: ({
+        historiaId: alvo,
+        ...pedido
+      }: PedidoDeGerarBiblia & { historiaId?: string } = {}) =>
+        chamar(`/api/historias/${alvo ?? historiaId}/biblia/gerar`, {
+          metodo: 'POST',
+          corpo: pedido,
+          esquema: RespostaDeTarefa,
+        }),
+      onSettled: (_res, _err, variaveis) => {
+        const alvo = variaveis?.historiaId ?? historiaId;
+        void cliente.invalidateQueries({ queryKey: chavesDaBiblia.uma(alvo) });
+        void cliente.invalidateQueries({ queryKey: chavesDeHistorias.uma(alvo) });
+        void cliente.invalidateQueries({ queryKey: chavesDeHistorias.todas });
+        void cliente.invalidateQueries({ queryKey: chaves.trabalhos });
+      },
     }),
     refazerSecao: useMutation({
       mutationFn: ({

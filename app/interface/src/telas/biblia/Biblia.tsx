@@ -1,5 +1,6 @@
 import type {
   IdDaSecaoDaBiblia,
+  IdDoModelo,
   ItemDaBiblia,
   MarcaDeOrigem as Marca,
   Origem,
@@ -190,17 +191,35 @@ function CartaoDeItem({
   );
 }
 
-/** Tela da bíblia da história (05_interface.md, seção 7.3). */
-export function Biblia() {
-  const { id } = useParams();
+export interface PropsDoPainelDaBiblia {
+  historiaId: string | undefined;
+  modeloSugerido?: IdDoModelo;
+  aoGarantirHistoria?: () => Promise<string>;
+  embutida?: boolean;
+  titulo: string;
+  dica?: string;
+  textoVazio?: string;
+  rotuloGerar?: string;
+}
+
+/** Painel interativo da bíblia, usado na tela própria e no passo Mini bíblia do Novo conto. */
+export function PainelDaBiblia({
+  historiaId,
+  modeloSugerido,
+  aoGarantirHistoria,
+  embutida = false,
+  titulo,
+  dica,
+  textoVazio,
+  rotuloGerar,
+}: PropsDoPainelDaBiblia) {
   const avisar = useAvisos();
-  const historia = useHistoria(id);
-  const dados = useBiblia(id);
+  const dados = useBiblia(historiaId);
   const { data: config } = useConfig();
   const { data: estadoIA } = useEstadoDasIAs();
   const { data: trabalhos } = useTrabalhos();
   const acaoTrabalho = useAcaoDeTrabalho();
-  const acoes = useAcoesDaBiblia(id ?? '');
+  const acoes = useAcoesDaBiblia(historiaId ?? '');
 
   const [secaoAtivaId, setSecaoAtivaId] = useState<IdDaSecaoDaBiblia | undefined>(undefined);
   const [modeloEscolhido, setModeloEscolhido] = useState<string | undefined>(undefined);
@@ -212,11 +231,12 @@ export function Biblia() {
   const biblia = dados.data?.biblia ?? null;
   const secoes = biblia?.secoes ?? [];
 
-  if (historia.isError || dados.isError) return <Faixa tom="erro" titulo={t.naoAchei} />;
-  if (!historia.data || !dados.data) return <p aria-busy="true">{t.carregando}</p>;
+  if (historiaId !== undefined && dados.isError) return <Faixa tom="erro" titulo={t.naoAchei} />;
+  if (historiaId !== undefined && !dados.data) return <p aria-busy="true">{t.carregando}</p>;
 
-  const h = historia.data;
-  const { versaoAprovada, mudouDesdeAprovacao, versoes } = dados.data;
+  const versaoAprovada = dados.data?.versaoAprovada ?? null;
+  const mudouDesdeAprovacao = dados.data?.mudouDesdeAprovacao ?? false;
+  const versoes = dados.data?.versoes ?? [];
   const secaoAtiva: SecaoDaBiblia | undefined =
     secoes.find((secao) => secao.id === secaoAtivaId) ?? secoes[0];
 
@@ -224,19 +244,30 @@ export function Biblia() {
   const modeloPadrao =
     modeloEscolhido ??
     (disponiveis.includes('falso') ? 'falso' : undefined) ??
-    h.ia?.planejamento ??
+    modeloSugerido ??
     config?.ia.porGrupo.planejamento ??
     disponiveis[0] ??
     'claude-sonnet';
 
-  const trabalhoAtivo = (trabalhos ?? []).find(
-    (trabalho) =>
-      trabalho.historiaId === h.id &&
-      (trabalho.receita === 'gerar_biblia' || trabalho.receita === 'refazer_secao_biblia') &&
-      (trabalho.estado === 'rodando' ||
-        trabalho.estado === 'na_fila' ||
-        trabalho.estado === 'aguardando_decisao'),
-  );
+  const trabalhoAtivo =
+    historiaId === undefined
+      ? undefined
+      : (trabalhos ?? []).find(
+          (trabalho) =>
+            trabalho.historiaId === historiaId &&
+            (trabalho.receita === 'gerar_biblia' || trabalho.receita === 'refazer_secao_biblia') &&
+            (trabalho.estado === 'rodando' ||
+              trabalho.estado === 'na_fila' ||
+              trabalho.estado === 'aguardando_decisao'),
+        );
+
+  const ultimoTrabalho = dados.data?.trabalhoId
+    ? (trabalhos ?? []).find((trabalho) => trabalho.id === dados.data?.trabalhoId)
+    : undefined;
+  const erroDoTrabalho =
+    !trabalhoAtivo && ultimoTrabalho?.estado === 'falhou'
+      ? ultimoTrabalho.erro?.mensagem
+      : undefined;
 
   const legendaDaVersao = !biblia
     ? null
@@ -249,11 +280,13 @@ export function Biblia() {
   const precisaAprovar = biblia !== null && (versaoAprovada === null || mudouDesdeAprovacao);
 
   const gerar = () => {
-    void acoes.gerar
-      .mutateAsync({ modelo: modeloPadrao })
-      .catch((erro: unknown) =>
-        avisar({ texto: erro instanceof Error ? erro.message : t.erroAoGerar }),
-      );
+    void (async () => {
+      const alvoId = historiaId ?? (await aoGarantirHistoria?.());
+      if (!alvoId) return;
+      await acoes.gerar.mutateAsync({ modelo: modeloPadrao, historiaId: alvoId });
+    })().catch((erro: unknown) =>
+      avisar({ texto: erro instanceof Error ? erro.message : t.erroAoGerar }),
+    );
   };
 
   const aprovar = () => {
@@ -331,15 +364,15 @@ export function Biblia() {
   const travadosNaSecao = secaoAtiva ? secaoAtiva.itens.filter((i) => i.travado).length : 0;
 
   return (
-    <div className={estilos.tela}>
-      <Link className={estilos.voltar} to={`/historia/${h.id}`}>
-        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-        {t.voltar}
-      </Link>
-
+    <div className={embutida ? estilos.embutida : estilos.conteudo}>
       <header className={estilos.topo}>
         <div className={estilos.cabecalhoTexto}>
-          <TituloDeTela>{t.titulo(tituloDe(h))}</TituloDeTela>
+          {embutida ? (
+            <h2 className={estilos.subtitulo}>{titulo}</h2>
+          ) : (
+            <TituloDeTela>{titulo}</TituloDeTela>
+          )}
+          {dica ? <p className={estilos.legenda}>{dica}</p> : null}
           {legendaDaVersao ? <p className={estilos.legenda}>{legendaDaVersao}</p> : null}
         </div>
         {biblia ? (
@@ -358,7 +391,7 @@ export function Biblia() {
             </Botao>
             {precisaAprovar ? (
               <Botao
-                variante="principal"
+                variante={embutida ? 'normal' : 'principal'}
                 disabled={acoes.aprovar.isPending || trabalhoAtivo !== undefined}
                 onClick={aprovar}
               >
@@ -384,6 +417,7 @@ export function Biblia() {
       ) : null}
 
       {mudouDesdeAprovacao ? <Faixa tom="alerta" titulo={t.faixaMudou} /> : null}
+      {erroDoTrabalho ? <Faixa tom="erro" titulo={erroDoTrabalho} /> : null}
 
       {trabalhoAtivo ? (
         <Faixa
@@ -420,12 +454,12 @@ export function Biblia() {
                 disabled={trabalhoAtivo !== undefined || acoes.gerar.isPending}
                 onClick={gerar}
               >
-                {trabalhoAtivo || acoes.gerar.isPending ? t.gerando : t.gerar}
+                {trabalhoAtivo || acoes.gerar.isPending ? t.gerando : (rotuloGerar ?? t.gerar)}
               </Botao>
             </div>
           }
         >
-          <strong>{`${t.vazioTitulo}.`}</strong> {t.vazioTexto}
+          <strong>{`${t.vazioTitulo}.`}</strong> {textoVazio ?? t.vazioTexto}
         </Vazio>
       ) : (
         <div className={estilos.layout}>
@@ -598,6 +632,30 @@ export function Biblia() {
           </div>
         </Dialogo>
       ) : null}
+    </div>
+  );
+}
+
+/** Tela da bíblia da história (05_interface.md, seção 7.3). */
+export function Biblia() {
+  const { id } = useParams();
+  const historia = useHistoria(id);
+
+  if (historia.isError) return <Faixa tom="erro" titulo={t.naoAchei} />;
+  if (!historia.data) return <p aria-busy="true">{t.carregando}</p>;
+
+  const h = historia.data;
+  return (
+    <div className={estilos.tela}>
+      <Link className={estilos.voltar} to={`/historia/${h.id}`}>
+        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+        {t.voltar}
+      </Link>
+      <PainelDaBiblia
+        historiaId={h.id}
+        {...(h.ia?.planejamento ? { modeloSugerido: h.ia.planejamento } : {})}
+        titulo={t.titulo(tituloDe(h))}
+      />
     </div>
   );
 }

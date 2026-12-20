@@ -5,6 +5,24 @@
   max-width: 72rem;
 }
 
+.conteudo,
+.embutida {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.embutida {
+  gap: var(--esp-4);
+}
+
+.subtitulo {
+  margin: 0;
+  font-family: var(--f-titulo);
+  font-size: var(--titulo-capa);
+  font-weight: 400;
+}
+
 .voltar {
   display: inline-flex;
   align-items: center;

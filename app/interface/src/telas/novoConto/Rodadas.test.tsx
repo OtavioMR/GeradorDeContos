@@ -63,11 +63,11 @@ const passosDaBarra = async () => {
 };
 
 describe('Novo conto › ritmo', () => {
-  it('um rascunho antigo, sem ritmo, abre no Completo (9 passos), mesmo com o passo com nome antigo', async () => {
+  it('um rascunho antigo, sem ritmo, abre no Completo (10 passos), mesmo com o passo com nome antigo', async () => {
     servidor(historia({ rascunhoDoPassoAPasso: { passo: 'escolhas' } as never }));
     renderizarApp(`/nova/conto/${ID}`);
     const itens = await passosDaBarra();
-    expect(itens).toHaveLength(9);
+    expect(itens).toHaveLength(10);
     expect(itens.map((item) => item.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('Tom'), expect.stringContaining('Final')]),
     );
@@ -76,10 +76,10 @@ describe('Novo conto › ritmo', () => {
     ).toBeVisible();
   });
 
-  it('escolher Rápido mostra 3 passos, liga "A IA cria" e grava o ritmo', async () => {
+  it('escolher Rápido mostra 4 passos, liga "A IA cria" e grava o ritmo', async () => {
     const { pedidos } = servidor(historia());
     renderizarApp(`/nova/conto/${ID}`);
-    expect(await passosDaBarra()).toHaveLength(9);
+    expect(await passosDaBarra()).toHaveLength(10);
     expect(
       screen.getByRole('radio', { name: new RegExp(t.premissa.ritmo.completo.nome) }),
     ).toBeChecked();
@@ -90,7 +90,7 @@ describe('Novo conto › ritmo', () => {
     await waitFor(() =>
       expect(
         screen.getByRole('navigation', { name: t.passosRotulo }).querySelectorAll('li'),
-      ).toHaveLength(3),
+      ).toHaveLength(4),
     );
     await waitFor(() =>
       expect(pedidosDe(pedidos, 'PATCH', `/api/historias/${ID}`).at(-1)?.corpo).toMatchObject({
@@ -292,6 +292,6 @@ describe('Novo conto › Resumo', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: t.rodadas.tom.titulo }),
     ).toBeVisible();
-    expect(await passosDaBarra()).toHaveLength(9);
+    expect(await passosDaBarra()).toHaveLength(10);
   });
 });

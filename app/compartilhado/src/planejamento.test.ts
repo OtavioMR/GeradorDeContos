@@ -71,10 +71,10 @@ describe('rodadas do conto', () => {
 });
 
 describe('passos e ritmo do planejamento', () => {
-  it('o ritmo Rápido tem 3 passos e o Completo, todos', () => {
-    expect(PASSOS_DO_RITMO.rapido).toEqual(['premissa', 'tamanho', 'resumo']);
+  it('o ritmo Rápido tem 4 passos e o Completo, todos', () => {
+    expect(PASSOS_DO_RITMO.rapido).toEqual(['premissa', 'tamanho', 'resumo', 'biblia']);
     expect(PASSOS_DO_RITMO.completo).toEqual(PASSOS_DO_NOVO_CONTO);
-    expect(PASSOS_DO_NOVO_CONTO).toHaveLength(9);
+    expect(PASSOS_DO_NOVO_CONTO).toHaveLength(10);
     expect(RITMO_PADRAO).toBe('completo');
   });
 

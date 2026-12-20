@@ -15,10 +15,10 @@ import { useNavigate } from 'react-router';
 import { useAvisos } from '../../componentes/Aviso.tsx';
 import { Botao } from '../../componentes/Botao.tsx';
 import { Faixa } from '../../componentes/Faixa.tsx';
-import { chamar } from '../../dados/cliente.ts';
 import { useConfig } from '../../dados/consultas.ts';
 import { useElenco } from '../../dados/personagens.ts';
 import { textos } from '../../textos/pt-BR.ts';
+import { iniciarPrimeiroCapitulo, type ModoDeInicioDoCapitulo } from './iniciarCapitulo.ts';
 import estilos from './NovoConto.module.css';
 import { iaDeEscrita } from './PassoTamanho.tsx';
 import type { ControleDoRascunho } from './useRascunho.ts';
@@ -81,22 +81,33 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
     }, 0);
   };
 
-  const [iniciando, setIniciando] = useState<'plano' | 'escrever' | undefined>(undefined);
+  const [iniciando, setIniciando] = useState<ModoDeInicioDoCapitulo | 'biblia' | undefined>(
+    undefined,
+  );
   const [erroAoIniciar, setErroAoIniciar] = useState(false);
 
   /** Escreve já, ou só faz o plano de cenas para eu ver antes; nos dois casos vai para o capítulo. */
-  const comecar = async (modo: 'plano' | 'escrever') => {
+  const comecar = async (modo: ModoDeInicioDoCapitulo) => {
     setIniciando(modo);
     setErroAoIniciar(false);
     try {
-      const id = await controle.garantirSalvo();
-      const base = `/api/historias/${id}/capitulos/1`;
-      const corpo = { tamanho: rascunho.tamanho, modelo: ia };
-      await chamar(modo === 'plano' ? `${base}/plano` : `${base}/escrever`, {
-        metodo: 'POST',
-        corpo,
+      const destino = await iniciarPrimeiroCapitulo(controle, modo, {
+        tamanho: rascunho.tamanho,
+        modelo: ia,
       });
-      void navegar(`/historia/${id}/capitulo/1`);
+      void navegar(destino);
+    } catch {
+      setErroAoIniciar(true);
+      setIniciando(undefined);
+    }
+  };
+
+  const irParaBiblia = async () => {
+    setIniciando('biblia');
+    setErroAoIniciar(false);
+    try {
+      await controle.garantirSalvo();
+      controle.mudar({ passo: 'biblia' }, true);
     } catch {
       setErroAoIniciar(true);
       setIniciando(undefined);
@@ -229,12 +240,19 @@ export function PassoResumo({ controle }: { controle: ControleDoRascunho }) {
           {iniciando === 'plano' ? t.iniciando : t.verOPlano}
         </Botao>
         <Botao
-          variante="principal"
           disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
           ocupado={iniciando === 'escrever'}
           onClick={() => void comecar('escrever')}
         >
           {iniciando === 'escrever' ? t.iniciando : t.escrever}
+        </Botao>
+        <Botao
+          variante="principal"
+          disabled={decisao.estado === 'decidindo' || iniciando !== undefined}
+          ocupado={iniciando === 'biblia'}
+          onClick={() => void irParaBiblia()}
+        >
+          {t.irParaBiblia}
         </Botao>
       </div>
     </div>
